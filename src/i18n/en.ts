@@ -316,6 +316,27 @@ export const en = {
   'cloud.deleteAccount': "Delete cloud account",
   'cloud.deleteAccountConfirm': "Permanently delete your Floue cloud account and everything in it? Your data on this device stays. This cannot be undone.",
   'cloud.deleteFailed': "That didn't work. Check your connection and try again.",
+
+  // Logo refresh: new friends, accessories, onboarding sync
+  'mascot.snail': "Snail",
+  'mascot.frog': "Frog",
+  'mascot.dragonfly': "Dragonfly",
+  'mascot.hedgehog': "Hedgehog",
+  'mascot.shellduck': "Shell duck",
+  'headwear.clip': "Flower clip",
+  'headwear.beanie': "Beanie",
+  'headwear.headphones': "Headphones",
+  'settings.eyewear': "Eyewear",
+  'eyewear.none': "None",
+  'eyewear.glasses': "Round glasses",
+  'eyewear.sunglasses': "Sport sunglasses",
+  'settings.scarf': "Scarf",
+  'settings.extras': "Extras",
+  'palette.floue': "Floue",
+  'onboarding.sync.title': "Keep your garden in sync?",
+  'onboarding.sync.body': "Back up your entries and use Floue on more than one device. Already use Floue somewhere else? Sign in to bring your data here.",
+  'onboarding.sync.skip': "Not now, keep it on this device",
+  'onboarding.sync.later': "You can turn this on any time in Settings.",
 } as const;
 
 export type MessageKey = keyof typeof en;

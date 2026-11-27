@@ -66,6 +66,6 @@ describe('Flower', () => {
 
   it('darkens colours for outlines', () => {
     expect(darken('#ffffff', 0)).toBe('#ffffff');
-    expect(darken('#ffffff', 1)).toBe('#3d3a4f');
+    expect(darken('#ffffff', 1)).toBe('#3f3046');
   });
 });

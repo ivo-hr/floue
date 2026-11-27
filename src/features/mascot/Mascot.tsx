@@ -1,13 +1,31 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MascotLook } from '../../domain/types';
 import { Accessories } from './accessories';
-import { CHARACTERS, FLYING } from './characters';
+import { CHARACTERS, FLYING, MascotDefs, type FaceMood } from './characters';
 
-export type MascotMood = 'idle' | 'sleeping' | 'crawling';
+/** happy = ^‿^ eyes (after logging, when tapped, while walking). */
+export type MascotMood = 'idle' | 'sleeping' | 'crawling' | 'happy';
 
 /** Floue's mascot is decorative only and never conveys medical information. */
 export function isSleepyHour(date: Date = new Date()): boolean {
   const h = date.getHours();
   return h >= 22 || h < 7;
+}
+
+/** Turns true for `ms` whenever `key` changes (not on first render). */
+export function useCheer(key: unknown, ms = 2400): boolean {
+  const [cheer, setCheer] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setCheer(true);
+    const id = window.setTimeout(() => setCheer(false), ms);
+    return () => window.clearTimeout(id);
+  }, [key, ms]);
+  return cheer;
 }
 
 interface Props {
@@ -17,27 +35,41 @@ interface Props {
   scale?: number;
 }
 
+const faceFor = (mood: MascotMood): FaceMood =>
+  mood === 'sleeping' ? 'sleeping' : mood === 'idle' ? 'open' : 'happy';
+
 /** The character as an SVG <g>, centred on (0,0) and facing up. */
 export function MascotFigure({ look, mood = 'idle', scale = 1 }: Props) {
-  const Character = CHARACTERS[look.kind];
+  const Character = CHARACTERS[look.kind] ?? CHARACTERS.ladybug;
+  const kind = CHARACTERS[look.kind] ? look.kind : 'ladybug';
   const sleeping = mood === 'sleeping';
-  const flying = FLYING.has(look.kind);
+  const flying = FLYING.has(kind);
+  const blinkDelay = useMemo(() => Math.round(Math.random() * 40) / 10, []);
   const motion = sleeping
     ? undefined
     : flying
       ? 'anim-hover'
       : mood === 'crawling'
         ? 'anim-crawl'
-        : 'anim-idle';
+        : mood === 'happy'
+          ? 'anim-bounce'
+          : 'anim-idle';
   return (
-    <g transform={`scale(${scale})`} aria-hidden="true">
-      <ellipse cx={0} cy={3} rx={7.5} ry={9} fill="#3d3a4f" opacity={0.07} transform="translate(1 1.5)" />
+    <g transform={`scale(${scale})`} aria-hidden="true" data-mood={mood}>
+      <MascotDefs />
+      <ellipse cx={0} cy={5} rx={6.5} ry={7.5} fill="#3a2b3b" opacity={0.06} transform="translate(1 1.5)" />
       <g className={motion}>
-        <Character tint={look.tint} sleeping={sleeping} />
-        <Accessories kind={look.kind} headwear={look.headwear} glasses={look.glasses} />
+        <Character tint={look.tint} face={faceFor(mood)} blinkDelay={blinkDelay} />
+        <Accessories
+          kind={kind}
+          headwear={look.headwear}
+          glasses={look.glasses}
+          sunglasses={look.sunglasses}
+          scarf={look.scarf}
+        />
       </g>
       {sleeping && (
-        <text x={8} y={-12} fontSize={8} fontWeight={800} fill="#6b6880" className="anim-zzz">
+        <text x={8} y={-12} fontSize={8} fontWeight={800} fill="#6f6375" className="anim-zzz">
           z
         </text>
       )}
@@ -45,11 +77,30 @@ export function MascotFigure({ look, mood = 'idle', scale = 1 }: Props) {
   );
 }
 
-/** Standalone mascot avatar (e.g. for pickers and greetings). */
-export function MascotAvatar({ look, size = 56 }: { look: MascotLook; size?: number }) {
+/** Standalone mascot avatar (pickers, greetings). Smiles when tapped if `cheerOnTap`. */
+export function MascotAvatar({
+  look,
+  size = 56,
+  mood = 'idle',
+  cheerOnTap = false,
+}: {
+  look: MascotLook;
+  size?: number;
+  mood?: MascotMood;
+  cheerOnTap?: boolean;
+}) {
+  const [taps, setTaps] = useState(0);
+  const cheer = useCheer(taps, 1800);
   return (
-    <svg width={size} height={size} viewBox="-20 -22 40 40" aria-hidden="true">
-      <MascotFigure look={look} />
+    <svg
+      width={size}
+      height={size}
+      viewBox="-20 -22 40 40"
+      aria-hidden="true"
+      onClick={cheerOnTap ? () => setTaps((n) => n + 1) : undefined}
+      className={cheerOnTap ? 'cursor-pointer' : undefined}
+    >
+      <MascotFigure look={look} mood={cheer ? 'happy' : mood} />
     </svg>
   );
 }

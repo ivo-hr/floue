@@ -122,14 +122,23 @@ describe('App', () => {
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Ocean' }));
     await user.click(screen.getByRole('button', { name: 'Flower crown' }));
-    await user.click(screen.getByRole('button', { name: 'Glasses' }));
+    await user.click(screen.getByRole('button', { name: 'Round glasses' }));
+    await user.click(screen.getByRole('button', { name: 'Scarf' }));
+    await user.click(screen.getByRole('button', { name: 'Hedgehog' }));
     await user.type(screen.getByLabelText('Name'), 'Lola');
     await waitFor(async () =>
       expect(await repo.getPrefs()).toMatchObject({
         palette: 'ocean',
         phaseColors: { follicular: '#9ad4e6' },
-        mascot: { headwear: 'crown', glasses: true, name: 'Lola' },
+        mascot: { kind: 'hedgehog', headwear: 'crown', glasses: true, scarf: true, name: 'Lola' },
       }),
     );
+    // Sport sunglasses replace round glasses.
+    await user.click(screen.getByRole('button', { name: 'Sport sunglasses' }));
+    await waitFor(async () => {
+      const m = (await repo.getPrefs())?.mascot;
+      expect(m?.sunglasses).toBe(true);
+      expect(m?.glasses).toBeUndefined();
+    });
   });
 });

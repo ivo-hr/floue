@@ -44,7 +44,7 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       className={cx(
-        'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-[0.97]',
+        'puffy inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-[0.97]',
         selected
           ? 'border-leaf-deep bg-white text-ink shadow-[var(--shadow-glow)]'
           : 'border-ink/10 bg-mint/70 text-ink-soft hover:bg-white',
@@ -60,24 +60,7 @@ export function Chip({
   );
 }
 
+/** The Floue logo (from design/logo.png, exported to public/logo.webp). */
 export function Logo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <g transform="translate(32 32)">
-        {[0, 72, 144, 216, 288].map((a, i) => (
-          <ellipse
-            key={a}
-            rx={9}
-            ry={16}
-            cy={-14}
-            transform={`rotate(${a})`}
-            fill={['#f4a6bd', '#a8dcb0', '#ffc39a', '#c9b8ec', '#f4a6bd'][i]}
-            stroke="white"
-            strokeWidth={2}
-          />
-        ))}
-        <circle r={8} fill="#ffe7b8" stroke="white" strokeWidth={2} />
-      </g>
-    </svg>
-  );
+  return <img src="/logo.webp" alt="" aria-hidden="true" width={320} height={320} className={className} draggable={false} />;
 }

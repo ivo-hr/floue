@@ -38,7 +38,7 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
   const { t } = useI18n();
   const look = prefs.mascot;
   const setLook = (patch: Partial<MascotLook>) => repo.patchMascot(patch);
-  const palette = prefs.palette ?? 'garden';
+  const palette = prefs.palette ?? 'garden'; // older installs had no palette id
 
   const deleteAll = async () => {
     if (!window.confirm(t('settings.deleteConfirm'))) return;
@@ -51,7 +51,7 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
       <Section title={t('settings.mascot')}>
         <div className="flex items-center gap-4">
           <div className="rounded-3xl bg-white/70 p-1 shadow-inner">
-            <MascotAvatar look={look} size={88} />
+            <MascotAvatar look={look} size={88} cheerOnTap />
           </div>
           <NameInput look={look} onSave={(name) => setLook({ name })} />
         </div>
@@ -111,8 +111,31 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
               {t(`headwear.${h}`)}
             </Chip>
           ))}
-          <Chip selected={!!look.glasses} onClick={() => setLook({ glasses: !look.glasses })}>
-            {t('settings.glasses')}
+        </div>
+
+        <SubLabel>{t('settings.eyewear')}</SubLabel>
+        <div className="flex flex-wrap gap-2">
+          <Chip
+            selected={!look.glasses && !look.sunglasses}
+            onClick={() => setLook({ glasses: undefined, sunglasses: undefined })}
+          >
+            {t('eyewear.none')}
+          </Chip>
+          <Chip
+            selected={!!look.glasses && !look.sunglasses}
+            onClick={() => setLook({ glasses: true, sunglasses: undefined })}
+          >
+            {t('eyewear.glasses')}
+          </Chip>
+          <Chip selected={!!look.sunglasses} onClick={() => setLook({ sunglasses: true, glasses: undefined })}>
+            {t('eyewear.sunglasses')}
+          </Chip>
+        </div>
+
+        <SubLabel>{t('settings.extras')}</SubLabel>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={!!look.scarf} onClick={() => setLook({ scarf: look.scarf ? undefined : true })}>
+            {t('settings.scarf')}
           </Chip>
         </div>
       </Section>

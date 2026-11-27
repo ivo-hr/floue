@@ -5,6 +5,8 @@ import { repo } from '../../db/repositories';
 import { useI18n } from '../../i18n/i18n';
 import { Chip, GhostButton, GlassCard, Logo, PrimaryButton } from '../../components/ui';
 import { MascotAvatar } from '../mascot/Mascot';
+import { cloudConfigured, signIn } from '../../sync/cloud';
+import { CloudConsent } from '../settings/CloudSection';
 
 export const LENGTH_RANGES: readonly { min: number; max: number }[] = [
   { min: 21, max: 23 },
@@ -123,10 +125,35 @@ export function Onboarding({ onLocaleChange }: Props) {
       </div>
       <div className="mt-2 flex items-center justify-between">
         <GhostButton onClick={() => setStep(2)}>{t('onboarding.back')}</GhostButton>
-        <PrimaryButton onClick={finish} disabled={saving}>
-          {t('onboarding.finish')}
-        </PrimaryButton>
+        {cloudConfigured ? (
+          <PrimaryButton onClick={() => setStep(4)}>{t('onboarding.next')}</PrimaryButton>
+        ) : (
+          <PrimaryButton onClick={finish} disabled={saving}>
+            {t('onboarding.finish')}
+          </PrimaryButton>
+        )}
       </div>
+    </div>,
+
+    // 4 — optional cloud sync (only when this build has a cloud project)
+    <div key="sync" className="flex flex-col items-center gap-4 text-center">
+      <MascotAvatar look={{ kind: mascot }} size={96} mood="happy" />
+      <h2 className="text-2xl font-extrabold">{t('onboarding.sync.title')}</h2>
+      <p className="text-ink-soft">{t('onboarding.sync.body')}</p>
+      <div className="w-full rounded-3xl bg-white/60 p-4 text-left">
+        <CloudConsent
+          onContinue={async () => {
+            await finish(); // save first: Google sign-in leaves the page
+            await signIn();
+          }}
+          onCancel={() => void finish()}
+          cancelLabel={t('onboarding.sync.skip')}
+        />
+      </div>
+      <p className="text-sm text-ink-soft">{t('onboarding.sync.later')}</p>
+      <GhostButton onClick={() => setStep(3)} disabled={saving}>
+        {t('onboarding.back')}
+      </GhostButton>
     </div>,
   ];
 
@@ -135,7 +162,7 @@ export function Onboarding({ onLocaleChange }: Props) {
       <GlassCard className="p-6 sm:p-8">{steps[step]}</GlassCard>
       {step > 0 && (
         <ol className="mt-5 flex justify-center gap-2" aria-hidden="true">
-          {[1, 2, 3].map((s) => (
+          {(cloudConfigured ? [1, 2, 3, 4] : [1, 2, 3]).map((s) => (
             <li key={s} className={`h-2 rounded-full transition-all ${s === step ? 'w-6 bg-leaf-deep' : 'w-2 bg-white'}`} />
           ))}
         </ol>

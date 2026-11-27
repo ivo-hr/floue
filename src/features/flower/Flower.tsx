@@ -5,7 +5,7 @@ import type { MascotLook, PhaseKey } from '../../domain/types';
 import { useI18n } from '../../i18n/i18n';
 import { MascotFigure, type MascotMood } from '../mascot/Mascot';
 import { FLYING } from '../mascot/characters';
-import { CENTER, INNER_RADIUS, OUTER_RADIUS, VIEWBOX, petalAngle, petalPath } from './geometry';
+import { CENTER, INNER_RADIUS, OUTER_RADIUS, VIEWBOX, petalAngle, petalHighlight, petalPath } from './geometry';
 
 export interface FlowerProps {
   days: readonly DayInfo[];
@@ -22,12 +22,50 @@ export interface FlowerProps {
 
 /** Mix a hex colour towards the ink colour (for outlines). */
 export function darken(hex: string, amount = 0.35): string {
-  const ink = [0x3d, 0x3a, 0x4f];
+  const ink = [0x3f, 0x30, 0x46];
   const n = parseInt(hex.replace('#', ''), 16);
   const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   const mixed = rgb.map((c, i) => Math.round(c + (ink[i]! - c) * amount));
   return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
+
+/**
+ * The "you logged this" version of a phase colour: more saturated and a touch
+ * deeper, so manual entries pop next to the soft estimated petals.
+ */
+export function vivid(hex: string): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h /= 6;
+  }
+  if (max - min < 0.1) return hex; // near-greys (e.g. "late") stay calm
+  const s2 = Math.min(1, s * 1.2 + 0.12);
+  const l2 = Math.max(0, l - 0.07);
+  const q = l2 < 0.5 ? l2 * (1 + s2) : l2 + s2 - l2 * s2;
+  const p = 2 * l2 - q;
+  const hue = (t: number) => {
+    const x = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
+    if (x < 1 / 6) return p + (q - p) * 6 * x;
+    if (x < 1 / 2) return q;
+    if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+    return p;
+  };
+  return `#${[hue(h + 1 / 3), hue(h), hue(h - 1 / 3)]
+    .map((c) => Math.round(c * 255).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/** Friendly dotted outline for estimated petals: round dots, not dashes. */
+export const ESTIMATE_DOTS = { strokeDasharray: '0 5.5', strokeLinecap: 'round' as const, strokeWidth: 2.6 };
 
 /** Keeps rotation continuous so the mascot walks the short way round. */
 function useContinuousAngle(target: number): number {
@@ -55,6 +93,7 @@ export function Flower({
   const uid = useId().replace(/:/g, '');
   const count = days.length;
   const path = useMemo(() => petalPath(count), [count]);
+  const shine = useMemo(() => petalHighlight(count), [count]);
   const petalRefs = useRef<(SVGGElement | null)[]>([]);
 
   const todayIndex = days.findIndex((d) => d.isToday);
@@ -118,18 +157,20 @@ export function Flower({
       }
     >
       <defs>
-        <linearGradient id={`gloss-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="white" stopOpacity="0.75" />
-          <stop offset="0.45" stopColor="white" stopOpacity="0.12" />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id={`heart-${uid}`} cx="0.4" cy="0.35" r="0.75">
-          <stop offset="0" stopColor="#fffaf0" />
-          <stop offset="0.6" stopColor="#ffe7b8" />
-          <stop offset="1" stopColor="#ffd08a" />
+        {/* Balloon shading: light near the tip, a soft rim towards the centre. */}
+        <radialGradient id={`gloss-${uid}`} cx="0.5" cy="0.12" r="0.95">
+          <stop offset="0" stopColor="white" stopOpacity="0.55" />
+          <stop offset="0.35" stopColor="white" stopOpacity="0.12" />
+          <stop offset="0.75" stopColor="white" stopOpacity="0" />
+          <stop offset="1" stopColor="#3a2b3b" stopOpacity="0.14" />
+        </radialGradient>
+        <radialGradient id={`heart-${uid}`} cx="0.38" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#fffbe8" />
+          <stop offset="0.45" stopColor="#fde9b0" />
+          <stop offset="1" stopColor="#fbd27e" />
         </radialGradient>
         <filter id={`shadow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#3d3a4f" floodOpacity="0.15" />
+          <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#3f3046" floodOpacity="0.15" />
         </filter>
       </defs>
 
@@ -177,24 +218,34 @@ export function Flower({
                     transform="scale(1.04)"
                   />
                 )}
-                <path
-                  d={path}
-                  fill={color}
-                  fillOpacity={estimated ? 0.5 : 1}
-                  stroke={estimated ? darken(color) : 'white'}
-                  strokeOpacity={estimated ? 0.7 : 1}
-                  strokeWidth={estimated ? 1.4 : 1.6}
-                  strokeDasharray={estimated ? '3 3' : undefined}
-                  transform={interactive && d.isToday ? 'scale(1.04)' : undefined}
-                />
-                <path
-                  d={path}
-                  fill={`url(#gloss-${uid})`}
-                  transform={`${interactive && d.isToday ? 'scale(1.04) ' : ''}scale(0.62 0.9)`}
-                  pointerEvents="none"
-                />
+                <g transform={interactive && d.isToday ? 'scale(1.04)' : undefined}>
+                  <path
+                    d={path}
+                    fill={estimated ? color : vivid(color)}
+                    fillOpacity={estimated ? 0.45 : 1}
+                    stroke={estimated ? darken(color, 0.3) : 'white'}
+                    strokeOpacity={estimated ? 0.75 : 1}
+                    {...(estimated ? ESTIMATE_DOTS : { strokeWidth: 1.8 })}
+                    data-testid="petal-shape"
+                  />
+                  <path
+                    d={path}
+                    fill={`url(#gloss-${uid})`}
+                    opacity={estimated ? 0.5 : 1}
+                    pointerEvents="none"
+                  />
+                  {!estimated && (
+                    <ellipse
+                      {...shine}
+                      fill="white"
+                      opacity={0.6}
+                      transform={`rotate(-12 ${shine.cx} ${shine.cy})`}
+                      pointerEvents="none"
+                    />
+                  )}
+                </g>
                 {selected && (
-                  <path d={path} fill="none" stroke="#3d3a4f" strokeWidth={2.2} strokeOpacity={0.8} />
+                  <path d={path} fill="none" stroke="#3f3046" strokeWidth={2.2} strokeOpacity={0.8} />
                 )}
                 {d.evidence && (
                   <path
@@ -224,15 +275,15 @@ export function Flower({
       </g>
 
       {/* Heart of the flower */}
-      <circle cx={CENTER} cy={CENTER} r={INNER_RADIUS + 4} fill={`url(#heart-${uid})`} stroke="white" strokeWidth={3} />
-      <ellipse cx={CENTER - 14} cy={CENTER - 30} rx={24} ry={10} fill="white" opacity={0.55} />
+      <circle cx={CENTER} cy={CENTER} r={INNER_RADIUS + 6} fill={`url(#heart-${uid})`} stroke="white" strokeWidth={3} />
+      <ellipse cx={CENTER - 16} cy={CENTER - 36} rx={22} ry={11} fill="white" opacity={0.6} transform={`rotate(-18 ${CENTER - 16} ${CENTER - 36})`} />
       {centerTitle && (
-        <text x={CENTER} y={CENTER + 4} textAnchor="middle" fontSize={30} fontWeight={800} fill="#3d3a4f">
+        <text x={CENTER} y={CENTER + 4} textAnchor="middle" fontSize={30} fontWeight={800} fill="#3f3046">
           {centerTitle}
         </text>
       )}
       {centerSubtitle && (
-        <text x={CENTER} y={CENTER + 26} textAnchor="middle" fontSize={13} fontWeight={600} fill="#6b6880">
+        <text x={CENTER} y={CENTER + 26} textAnchor="middle" fontSize={13} fontWeight={600} fill="#6c5f72">
           {centerSubtitle}
         </text>
       )}
@@ -245,7 +296,7 @@ export function Flower({
           >
             <MascotFigure
               look={mascot.look}
-              mood={mascot.mood === 'sleeping' ? 'sleeping' : crawling ? 'crawling' : 'idle'}
+              mood={mascot.mood === 'sleeping' ? 'sleeping' : crawling ? 'crawling' : (mascot.mood ?? 'idle')}
               scale={1.35}
             />
           </g>

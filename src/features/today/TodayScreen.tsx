@@ -8,7 +8,7 @@ import { Legend } from '../../components/Legend';
 import { GlassCard, PrimaryButton } from '../../components/ui';
 import { DayOverlays, useDaySelection } from '../day/DayOverlays';
 import { Flower, FlowerSeed } from '../flower/Flower';
-import { MascotAvatar, isSleepyHour } from '../mascot/Mascot';
+import { MascotAvatar, isSleepyHour, useCheer } from '../mascot/Mascot';
 import { greetingFor } from '../mascot/greeting';
 import { QuickLog } from './QuickLog';
 
@@ -26,6 +26,10 @@ export function TodayScreen({ data, prefs, today }: Props) {
   const fmt = (d: IsoDate) => formatDate(d, intlLocale, { day: 'numeric', month: 'short' });
 
   const hasFlower = current && !current.stale && timeline.length > 0;
+  // The garden friend smiles ^‿^ for a moment whenever today's entry changes.
+  const todayLog = data.input.logs.find((l) => l.date === today);
+  const cheer = useCheer(todayLog?.updatedAt ?? 0);
+  const sleepy = isSleepyHour(now);
 
   return (
     <div className="flex flex-col items-center gap-5">
@@ -37,7 +41,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
             colors={prefs.phaseColors}
             selectedDate={selection.selected ?? undefined}
             onSelectDay={(d) => selection.peek(d.date)}
-            mascot={{ look: prefs.mascot, mood: isSleepyHour(now) ? 'sleeping' : 'idle' }}
+            mascot={{ look: prefs.mascot, mood: cheer ? 'happy' : sleepy ? 'sleeping' : 'idle' }}
             centerTitle={t('today.cycleDay', { day: current.dayNumber })}
             centerSubtitle={t(`phase.${current.phase}`)}
           />
@@ -47,7 +51,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
             data-testid="greeting"
           >
             <span className="rounded-full bg-white/80">
-              <MascotAvatar look={prefs.mascot} size={32} />
+              <MascotAvatar look={prefs.mascot} size={32} mood={cheer ? 'happy' : 'idle'} cheerOnTap />
             </span>
             {greetingFor(current.phase, today, prefs.mascot, t)}
           </p>

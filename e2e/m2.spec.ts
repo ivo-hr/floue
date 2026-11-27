@@ -63,7 +63,7 @@ test('calendar, peek card, garden and customisation', async ({ page }, info) => 
 
   await page.getByRole('link', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Sunset' }).click();
-  await page.getByRole('button', { name: 'Glasses' }).click();
+  await page.getByRole('button', { name: 'Sport sunglasses' }).click();
   await page.screenshot({ path: info.outputPath('13-settings.png'), fullPage: true });
 
   await page.getByRole('link', { name: 'Today' }).click();

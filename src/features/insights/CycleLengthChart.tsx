@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n/i18n';
 export const BAR_COLOR = '#8a72cf';
 const UNUSUAL_COLOR = '#a3a8b3';
 const GRID = '#e3e8e5';
-const MUTED = '#6b6880';
+const MUTED = '#6c5f72';
 
 const W = 340;
 const H = 190;
@@ -82,7 +82,7 @@ export function CycleLengthChart({ bars, typical }: { bars: readonly HistoryBar[
               opacity={active === null || active === i ? 1 : 0.55}
             />
             {labelled.has(i) && (
-              <text x={x(i) + barW / 2} y={y(b.length) - 5} textAnchor="middle" fontSize={10} fontWeight={700} fill="#3d3a4f">
+              <text x={x(i) + barW / 2} y={y(b.length) - 5} textAnchor="middle" fontSize={10} fontWeight={700} fill="#3f3046">
                 {b.length}
               </text>
             )}
@@ -101,12 +101,12 @@ export function CycleLengthChart({ bars, typical }: { bars: readonly HistoryBar[
               x2={W - PAD.right}
               y1={y(typical)}
               y2={y(typical)}
-              stroke="#3d3a4f"
+              stroke="#3f3046"
               strokeWidth={1.5}
               strokeDasharray="5 4"
               opacity={0.7}
             />
-            <text x={W - PAD.right + 4} y={y(typical) + 3.5} textAnchor="start" fontSize={10} fontWeight={700} fill="#3d3a4f">
+            <text x={W - PAD.right + 4} y={y(typical) + 3.5} textAnchor="start" fontSize={10} fontWeight={700} fill="#3f3046">
               {typical}
             </text>
           </g>

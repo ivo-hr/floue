@@ -10,7 +10,7 @@ const FACE: Record<Mood, string> = {
   other: '#f7c6d6',
 };
 
-const INK = '#3d3a4f';
+const INK = '#3f3046';
 
 function Features({ mood }: { mood: Mood }) {
   const stroke = { stroke: INK, strokeWidth: 1.6, strokeLinecap: 'round' as const, fill: 'none' };

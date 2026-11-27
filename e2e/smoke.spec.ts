@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { finishOnboarding } from './helpers';
 
 function isoDaysAgo(n: number): string {
   const d = new Date();
@@ -18,7 +19,7 @@ test('onboarding → flower → log today, persisted offline in IndexedDB', asyn
   await page.getByRole('button', { name: 'Next' }).click();
   await page.screenshot({ path: info.outputPath('02-mascot.png') });
   await page.getByRole('button', { name: 'Ladybug' }).click();
-  await page.getByRole('button', { name: 'Plant my flower' }).click();
+  await finishOnboarding(page, info.outputPath('03-sync-offer.png'));
 
   await expect(page.getByText('Day 13')).toBeVisible();
   await page.waitForTimeout(1500); // let petal/mascot animations settle

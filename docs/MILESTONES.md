@@ -1,5 +1,42 @@
 # Milestone log
 
+## Design refresh after M6 (2026-11-27) ✅
+
+### Decisions (asked)
+
+* The design follows `design/logo.png`: puffy, glossy "balloon" shapes,
+  pastel rainbow, warm plum ink, ^‿^ faces with blush.
+* Flower: **puffy rounded petals, no face** in the centre.
+* Mascot eyes: **open, glossy and blinking**; ^‿^ when happy (after logging
+  today, when tapped, while walking to a petal); closed when sleepy.
+* New friends: snail, frog, dragonfly, hedgehog, and an original "shell duck"
+  (a duck with a turtle shell, drawn in Floue's own style).
+* New accessories: flower clip, beanie, headphones (head items), sport
+  sunglasses (replaces round glasses when chosen), scarf (worn with any head
+  item).
+* A screen at the end of onboarding offers cloud sync (same consent text as
+  Settings); it can be skipped and only appears when the build has a cloud
+  project.
+
+### Delivered (tested)
+
+* Logged petals use a more saturated "vivid" version of the phase colour
+  with a specular highlight. Estimated petals stay soft, with a **round-dot
+  outline** (calendar markers and legend too). Near-greys ("late") are never
+  boosted.
+* New default palette "Floue", taken from the logo (existing installs keep
+  theirs).
+* Logo assets: `public/logo.webp` (header, onboarding), favicon and
+  apple-touch icon, plus 192/512 icons for the PWA work in M7.
+* Unit tests ignore `.env.local` (cloud off), so results don't depend on the
+  machine.
+
+### Tests
+
+* Vitest: 140 tests (new: every friend × every head item, face moods, vivid
+  colours, onboarding sync step skip/continue).
+* Playwright: 12 runs; onboarding works with or without the sync step.
+
 ## M6 — Cloud sync (2026-11-27) ✅ (real Google sign-in still to be tried on a phone)
 
 ### Decisions (asked)

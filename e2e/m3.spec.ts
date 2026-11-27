@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { finishOnboarding } from './helpers';
 import { readFile } from 'node:fs/promises';
 
 function isoDaysAgo(n: number): string {
@@ -13,7 +14,7 @@ test('full day sheet, quick log and export', async ({ page }, info) => {
   await page.getByLabel('When did your last period start?').fill(isoDaysAgo(8));
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Plant my flower' }).click();
+  await finishOnboarding(page);
 
   await page.getByRole('button', { name: 'Log today' }).click();
   const sheet = page.getByRole('dialog');

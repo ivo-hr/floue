@@ -24,11 +24,62 @@ function relative(ts: number, now: number, intlLocale: string, t: Translate): st
 const dangerClass =
   'rounded-full border border-[#c2416a]/40 bg-white/70 px-4 py-2 text-sm font-bold text-[#a3284f] transition hover:bg-white disabled:opacity-50';
 
+/**
+ * The explicit consent step before Google sign-in (GDPR Art. 9(2)(a)). Also
+ * used at the end of onboarding.
+ */
+export function CloudConsent({
+  onContinue,
+  onCancel,
+  cancelLabel,
+}: {
+  onContinue: () => Promise<void>;
+  onCancel: () => void;
+  cancelLabel: string;
+}) {
+  const { t } = useI18n();
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div>
+      <h3 className="mb-2 text-sm font-bold">{t('cloud.consentTitle')}</h3>
+      <ul className="flex list-disc flex-col gap-1.5 pl-5 text-left text-sm text-ink">
+        <li>{t('cloud.consent1')}</li>
+        <li className="font-semibold">{t('cloud.consent2')}</li>
+        <li>{t('cloud.consent3')}</li>
+        <li>{t('cloud.consent4')}</li>
+      </ul>
+      <label className="mt-4 flex items-center gap-2 text-sm font-semibold">
+        <input
+          type="checkbox"
+          className="size-5 accent-leaf-deep"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+        />
+        {t('cloud.agree')}
+      </label>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <PrimaryButton
+          disabled={!agreed || busy}
+          onClick={() => {
+            setBusy(true);
+            void onContinue().finally(() => setBusy(false));
+          }}
+        >
+          {t('cloud.continueGoogle')}
+        </PrimaryButton>
+        <GhostButton onClick={onCancel} disabled={busy}>
+          {cancelLabel}
+        </GhostButton>
+      </div>
+    </div>
+  );
+}
+
 export function CloudSection() {
   const { t, intlLocale } = useI18n();
   const status = useCloudStatus();
   const [consenting, setConsenting] = useState(false);
-  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -78,30 +129,7 @@ export function CloudSection() {
       )}
 
       {status.phase === 'off' && consenting && (
-        <div>
-          <h3 className="mb-2 text-sm font-bold">{t('cloud.consentTitle')}</h3>
-          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink">
-            <li>{t('cloud.consent1')}</li>
-            <li className="font-semibold">{t('cloud.consent2')}</li>
-            <li>{t('cloud.consent3')}</li>
-            <li>{t('cloud.consent4')}</li>
-          </ul>
-          <label className="mt-4 flex items-center gap-2 text-sm font-semibold">
-            <input
-              type="checkbox"
-              className="size-5 accent-leaf-deep"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-            />
-            {t('cloud.agree')}
-          </label>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <PrimaryButton disabled={!agreed || busy} onClick={() => { setBusy(true); void signIn().finally(() => setBusy(false)); }}>
-              {t('cloud.continueGoogle')}
-            </PrimaryButton>
-            <GhostButton onClick={() => { setConsenting(false); setAgreed(false); }}>{t('cloud.cancel')}</GhostButton>
-          </div>
-        </div>
+        <CloudConsent onContinue={signIn} onCancel={() => setConsenting(false)} cancelLabel={t('cloud.cancel')} />
       )}
 
       {status.phase === 'on' && (

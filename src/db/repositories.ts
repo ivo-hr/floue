@@ -115,7 +115,7 @@ export function defaultPreferences(locale: Locale = 'en'): Preferences {
     locale,
     weekStart: 'locale',
     mascot: { kind: 'ladybug' },
-    palette: 'garden',
+    palette: 'floue',
     phaseColors: { ...DEFAULT_PHASE_COLORS },
     reducedMotion: 'system',
     updatedAt: Date.now(),
