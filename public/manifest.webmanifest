@@ -1,0 +1,14 @@
+{
+  "name": "Floue",
+  "short_name": "Floue",
+  "description": "Pretty, private and personal cycle tracking.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e4f6ec",
+  "theme_color": "#dff1fb",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

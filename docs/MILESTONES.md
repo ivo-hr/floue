@@ -1,5 +1,37 @@
 # Milestone log
 
+## Notifications (2026-11-27) ✅ (server setup by the owner: CLOUD_SETUP Part 7)
+
+* **Decisions (asked):**
+  - real Web Push via Supabase, so alerts arrive with the app closed;
+  - must work on Android, iOS and desktop;
+  - streak alerts celebrate milestones;
+  - the ovulation switch covers both the fertile-window start and the
+    estimated ovulation day;
+  - alerts from 9:00.
+* **Settings → Notifications:**
+  - one master switch that reveals five switches (before period, period
+    day, late period, ovulation, streaks) and a "Send a test notification"
+    button;
+  - explains the Home Screen step on iPhone/iPad, and what to do when the
+    browser blocked notifications.
+* **Messages** come from the garden friend, 3–4 per kind in EN and ES, picked
+  at random; fertility ones always say "estimate" (and "not contraception"
+  for the fertile window).
+* **Privacy:**
+  - messages are encrypted on the device (RFC 8291), tested against the
+    reference library, so the server stores only send times and opaque bytes;
+  - devices use a random id and secret, not the Google account.
+* **Server:**
+  - `0002_push.sql`: closed tables, five functions, push-host allow-list;
+  - `floue-push` Edge Function: signs VAPID (ES256, tested) and forwards;
+  - pg_cron calls it every 10 min, with its URL and secret in Vault.
+* **App side:**
+  - the schedule covers two cycles ahead and re-uploads whenever the model
+    changes, so logging a period moves or cancels pending alerts;
+  - new `manifest.webmanifest` and `sw.js` (push only, no caching yet).
+* **Tests:** Vitest 174, Playwright 18.
+
 ## Garden friend lines, entrances, colour-coded pills (2026-11-27) ✅
 
 * **Greetings:** 257 English and 261 Spanish lines (`src/features/mascot/greetings/`).

@@ -91,3 +91,49 @@ export function Chip({
 export function Logo({ className }: { className?: string }) {
   return <img src="/logo.webp" alt="" aria-hidden="true" width={320} height={320} className={className} draggable={false} />;
 }
+
+/** An on/off switch with its label (role="switch"). */
+export function Switch({
+  checked,
+  onChange,
+  label,
+  hint,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+  hint?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className="flex w-full items-center justify-between gap-3 rounded-2xl px-1 py-2 text-left transition disabled:opacity-50"
+    >
+      <span className="flex flex-col">
+        <span className="text-sm font-semibold">{label}</span>
+        {hint && <span className="text-xs text-ink-soft">{hint}</span>}
+      </span>
+      <span
+        aria-hidden="true"
+        className={cx(
+          'puffy relative h-7 w-12 shrink-0 rounded-full border transition',
+          checked ? 'border-leaf-deep bg-leaf-deep' : 'border-ink/15 bg-mint',
+        )}
+      >
+        <span
+          className={cx(
+            'absolute top-0.5 size-5.5 rounded-full bg-white shadow transition-all',
+            checked ? 'left-[1.45rem]' : 'left-0.5',
+          )}
+          style={{ background: '#ffffff' }}
+        />
+      </span>
+    </button>
+  );
+}

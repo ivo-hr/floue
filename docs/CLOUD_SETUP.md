@@ -445,6 +445,128 @@ removes the account too. None of these touch the data on the device.
 
 ---
 
+# Part 7 — Notifications (≈25 min)
+
+Notifications reach phones and computers even when Floue is closed. Floue
+uses **Web Push**, the standard behind notifications on every platform:
+
+| Platform | Works? | Notes |
+|---|---|---|
+| Android (Chrome, Edge, Firefox, Samsung Internet) | ✅ | In the browser. Installing Floue to the home screen is optional. |
+| Windows, macOS, Linux (Chrome, Edge, Firefox, Safari) | ✅ | In the browser. |
+| iPhone and iPad (iOS/iPadOS 16.4 or newer) | ✅ | **Only after "Add to Home Screen"**, opening Floue from that icon. Settings explains this to people. |
+
+How it works:
+1. The device decides when each alert is due and writes the message.
+2. It encrypts the message so only that device can read it.
+3. Supabase stores the time and the sealed message.
+4. Every 10 minutes, a small **Edge Function** (a piece of code Supabase runs
+   for you) delivers the due messages through Google, Apple, Mozilla or
+   Microsoft.
+
+### 7.1 Make the push keys (VAPID)
+
+The app and the server need a key pair to prove to the push services that
+the messages really come from Floue.
+
+1. In PowerShell, in the Floue folder:
+
+   ```powershell
+   npx web-push generate-vapid-keys
+   ```
+
+   It prints a **Public Key** and a **Private Key**.
+2. Save the **Private Key** in your password manager. **It's a secret:** never
+   put it in the Floue folder or send it in a chat.
+3. Open `.env.local` and add the **Public Key** (it's public by design):
+
+   ```
+   VITE_VAPID_PUBLIC_KEY=BPx...the public key...
+   ```
+
+### 7.2 Create the notification tables
+
+1. Supabase → **SQL Editor** → **+ New query**.
+2. Paste the whole of `supabase/migrations/0002_push.sql` and click **Run**.
+   Expect "Success. No rows returned".
+
+### 7.3 Turn on two database add-ons
+
+1. Supabase → **Database** → **Extensions**.
+2. Search for **pg_cron** and switch it on. This is the timer.
+3. Search for **pg_net** and switch it on. This lets the timer call the
+   function.
+
+### 7.4 Create the sender function
+
+1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. **Function name:** `floue-push` (exactly).
+3. Delete the example code. Paste the whole of
+   `supabase/functions/floue-push/index.ts`.
+4. Click **Deploy function**.
+5. Open the function's **Details / Settings** and turn **"Verify JWT"** (also
+   called "Enforce JWT verification") **off**. A secret checked inside the
+   function protects it instead (next step).
+6. Copy the function URL shown there. It looks like
+   `https://abcdefghijklmnop.supabase.co/functions/v1/floue-push`.
+
+### 7.5 Give the function its secrets
+
+1. Supabase → **Edge Functions** → **Secrets** (or **Project Settings → Edge
+   Functions**) → **Add new secret**. Add these four:
+
+   | Name | Value |
+   |---|---|
+   | `VAPID_PUBLIC_KEY` | the Public Key from 7.1 |
+   | `VAPID_PRIVATE_KEY` | the Private Key from 7.1 |
+   | `VAPID_SUBJECT` | `https://flowe-garden.netlify.app` (your site address) |
+   | `CRON_SECRET` | a long random password, e.g. 40 characters from your password manager. Save it: you'll paste it once more in 7.6 |
+
+2. Save.
+
+### 7.6 Start the 10-minute timer
+
+1. Open `supabase/push_cron.sql` from the Floue folder.
+2. Replace the two placeholders:
+   * `YOUR-PROJECT-REF` → your project ref (the function URL from 7.4);
+   * `PASTE-THE-SAME-CRON_SECRET…` → the `CRON_SECRET` from 7.5.
+3. Paste it all into Supabase → **SQL Editor** and click **Run**.
+4. After about 10 minutes, check it's running:
+
+   ```sql
+   select status, return_message, start_time
+   from cron.job_run_details order by start_time desc limit 5;
+   ```
+
+   You want `succeeded`. In **Edge Functions → floue-push → Logs**, each run
+   returns something like `{"due":0,"sent":0,...}`.
+
+### 7.7 Publish and try it
+
+1. Build and publish (Part 1.5).
+2. **On Android or a computer:** open Floue → **Settings → Notifications** →
+   switch on **Turn on notifications**. Allow when the browser asks. Then tap
+   **Send a test notification**.
+3. **On iPhone/iPad:** open Floue in Safari → **Share** → **Add to Home
+   Screen** → open Floue from the new icon. Then go to Settings →
+   Notifications as above.
+4. Real alerts arrive from 9:00 on their day: 3 days before the estimated
+   period, on the day, 3 days late, when the fertile window opens, and on the
+   estimated ovulation day. Streak celebrations appear right after logging.
+
+### If notifications don't arrive
+
+| What you see | Fix |
+|---|---|
+| The **Notifications** card doesn't appear in Settings | `VITE_VAPID_PUBLIC_KEY` is missing from `.env.local`. Add it, rebuild and republish. |
+| "Notifications are blocked" | The permission was denied. Allow it in the browser's site settings (or iOS Settings → Notifications → Floue), then switch it on again. |
+| The test notification works, but scheduled ones never come | Check 7.6 (`cron.job_run_details`) and the function logs. A `401` means `CRON_SECRET` differs between 7.5 and 7.6. |
+| Function logs show `403` from a push service | `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` don't match the key in `.env.local`. They must all come from the same 7.1 run. |
+| iPhone: no switch, only the "Add to Home Screen" note | Expected in Safari tabs. Open Floue from the Home Screen icon (iOS 16.4+). |
+| Nothing at night | By design: alerts are delivered from 9:00 local time. |
+
+---
+
 # Checklist
 
 **Netlify**
@@ -470,6 +592,12 @@ removes the account too. None of these touch the data on the device.
 
 **Floue**
 - [ ] `.env.local` contains the Project URL and the **publishable/anon** key (not secret/service_role)
+
+**Notifications (Part 7)**
+- [ ] `.env.local` has `VITE_VAPID_PUBLIC_KEY`; the private key is only in Supabase secrets and your password manager
+- [ ] `0002_push.sql` ran; pg_cron and pg_net are on
+- [ ] `floue-push` function deployed with "Verify JWT" off and the four secrets set
+- [ ] `push_cron.sql` ran; `cron.job_run_details` shows `succeeded`
 
 ---
 

@@ -343,6 +343,27 @@ export const en = {
   'about.madeBy': "Made with love by {name}",
   'today.greetingMore': "Tap for another line",
   'app.pillHint': " (tap to say hi to your garden friend)",
+
+  // Notifications
+  'notify.title': "Notifications",
+  'notify.body': "{name} can let you know about upcoming days. Alerts arrive from 9:00.",
+  'notify.master': "Turn on notifications",
+  'notify.type.prePeriod': "Before your period",
+  'notify.hint.prePeriod': "3 days before the estimated start",
+  'notify.type.period': "Period day",
+  'notify.hint.period': "On the estimated start day",
+  'notify.type.late': "Late period",
+  'notify.hint.late': "3 days after the estimated start, if nothing is logged",
+  'notify.type.ovulation': "Ovulation",
+  'notify.hint.ovulation': "When the estimated fertile window opens, and on the estimated ovulation day",
+  'notify.type.streak': "Streaks",
+  'notify.hint.streak': "Celebrates logging several days in a row",
+  'notify.test': "Send a test notification",
+  'notify.privacy': "To reach you while Floue is closed, this device's reminder times and its encrypted messages are stored on Floue's server, not linked to your Google account. Only this device can read the messages, but the times could hint at your cycle dates.",
+  'notify.iosInstall': "On iPhone and iPad, notifications work once Floue is on your Home Screen: tap Share, then “Add to Home Screen”, and open Floue from the new icon.",
+  'notify.unsupported': "This browser doesn't support notifications. Try Chrome, Edge, Firefox or Safari.",
+  'notify.denied': "Notifications are blocked for Floue. Allow them in your browser or system settings, then try again.",
+  'notify.failed': "Couldn't turn on notifications. Check your connection and try again.",
 } as const;
 
 export type MessageKey = keyof typeof en;

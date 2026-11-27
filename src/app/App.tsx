@@ -12,6 +12,7 @@ import { BottomNav } from './BottomNav';
 import { useRoute } from './router';
 import { initCloud } from '../sync/cloud';
 import { hopMascot } from '../features/mascot/hop';
+import { useNotifications } from '../notify/useNotifications';
 
 export function App() {
   const prefs = usePrefs();
@@ -44,6 +45,7 @@ function Shell({ prefs }: { prefs: NonNullable<ReturnType<typeof usePrefs>> }) {
   const [route, navigate] = useRoute();
   const today = useToday();
   const data = useCycleData(today);
+  useNotifications(data, prefs, today);
 
   useEffect(() => {
     document.documentElement.lang = locale;

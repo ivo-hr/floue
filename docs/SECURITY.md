@@ -37,12 +37,25 @@ Supabase (EU region): encrypted_records + user_keys, Row Level Security
 
 Netlify only serves the static app. It never sees health data.
 
+With notifications on, a second, separate path exists:
+
+```
+Device: works out when alerts are due, writes the message, encrypts it for
+        this browser's push subscription (RFC 8291)
+  │  push_register / push_set_schedule (random device id + secret, no account)
+  ▼
+Supabase: push_devices (endpoint) + push_queue (send time, opaque bytes)
+  │  pg_cron every 10 min → floue-push Edge Function (signs VAPID, forwards bytes)
+  ▼
+Push service (Google / Apple / Mozilla / Microsoft) → the device decrypts and shows it
+```
+
 ## Guarantees today
 
 | Property | How |
 |---|---|
 | **Local-first** | All data lives in the browser's IndexedDB. The app works fully offline without an account. |
-| **No network before consent** | No cloud code runs and the Supabase library isn't even downloaded until the person agrees to the cloud notice, from the welcome screen, the end of onboarding or Settings. |
+| **No network before consent** | No cloud code runs and the Supabase library isn't even downloaded until the person agrees to the cloud notice (welcome screen, end of onboarding or Settings) or turns notifications on. |
 | **Honest consent** | The consent text states plainly that the cloud copy is **not** end-to-end encrypted. The box must be ticked before "Continue with Google". |
 | **Strict CSP** | `default-src 'self'`. `connect-src` allows only `'self'` and the project's Supabase origin. No inline scripts, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`. |
 | **No third-party scripts or tracking** | All JavaScript is bundled from npm at build time. No analytics or ads. Fonts and the logo are self-hosted. |
@@ -96,6 +109,40 @@ passphrase).** The owner chose this knowingly. Consequences:
 * **Sessions:** supabase-js keeps the session in localStorage (`floue-auth`).
   Like IndexedDB, it is protected only by the browser profile.
 
+## Notifications design
+
+* **Messages are end-to-end encrypted** to the device's push subscription,
+  using the Web Push standard (RFC 8291, aes128gcm). The encryption happens
+  on the device before upload. The server and the sender function only ever
+  handle opaque bytes, and the push services can't read them either.
+  Encryption is tested against the reference library.
+* **What the server learns:** a push endpoint and the **times** alerts are
+  due. Those times can hint at cycle dates (for example, an alert 3 days
+  before a likely period). The setting shows this trade-off before
+  notifications are turned on.
+* **Not linked to an identity:** devices register with a random id and
+  secret (only a SHA-256 hash of the secret is stored), not with the Google
+  account, so notifications work without cloud sync.
+* **Locked down:** the tables are closed to everyone. The app can only call
+  `push_register`, `push_set_schedule` (at most 30 items within 120 days)
+  and `push_unregister`, and only with the device secret. Delivering is
+  limited to the service role.
+* **No open relay:** endpoints must belong to a known push service (FCM,
+  Mozilla, Apple, Windows), checked both in SQL and in the function, so the
+  sender can't be pointed at arbitrary URLs.
+* **Sender security:** the function is protected by a random `CRON_SECRET`
+  header, and its URL and secret live in Supabase Vault. The VAPID private
+  key exists only in the function's secrets.
+* **Cleanup:** due items are deleted as they're sent. Subscriptions a push
+  service reports as gone (404/410) are removed. Devices silent for 180 days
+  are removed with their queue. Turning notifications off, or "Delete all my
+  data", unregisters the device.
+* **Known limits:**
+  - an item that fails for a temporary reason isn't retried;
+  - anyone can register a device (it only ever notifies itself), and abuse
+    is bounded by the per-device limits;
+  - on iOS/iPadOS, push only works for the Home Screen app (16.4+).
+
 ## Secrets and operations
 
 | Value | Public? | Where it lives |
@@ -104,6 +151,9 @@ passphrase).** The owner chose this knowingly. Consequences:
 | Supabase publishable (anon) key | Yes, by design | `.env.local` → built into the app |
 | Supabase secret / service_role key | **No** | Supabase dashboard only |
 | Google OAuth client secret | **No** | Supabase dashboard only (Google provider) |
+| VAPID public key | Yes | `.env.local` → built into the app; also an Edge Function secret |
+| VAPID private key | **No** | Supabase Edge Function secrets + password manager |
+| `CRON_SECRET` | **No** | Edge Function secret + Supabase Vault |
 | Database password | **No** | Password manager only |
 
 * `.env*` files (except `.env.example`), `client_secret*.json`, keys and the

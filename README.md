@@ -89,6 +89,20 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 - **Accessible:** keyboard-navigable flower, screen-reader labels, a table
   view for charts, and reduced-motion support.
 
+### 🔔 Notifications
+- Your garden friend tells you about upcoming days, from 9:00:
+  - 3 days before your estimated period, and on the day;
+  - if your period is 3 days late;
+  - when your estimated fertile window opens, and on the estimated
+    ovulation day;
+  - celebrations for logging streaks.
+- One switch turns notifications on; each of the five kinds has its own
+  switch, and there's a test button.
+- Works on Android, iPhone/iPad (after "Add to Home Screen", iOS 16.4+) and
+  computers.
+- Messages are encrypted on the device, so the server only stores when to
+  deliver them.
+
 ### 💾 Your data, your choice
 - JSON backup and restore, CSV export, and one-tap "delete everything".
 - **Optional cloud sync** with Google, off by default:
@@ -103,7 +117,8 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 | | |
 |---|---|
 | **Where data lives** | In your browser's IndexedDB. That's the source of truth. |
-| **Network** | None until you agree to cloud sync. The cloud library isn't even downloaded before then. |
+| **Network** | None until you agree to cloud sync or turn on notifications. The cloud library isn't even downloaded before then. |
+| **Notifications** | Messages are encrypted on the device for that device alone. The server stores only when to deliver them (which can hint at cycle dates), and they aren't linked to your Google account. |
 | **Cloud sync** | Records are encrypted in the browser and stored in the EU, with opaque record ids. **Not end-to-end:** the per-account key is held server-side behind Google sign-in, so the operator could technically access it. The app says so before you agree. |
 | **Third parties** | No analytics, ads or third-party scripts. Fonts and images are self-hosted. |
 | **Headers** | A strict CSP (`connect-src` allows only the app's Supabase project), `no-referrer`, and `frame-ancestors 'none'`. |
@@ -168,7 +183,8 @@ src/
                 flower, mascot (artwork, greetings, trips)
   i18n/         English and Spanish dictionaries
   sync/         encryption, merge rules, sync engine, Supabase adapter
-supabase/       SQL migration (tables, row-level security, delete functions)
+notify/ (src)  push encryption, alert schedule, messages, settings store
+supabase/       SQL migrations (sync + push), floue-push Edge Function, cron SQL
 e2e/            Playwright specs
 design/         source artwork (logo)
 docs/           architecture, security, cloud setup, milestone log

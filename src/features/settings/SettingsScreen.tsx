@@ -18,6 +18,8 @@ import { mascotName } from '../mascot/greeting';
 import { disconnectDevice } from '../../sync/cloud';
 import { CloudSection } from './CloudSection';
 import { AboutSection } from './AboutSection';
+import { NotificationsSection } from './NotificationsSection';
+import { disableNotifications } from '../../notify/notify';
 import { DataSection, TrackingSection } from './DataSection';
 
 const SWATCH_PHASES: PhaseKey[] = ['menstruation', 'follicular', 'ovulation', 'luteal'];
@@ -44,6 +46,7 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
   const deleteAll = async () => {
     if (!window.confirm(t('settings.deleteConfirm'))) return;
     await disconnectDevice(); // stop syncing first; the cloud copy is not touched
+    await disableNotifications(); // and remove this device's reminders from the server
     await repo.deleteEverything();
   };
 
@@ -209,6 +212,8 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
       <TrackingSection prefs={prefs} />
 
       <CloudSection />
+
+      <NotificationsSection prefs={prefs} />
 
       <DataSection />
 

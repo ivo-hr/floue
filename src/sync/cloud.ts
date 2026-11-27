@@ -55,7 +55,7 @@ let engine: SyncEngine | null = null;
 let userId: string | null = null;
 let started = false;
 
-async function getClient(): Promise<SupabaseClient> {
+export async function getClient(): Promise<SupabaseClient> {
   if (!client) {
     const { createClient } = await import('@supabase/supabase-js');
     client = createClient(URL_!, KEY!, {
