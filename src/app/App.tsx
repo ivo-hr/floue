@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Locale } from '../domain/types';
 import { detectLocale } from '../db/repositories';
-import { useCycleData, useMotionPreference, usePrefs, useToday } from '../hooks/data';
+import { useCycleData, useMotionPreference, usePrefs, useThemePreference, useToday } from '../hooks/data';
 import { I18nProvider, useI18n } from '../i18n/i18n';
 import { Logo } from '../components/ui';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
@@ -17,6 +17,7 @@ export function App() {
   const prefs = usePrefs();
   const [draftLocale, setDraftLocale] = useState<Locale>(() => detectLocale());
   useMotionPreference(prefs?.reducedMotion);
+  useThemePreference(prefs?.theme);
   useEffect(() => {
     void initCloud(); // no-op unless cloud sync was turned on
   }, []);

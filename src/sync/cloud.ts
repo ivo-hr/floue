@@ -223,8 +223,8 @@ async function run(): Promise<void> {
 
 // ─── Actions for the Settings screen ────────────────────────────────────────
 
-/** Records consent and leaves for Google's sign-in page. */
-export async function signIn(): Promise<void> {
+/** Records consent and leaves for Google's sign-in page; comes back to `returnTo`. */
+export async function signIn(returnTo: '/' | '/settings' = '/settings'): Promise<void> {
   const state = await db.syncState.get('sync');
   await db.syncState.put({
     ...(state ?? { id: 'sync', deviceId: crypto.randomUUID(), cursor: 0, initialDone: false }),
@@ -235,7 +235,7 @@ export async function signIn(): Promise<void> {
   const c = await getClient();
   const { error } = await c.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${window.location.origin}/settings`, queryParams: { prompt: 'select_account' } },
+    options: { redirectTo: `${window.location.origin}${returnTo}`, queryParams: { prompt: 'select_account' } },
   });
   if (error) set({ phase: 'off', error: 'signin' });
 }

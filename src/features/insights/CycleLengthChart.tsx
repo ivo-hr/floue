@@ -6,8 +6,6 @@ import { useI18n } from '../../i18n/i18n';
 /** Single-series colour, validated ≥3:1 against the card surface (dataviz validator). */
 export const BAR_COLOR = '#8a72cf';
 const UNUSUAL_COLOR = '#a3a8b3';
-const GRID = '#e3e8e5';
-const MUTED = '#6c5f72';
 
 const W = 340;
 const H = 190;
@@ -53,8 +51,8 @@ export function CycleLengthChart({ bars, typical }: { bars: readonly HistoryBar[
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('insights.history')}>
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke={GRID} strokeWidth={1} />
-            <text x={PAD.left - 6} y={y(v) + 4} textAnchor="end" fontSize={10} fill={MUTED}>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-ink/10" strokeWidth={1} />
+            <text x={PAD.left - 6} y={y(v) + 4} textAnchor="end" fontSize={10} className="fill-ink-soft">
               {v}
             </text>
           </g>
@@ -82,12 +80,12 @@ export function CycleLengthChart({ bars, typical }: { bars: readonly HistoryBar[
               opacity={active === null || active === i ? 1 : 0.55}
             />
             {labelled.has(i) && (
-              <text x={x(i) + barW / 2} y={y(b.length) - 5} textAnchor="middle" fontSize={10} fontWeight={700} fill="#3f3046">
+              <text x={x(i) + barW / 2} y={y(b.length) - 5} textAnchor="middle" fontSize={10} fontWeight={700} className="fill-ink">
                 {b.length}
               </text>
             )}
             {(i === 0 || i === bars.length - 1 || bars.length <= 6) && (
-              <text x={x(i) + barW / 2} y={H - 8} textAnchor="middle" fontSize={9} fill={MUTED}>
+              <text x={x(i) + barW / 2} y={H - 8} textAnchor="middle" fontSize={9} className="fill-ink-soft">
                 {formatDate(b.start, intlLocale, { month: 'short' })}
               </text>
             )}
@@ -101,12 +99,12 @@ export function CycleLengthChart({ bars, typical }: { bars: readonly HistoryBar[
               x2={W - PAD.right}
               y1={y(typical)}
               y2={y(typical)}
-              stroke="#3f3046"
+              className="stroke-ink"
               strokeWidth={1.5}
               strokeDasharray="5 4"
               opacity={0.7}
             />
-            <text x={W - PAD.right + 4} y={y(typical) + 3.5} textAnchor="start" fontSize={10} fontWeight={700} fill="#3f3046">
+            <text x={W - PAD.right + 4} y={y(typical) + 3.5} textAnchor="start" fontSize={10} fontWeight={700} className="fill-ink">
               {typical}
             </text>
           </g>

@@ -18,6 +18,8 @@ export interface FlowerProps {
   centerTitle?: string;
   centerSubtitle?: string;
   className?: string;
+  /** Days with anything logged: their petals are filled with colour. */
+  loggedDates?: ReadonlySet<IsoDate>;
 }
 
 /** Mix a hex colour towards the ink colour (for outlines). */
@@ -64,6 +66,24 @@ export function vivid(hex: string): string {
     .join('')}`;
 }
 
+/**
+ * How a petal is painted:
+ * - filled (vivid colour + shine) when the person logged anything that day;
+ * - dotted outline whenever the phase itself is estimated (no period data),
+ *   even if the day is filled.
+ */
+export function petalPaint(color: string, estimated: boolean, logged: boolean) {
+  const filled = !estimated || logged;
+  const fill = filled ? vivid(color) : color;
+  return {
+    filled,
+    dotted: estimated,
+    fill,
+    fillOpacity: filled ? 1 : 0.45,
+    stroke: estimated ? darken(fill, filled ? 0.25 : 0.3) : 'white',
+  };
+}
+
 /** Friendly dotted outline for estimated petals: round dots, not dashes. */
 export const ESTIMATE_DOTS = { strokeDasharray: '0 5.5', strokeLinecap: 'round' as const, strokeWidth: 2.6 };
 
@@ -88,6 +108,7 @@ export function Flower({
   centerSubtitle,
   className,
   interactive = true,
+  loggedDates,
 }: FlowerProps) {
   const { t, intlLocale } = useI18n();
   const uid = useId().replace(/:/g, '');
@@ -178,6 +199,7 @@ export function Flower({
         {days.map((d, i) => {
           const color = colors[d.phase];
           const estimated = d.source === 'estimated';
+          const paint = petalPaint(color, estimated, loggedDates?.has(d.date) ?? false);
           const selected = i === selectedIndex;
           const a11y = interactive
             ? {
@@ -221,20 +243,22 @@ export function Flower({
                 <g transform={interactive && d.isToday ? 'scale(1.04)' : undefined}>
                   <path
                     d={path}
-                    fill={estimated ? color : vivid(color)}
-                    fillOpacity={estimated ? 0.45 : 1}
-                    stroke={estimated ? darken(color, 0.3) : 'white'}
-                    strokeOpacity={estimated ? 0.75 : 1}
-                    {...(estimated ? ESTIMATE_DOTS : { strokeWidth: 1.8 })}
+                    fill={paint.fill}
+                    fillOpacity={paint.fillOpacity}
+                    style={paint.filled ? undefined : { fillOpacity: 'var(--estimate-opacity)' }}
+                    stroke={paint.stroke}
+                    strokeOpacity={paint.dotted ? 0.8 : 1}
+                    {...(paint.dotted ? ESTIMATE_DOTS : { strokeWidth: 1.8 })}
+                    data-filled={paint.filled}
                     data-testid="petal-shape"
                   />
                   <path
                     d={path}
                     fill={`url(#gloss-${uid})`}
-                    opacity={estimated ? 0.5 : 1}
+                    opacity={paint.filled ? 1 : 0.5}
                     pointerEvents="none"
                   />
-                  {!estimated && (
+                  {paint.filled && (
                     <ellipse
                       {...shine}
                       fill="white"

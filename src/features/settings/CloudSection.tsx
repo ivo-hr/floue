@@ -22,7 +22,7 @@ function relative(ts: number, now: number, intlLocale: string, t: Translate): st
 }
 
 const dangerClass =
-  'rounded-full border border-[#c2416a]/40 bg-white/70 px-4 py-2 text-sm font-bold text-[#a3284f] transition hover:bg-white disabled:opacity-50';
+  'rounded-full border border-danger/40 bg-white/70 px-4 py-2 text-sm font-bold text-danger transition hover:bg-white disabled:opacity-50';
 
 /**
  * The explicit consent step before Google sign-in (GDPR Art. 9(2)(a)). Also
@@ -118,7 +118,7 @@ export function CloudSection() {
         <>
           <p className="text-sm text-ink-soft">{t('cloud.offBody')}</p>
           {errorText && (
-            <p role="alert" className="mt-2 text-sm font-semibold text-[#a3284f]">
+            <p role="alert" className="mt-2 text-sm font-semibold text-danger">
               {errorText}
             </p>
           )}
@@ -144,7 +144,7 @@ export function CloudSection() {
             {!status.syncing && status.pending > 0 && <> · {t('cloud.pending', { n: status.pending })}</>}
           </p>
           {errorText && (
-            <p role="alert" className="text-sm font-semibold text-[#a3284f]">
+            <p role="alert" className="text-sm font-semibold text-danger">
               {errorText}
             </p>
           )}
@@ -166,7 +166,7 @@ export function CloudSection() {
             </div>
           )}
           {actionError && (
-            <p role="alert" className="text-sm font-semibold text-[#a3284f]">
+            <p role="alert" className="text-sm font-semibold text-danger">
               {t('cloud.deleteFailed')}
             </p>
           )}

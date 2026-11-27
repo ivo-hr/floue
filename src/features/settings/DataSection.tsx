@@ -122,7 +122,7 @@ export function DataSection() {
         />
       </div>
       {status && (
-        <p role="status" className={`mt-2 text-sm font-semibold ${status.ok ? 'text-leaf-deep' : 'text-[#a3284f]'}`}>
+        <p role="status" className={`mt-2 text-sm font-semibold ${status.ok ? 'text-leaf-deep' : 'text-danger'}`}>
           {status.msg}
         </p>
       )}

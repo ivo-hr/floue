@@ -1,5 +1,24 @@
 # Milestone log
 
+## Polish: dark theme, filled petals, sign in at start (2026-11-27) ✅
+
+* **Bigger, shinier eyes** on every garden friend (1.4× open eyes, larger
+  ^‿^ arcs, two highlights).
+* **Any logged day fills its petal** with the vivid phase colour (mood,
+  energy, sex, symptoms… not only flow). The outline stays round-dotted while
+  the phase itself is estimated; it's solid white only for flow-based phases.
+  Same in calendar markers, garden thumbnails and the legend.
+* **Dark theme**: Settings → Theme (Follow system, Light, Dark). It's built on
+  CSS variables (plum surfaces, light ink, dimmed pastel backdrop). Charts and
+  error text use theme tokens, and the browser chrome colour follows.
+* **Sign in with Google on the welcome screen** (after the same consent):
+  - an account with a garden restores it and skips onboarding;
+  - a new account continues the normal setup, already synced, without the
+    sync offer at the end.
+* Tests: Vitest 145 (sign-in from welcome, restoring screen, new-account
+  path, dark theme toggle, petal paint rules). Playwright 18 (new design
+  spec: filled vs dotted petals, dark screens, welcome sign-in).
+
 ## Design refresh after M6 (2026-11-27) ✅
 
 ### Decisions (asked)

@@ -84,8 +84,8 @@ export const es: Record<MessageKey, string> = {
   'day.clear': 'Borrar',
 
   'legend.title': 'Leyenda',
-  'legend.estimated': 'Borde punteado = estimado',
-  'legend.observed': 'Sólido = registrado por ti',
+  'legend.estimated': 'Borde punteado = fase estimada',
+  'legend.observed': 'Relleno = registraste algo',
 
   'calendar.comingSoon': 'Aquí vivirán tu calendario mensual y tu historial de ciclos.',
 
@@ -340,4 +340,16 @@ export const es: Record<MessageKey, string> = {
   'onboarding.sync.body': "Guarda una copia de tus registros y usa Floue en más de un dispositivo. ¿Ya usas Floue en otro sitio? Inicia sesión para traer aquí tus datos.",
   'onboarding.sync.skip': "Ahora no, solo en este dispositivo",
   'onboarding.sync.later': "Puedes activarlo cuando quieras en Ajustes.",
+
+  // Theme
+  'settings.theme': "Tema",
+  'settings.theme.system': "Según el sistema",
+  'settings.theme.light': "Claro",
+  'settings.theme.dark': "Oscuro",
+
+  // Sign in from the welcome screen
+  'onboarding.haveAccount': "¿Ya usas Floue en otro dispositivo?",
+  'onboarding.signInGoogle': "Iniciar sesión con Google",
+  'onboarding.restoring': "Buscando tu jardín…",
+  'onboarding.signedInNew': "Sesión iniciada como {email}. Esta cuenta aún no tiene jardín, ¡vamos a plantar uno!",
 };

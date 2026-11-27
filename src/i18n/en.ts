@@ -81,8 +81,8 @@ export const en = {
   'day.clear': 'Clear',
 
   'legend.title': 'Legend',
-  'legend.estimated': 'Dotted outline = estimated',
-  'legend.observed': 'Solid = logged by you',
+  'legend.estimated': 'Dotted outline = estimated phase',
+  'legend.observed': 'Filled = you logged something',
 
   'calendar.comingSoon': 'Your monthly calendar and cycle history will live here.',
 
@@ -337,6 +337,18 @@ export const en = {
   'onboarding.sync.body': "Back up your entries and use Floue on more than one device. Already use Floue somewhere else? Sign in to bring your data here.",
   'onboarding.sync.skip': "Not now, keep it on this device",
   'onboarding.sync.later': "You can turn this on any time in Settings.",
+
+  // Theme
+  'settings.theme': "Theme",
+  'settings.theme.system': "Follow system",
+  'settings.theme.light': "Light",
+  'settings.theme.dark': "Dark",
+
+  // Sign in from the welcome screen
+  'onboarding.haveAccount': "Already use Floue on another device?",
+  'onboarding.signInGoogle': "Sign in with Google",
+  'onboarding.restoring': "Looking for your garden…",
+  'onboarding.signedInNew': "Signed in as {email}. There's no garden in this account yet, so let's plant one!",
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -141,4 +141,16 @@ describe('App', () => {
       expect(m?.glasses).toBeUndefined();
     });
   });
+
+  it('switches to the dark theme and back to following the system', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'en' });
+    window.history.replaceState(null, '', '/settings');
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Dark' }));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'));
+    expect((await repo.getPrefs())?.theme).toBe('dark');
+    await user.click(screen.getAllByRole('button', { name: 'Follow system' })[0]!);
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBeUndefined());
+  });
 });

@@ -136,7 +136,7 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
             <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl bg-mint/60 p-3">
               <input
                 type="checkbox"
-                className="mt-1 size-5 accent-[#3f8a5c]"
+                className="mt-1 size-5 accent-leaf-deep"
                 checked={!!isStart}
                 onChange={togglePeriodStart}
               />
@@ -289,7 +289,7 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
               <button
                 type="button"
                 onClick={clearDay}
-                className="rounded-full px-4 py-2 text-sm font-semibold text-[#a3284f] hover:bg-white/70"
+                className="rounded-full px-4 py-2 text-sm font-semibold text-danger hover:bg-white/70"
               >
                 {t('day.clearDay')}
               </button>

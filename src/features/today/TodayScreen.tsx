@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { compareIso, formatDate, todayIso, type IsoDate } from '../../domain/dates';
 import type { Preferences } from '../../domain/types';
 import { repo } from '../../db/repositories';
@@ -28,6 +28,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
   const hasFlower = current && !current.stale && timeline.length > 0;
   // The garden friend smiles ^‿^ for a moment whenever today's entry changes.
   const todayLog = data.input.logs.find((l) => l.date === today);
+  const loggedDates = useMemo(() => new Set(data.input.logs.map((l) => l.date)), [data.input.logs]);
   const cheer = useCheer(todayLog?.updatedAt ?? 0);
   const sleepy = isSleepyHour(now);
 
@@ -38,6 +39,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
           <Flower
             className="w-full max-w-[440px] drop-shadow-sm"
             days={timeline}
+            loggedDates={loggedDates}
             colors={prefs.phaseColors}
             selectedDate={selection.selected ?? undefined}
             onSelectDay={(d) => selection.peek(d.date)}

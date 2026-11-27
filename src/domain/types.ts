@@ -119,6 +119,8 @@ export interface Preferences {
   palette?: PaletteId;
   phaseColors: Record<PhaseKey, string>;
   reducedMotion: 'system' | 'on' | 'off';
+  /** Colour theme; undefined = follow the system. */
+  theme?: 'system' | 'light' | 'dark';
   /** Unit for new temperature entries; undefined = by locale. */
   tempUnit?: TempUnit;
   /** Rough range given during onboarding. Used only as a weak prior. */

@@ -8,7 +8,7 @@ import { useI18n } from '../../i18n/i18n';
 import { Legend } from '../../components/Legend';
 import { GhostButton, GlassCard } from '../../components/ui';
 import { DayOverlays, useDaySelection } from '../day/DayOverlays';
-import { Flower, darken, vivid } from '../flower/Flower';
+import { Flower, petalPaint } from '../flower/Flower';
 import { monthGrid, shiftMonth, weekdayOrder, yearMonthOf, type YearMonth } from './month';
 
 interface Props {
@@ -115,6 +115,7 @@ export function CalendarScreen({ data, prefs, today }: Props) {
                       days={c.days}
                       colors={prefs.phaseColors}
                       interactive={false}
+                      loggedDates={loggedDates}
                       className="size-24"
                     />
                     <span className="text-sm font-extrabold">{t('calendar.cycleLength', { days: c.length })}</span>
@@ -181,7 +182,7 @@ function DayCell({
         >
           {day}
         </span>
-        <PetalMarker info={info} colors={colors} />
+        <PetalMarker info={info} colors={colors} logged={logged} />
         {logged && (
           <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-ink-soft" aria-hidden="true" />
         )}
@@ -193,23 +194,31 @@ function DayCell({
 /** A small puffy petal with a rounded top, matching the flower. */
 const MARKER_PATH = 'M 6 15 C 2.6 12.4 1 9.2 1 6.2 A 5 5 0 0 1 11 6.2 C 11 9.2 9.4 12.4 6 15 Z';
 
-function PetalMarker({ info, colors }: { info?: CalendarDay; colors: Record<PhaseKey, string> }) {
+function PetalMarker({
+  info,
+  colors,
+  logged,
+}: {
+  info?: CalendarDay;
+  colors: Record<PhaseKey, string>;
+  logged: boolean;
+}) {
   if (!info) return <span className="h-4" aria-hidden="true" />;
-  const color = colors[info.phase];
-  const estimated = info.source === 'estimated';
+  const paint = petalPaint(colors[info.phase], info.source === 'estimated', logged);
   const opacity = info.forecast > 0 ? Math.max(0.35, 0.85 - 0.18 * info.forecast) : 1;
   return (
     <svg viewBox="0 0 12 16" className="h-4 w-3" aria-hidden="true" style={{ opacity }}>
       <path
         d={MARKER_PATH}
-        fill={estimated ? color : vivid(color)}
-        fillOpacity={estimated ? 0.5 : 1}
-        stroke={estimated ? darken(color, 0.3) : 'white'}
-        strokeWidth={estimated ? 1.2 : 1}
-        strokeDasharray={estimated ? '0 2.3' : undefined}
+        fill={paint.fill}
+        fillOpacity={paint.filled ? 1 : 0.5}
+        stroke={paint.stroke}
+        strokeWidth={paint.dotted ? 1.2 : 1}
+        strokeDasharray={paint.dotted ? '0 2.3' : undefined}
         strokeLinecap="round"
+        data-filled={paint.filled}
       />
-      {!estimated && <ellipse cx={4.6} cy={5.2} rx={1.3} ry={2} fill="white" opacity={0.55} />}
+      {paint.filled && <ellipse cx={4.6} cy={5.2} rx={1.3} ry={2} fill="white" opacity={0.55} />}
       {info.evidence && (
         <path d="M 0 -5 C 0.6 -1.2 1.2 -0.6 5 0 C 1.2 0.6 0.6 1.2 0 5 C -0.6 1.2 -1.2 0.6 -5 0 C -1.2 -0.6 -0.6 -1.2 0 -5 Z" transform="translate(6 8) scale(0.7)" fill="white" stroke="#e0a400" strokeWidth={0.5} />
       )}

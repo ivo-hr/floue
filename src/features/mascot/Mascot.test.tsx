@@ -46,3 +46,12 @@ describe('vivid petal colours', () => {
     expect(vivid('#9fdcae')).toMatch(/^#[0-9a-f]{6}$/);
   });
 });
+
+describe('petal paint', () => {
+  it('fills any logged day, keeps the dotted outline when the phase is estimated', async () => {
+    const { petalPaint } = await import('../flower/Flower');
+    expect(petalPaint('#f792b8', true, false)).toMatchObject({ filled: false, dotted: true, fillOpacity: 0.45 });
+    expect(petalPaint('#f792b8', true, true)).toMatchObject({ filled: true, dotted: true, fillOpacity: 1 });
+    expect(petalPaint('#f792b8', false, false)).toMatchObject({ filled: true, dotted: false, stroke: 'white' });
+  });
+});

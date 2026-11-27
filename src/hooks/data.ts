@@ -61,6 +61,23 @@ export function useMotionPreference(pref: Preferences['reducedMotion'] | undefin
   }, [pref]);
 }
 
+/** Applies the theme preference to <html data-theme> and the browser chrome colour. */
+export function useThemePreference(pref: Preferences['theme'] | undefined) {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (pref === 'light' || pref === 'dark') root.dataset.theme = pref;
+    else delete root.dataset.theme;
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const dark = pref === 'dark' || (pref !== 'light' && !!media?.matches);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1f1830' : '#dff1fb');
+    };
+    apply();
+    media?.addEventListener?.('change', apply);
+    return () => media?.removeEventListener?.('change', apply);
+  }, [pref]);
+}
+
 /** Minute-resolution clock for the mascot's sleepy hours. */
 export function useNow(intervalMs = 60_000): Date {
   const [now, setNow] = useState(() => new Date());

@@ -20,6 +20,9 @@ export interface CharacterProps {
 
 const INK = '#3a2b3b';
 const BLUSH = '#ff9fae';
+/** Big, shiny eyes read as cuter; arcs grow a little less. */
+const EYE = 1.4;
+const ARC = 1.22;
 
 /** Shared definitions; every figure renders them (identical, so duplicates are harmless). */
 export function MascotDefs() {
@@ -69,19 +72,21 @@ export function Face({
   mood,
   dark = false,
   s = 1,
-  mouthY = y + 1.9 * s,
+  mouthY = y + 2.25 * s,
   mouth = true,
   blush = true,
   blinkDelay = 0,
 }: FaceProps) {
   const line = dark ? '#fff7fb' : INK;
-  const w = 0.62 * s;
+  const w = 0.66 * s;
+  const e = s * EYE;
+  const a = s * ARC;
   return (
     <g data-face={mood}>
       {blush && (
         <g fill={BLUSH} opacity={mood === 'happy' ? 0.85 : 0.6}>
-          <ellipse cx={-dx - 1.2 * s} cy={y + 1.5 * s} rx={1.1 * s} ry={0.65 * s} />
-          <ellipse cx={dx + 1.2 * s} cy={y + 1.5 * s} rx={1.1 * s} ry={0.65 * s} />
+          <ellipse cx={-dx - 1.35 * s} cy={y + 1.75 * s} rx={1.15 * s} ry={0.68 * s} />
+          <ellipse cx={dx + 1.35 * s} cy={y + 1.75 * s} rx={1.15 * s} ry={0.68 * s} />
         </g>
       )}
       {mood === 'open' && (
@@ -89,15 +94,16 @@ export function Face({
           {[-dx, dx].map((x) =>
             dark ? (
               <g key={x}>
-                <ellipse cx={x} cy={y} rx={1.05 * s} ry={1.25 * s} fill="white" />
-                <ellipse cx={x} cy={y + 0.15 * s} rx={0.62 * s} ry={0.8 * s} fill={INK} />
-                <circle cx={x - 0.25 * s} cy={y - 0.25 * s} r={0.28 * s} fill="white" />
+                <ellipse cx={x} cy={y} rx={1.05 * e} ry={1.25 * e} fill="white" />
+                <ellipse cx={x} cy={y + 0.15 * e} rx={0.66 * e} ry={0.84 * e} fill={INK} />
+                <circle cx={x - 0.26 * e} cy={y - 0.26 * e} r={0.3 * e} fill="white" />
+                <circle cx={x + 0.24 * e} cy={y + 0.38 * e} r={0.12 * e} fill="white" opacity={0.8} />
               </g>
             ) : (
               <g key={x}>
-                <ellipse cx={x} cy={y} rx={0.85 * s} ry={1.1 * s} fill={INK} />
-                <circle cx={x - 0.3 * s} cy={y - 0.42 * s} r={0.36 * s} fill="white" />
-                <circle cx={x + 0.3 * s} cy={y + 0.35 * s} r={0.15 * s} fill="white" opacity={0.8} />
+                <ellipse cx={x} cy={y} rx={0.85 * e} ry={1.1 * e} fill={INK} />
+                <circle cx={x - 0.3 * e} cy={y - 0.42 * e} r={0.36 * e} fill="white" />
+                <circle cx={x + 0.3 * e} cy={y + 0.35 * e} r={0.15 * e} fill="white" opacity={0.85} />
               </g>
             ),
           )}
@@ -105,14 +111,14 @@ export function Face({
       )}
       {mood === 'happy' && (
         <g stroke={line} strokeWidth={w} strokeLinecap="round" fill="none">
-          <path d={`M ${-dx - 1 * s} ${y + 0.45 * s} q ${1 * s} ${-1.5 * s} ${2 * s} 0`} />
-          <path d={`M ${dx - 1 * s} ${y + 0.45 * s} q ${1 * s} ${-1.5 * s} ${2 * s} 0`} />
+          <path d={`M ${-dx - 1 * a} ${y + 0.45 * a} q ${1 * a} ${-1.5 * a} ${2 * a} 0`} />
+          <path d={`M ${dx - 1 * a} ${y + 0.45 * a} q ${1 * a} ${-1.5 * a} ${2 * a} 0`} />
         </g>
       )}
       {mood === 'sleeping' && (
         <g stroke={line} strokeWidth={w} strokeLinecap="round" fill="none">
-          <path d={`M ${-dx - 1 * s} ${y} q ${1 * s} ${0.9 * s} ${2 * s} 0`} />
-          <path d={`M ${dx - 1 * s} ${y} q ${1 * s} ${0.9 * s} ${2 * s} 0`} />
+          <path d={`M ${-dx - 1 * a} ${y} q ${1 * a} ${0.9 * a} ${2 * a} 0`} />
+          <path d={`M ${dx - 1 * a} ${y} q ${1 * a} ${0.9 * a} ${2 * a} 0`} />
         </g>
       )}
       {mouth && (

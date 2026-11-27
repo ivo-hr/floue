@@ -185,6 +185,16 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
         </div>
       </Section>
 
+      <Section title={t('settings.theme')}>
+        <div className="flex flex-wrap gap-2">
+          {(['system', 'light', 'dark'] as const).map((m) => (
+            <Chip key={m} selected={(prefs.theme ?? 'system') === m} onClick={() => repo.savePrefs({ theme: m })}>
+              {t(`settings.theme.${m}`)}
+            </Chip>
+          ))}
+        </div>
+      </Section>
+
       <Section title={t('settings.motion')}>
         <div className="flex flex-wrap gap-2">
           {(['system', 'on', 'off'] as const).map((m) => (
@@ -206,7 +216,7 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
         <button
           type="button"
           onClick={deleteAll}
-          className="mt-4 rounded-full border border-[#c2416a]/40 bg-white/70 px-4 py-2 text-sm font-bold text-[#a3284f] transition hover:bg-white"
+          className="mt-4 rounded-full border border-danger/40 bg-white/70 px-4 py-2 text-sm font-bold text-danger transition hover:bg-white"
         >
           {t('settings.deleteAll')}
         </button>

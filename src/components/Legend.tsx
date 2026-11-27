@@ -1,7 +1,7 @@
 import type { PhaseKey } from '../domain/types';
 import { useI18n } from '../i18n/i18n';
 import { GlassCard } from './ui';
-import { darken, vivid } from '../features/flower/Flower';
+import { petalPaint, vivid } from '../features/flower/Flower';
 
 const SAMPLE = 'M 6 15 C 2.6 12.4 1 9.2 1 6.2 A 5 5 0 0 1 11 6.2 C 11 9.2 9.4 12.4 6 15 Z';
 
@@ -34,7 +34,7 @@ export function Legend({
         </svg>
         {t('legend.observed')} ·
         <svg viewBox="0 0 12 16" className="h-4 w-3" aria-hidden="true">
-          <path d={SAMPLE} fill={colors.menstruation} fillOpacity={0.5} stroke={darken(colors.menstruation, 0.3)} strokeWidth={1.2} strokeDasharray="0 2.3" strokeLinecap="round" />
+          <path d={SAMPLE} fill={colors.menstruation} fillOpacity={0.5} stroke={petalPaint(colors.menstruation, true, false).stroke} strokeWidth={1.2} strokeDasharray="0 2.3" strokeLinecap="round" />
         </svg>
         {t('legend.estimated')}
         {showForecast && <> · {t('legend.forecast')}</>}
