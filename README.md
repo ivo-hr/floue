@@ -41,3 +41,4 @@ The output is a static SPA in `dist/`.
 * [Architecture, data model, engine, roadmap](docs/ARCHITECTURE.md)
 * [Security & threat model](docs/SECURITY.md)
 * [Milestone log](docs/MILESTONES.md)
+* [Cloud setup (Supabase + Google)](docs/CLOUD_SETUP.md)

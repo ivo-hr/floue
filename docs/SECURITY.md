@@ -42,32 +42,48 @@ auth or storage changes.
    pressure. *Planned (M7):* `navigator.storage.persist()` after onboarding,
    plus export reminders.
 
-## Planned cloud design (M6)
+## Cloud design (M6), as decided on 2026-11-27
 
-* Google OAuth through Supabase Auth only authenticates. It is not enough to
-  read data.
-* A random 256-bit AES-GCM **data key (DK)** is generated on the device. It is
-  wrapped with a **key-encryption key (KEK)** derived from a user sync
-  passphrase using PBKDF2-SHA-256 (≥600,000 iterations, 16-byte random salt).
-  Argon2id via WASM will be evaluated as an upgrade.
-* The server stores `wrapped_key`, `salt`, `kdf_params` and the ciphertext
-  records. **It never sees the DK or the passphrase.** A Supabase admin or a
-  database leak exposes only ciphertext plus metadata (row counts, update
-  times).
-* Record ids are HMACs, so dates are not visible in clear text.
-* A unique 96-bit IV per encryption. AAD = `user_id|record_id|kind|key_version`
-  to stop ciphertexts being swapped between rows or users.
-* RLS on every table (`auth.uid() = user_id`); no service-role key in the
-  client; the anon key comes from env vars.
-* Account deletion = delete the auth user (cascades to all rows) and offer a
-  local wipe.
-* On the device, the DK is kept as a non-extractable `CryptoKey` in IndexedDB,
-  so script on the page can use it but cannot export the raw bytes.
+**Product decision: unlocking needs a Google login only (no sync passphrase).**
+The owner chose this explicitly after being told the trade-off. Consequences:
+
+* A random 256-bit AES-GCM **data key (DK)** is generated on the first device
+  and stored in `user_keys` (base64). RLS makes it readable only by the
+  signed-in user. Insert is allowed; update is blocked, to prevent silent key
+  swaps.
+* Records are still encrypted **in the browser** before upload, with a unique
+  96-bit IV per write and AAD = `user_id|record_id|kind|key_version`, so
+  ciphertexts can't be swapped between rows or users. Record ids are HMACs,
+  so dates are not visible in clear text.
+* **What this protects against:** other users (RLS); leaks of
+  `encrypted_records` alone (backups, logs, exports) without `user_keys`;
+  casual browsing in the dashboard (ciphertext only).
+* **What it does NOT protect against:** anyone with full database or project
+  admin access (the operator, a compromised Supabase account or
+  service-role key) can read `user_keys` and decrypt that user's data. **This
+  is not end-to-end encryption.** In-app privacy text and the privacy notice
+  must say this plainly, e.g. "Your cloud copy is encrypted and tied to your
+  Google account; the Floue operator could technically access it."
+* **Google account compromise = cloud data compromise.** Users should be told
+  to keep 2-step verification on.
+* **Upgrade path (no data migration):** a later optional passphrase can wrap
+  the existing DK (PBKDF2/Argon2 KEK). `user_keys` would then store
+  `wrapped_key` instead of the raw key, and `key_version` makes the switch
+  explicit.
+* RLS on every table (`(select auth.uid()) = user_id`). The `anon` role has no
+  table access. No service-role key in the client; the URL and anon key come
+  from env vars.
+* Deletion: `delete_my_cloud_data()` removes records and cursors and keeps
+  the account. `delete_my_account()` (security definer, caller-only) deletes
+  the auth user, and everything cascades. A local wipe is a separate, explicit
+  choice.
+* On the device, the DK is imported as a non-extractable `CryptoKey`, held in
+  memory or IndexedDB.
 
 ## GDPR checklist before public launch
 
 * Privacy notice (EN/ES) that explains local-first storage and optional sync.
-* Explicit, separate consent before enabling sync (Art. 9(2)(a)).
+* Explicit, separate consent before enabling sync (Art. 9(2)(a)). The consent text must state that the cloud copy is **not** end-to-end encrypted (operator access is technically possible).
 * A Supabase EU region and a signed DPA.
 * Records of processing; a DPIA, since health data is processed at scale.
 * Data-subject rights: export (portability), deletion, and no profiling or
