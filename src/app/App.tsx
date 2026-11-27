@@ -3,7 +3,6 @@ import type { Locale } from '../domain/types';
 import { detectLocale } from '../db/repositories';
 import { useCycleData, useMotionPreference, usePrefs, useThemePreference, useToday } from '../hooks/data';
 import { I18nProvider, useI18n } from '../i18n/i18n';
-import { Logo } from '../components/ui';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
 import { InsightsScreen } from '../features/insights/InsightsScreen';
 import { Onboarding } from '../features/onboarding/Onboarding';
@@ -12,6 +11,7 @@ import { TodayScreen } from '../features/today/TodayScreen';
 import { BottomNav } from './BottomNav';
 import { useRoute } from './router';
 import { initCloud } from '../sync/cloud';
+import { hopMascot } from '../features/mascot/hop';
 
 export function App() {
   const prefs = usePrefs();
@@ -51,12 +51,17 @@ function Shell({ prefs }: { prefs: NonNullable<ReturnType<typeof usePrefs>> }) {
 
   return (
     <div className="mx-auto min-h-dvh max-w-lg px-4 pb-32 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="mb-4 flex items-center gap-2">
-        <Logo className="size-9" />
-        <div>
-          <p className="text-xl font-extrabold leading-tight">{t('app.name')}</p>
-          <p className="text-xs font-semibold text-ink-soft">{t('app.tagline')}</p>
-        </div>
+      <header className="mb-4 flex justify-center">
+        <button
+          type="button"
+          onClick={() => (route === '/' ? hopMascot() : navigate('/'))}
+          className="glass puffy flex flex-col items-center rounded-full px-7 py-2 text-center transition active:scale-[0.97]"
+          data-testid="title-pill"
+        >
+          <span className="text-xl font-extrabold leading-tight">{t('app.name')}</span>
+          <span className="text-xs font-semibold text-ink-soft">{t('app.tagline')}</span>
+          <span className="sr-only">{t('app.pillHint')}</span>
+        </button>
       </header>
       <main>
         <h1 className="sr-only">{t(route === '/' ? 'nav.today' : (`nav.${route.slice(1)}` as 'nav.today'))}</h1>

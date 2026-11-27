@@ -8,8 +8,8 @@ import { Legend } from '../../components/Legend';
 import { GlassCard, PrimaryButton } from '../../components/ui';
 import { DayOverlays, useDaySelection } from '../day/DayOverlays';
 import { Flower, FlowerSeed } from '../flower/Flower';
-import { MascotAvatar, isSleepyHour, useCheer } from '../mascot/Mascot';
-import { greetingFor } from '../mascot/greeting';
+import { isSleepyHour, useCheer } from '../mascot/Mascot';
+import { GreetingPill } from '../mascot/GreetingPill';
 import { QuickLog } from './QuickLog';
 
 interface Props {
@@ -48,15 +48,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
             centerSubtitle={t(`phase.${current.phase}`)}
           />
 
-          <p
-            className="glass -mt-1 flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-semibold"
-            data-testid="greeting"
-          >
-            <span className="rounded-full bg-white/80">
-              <MascotAvatar look={prefs.mascot} size={32} mood={cheer ? 'happy' : 'idle'} cheerOnTap />
-            </span>
-            {greetingFor(current.phase, today, prefs.mascot, t)}
-          </p>
+          <GreetingPill phase={current.phase} look={prefs.mascot} now={now} cheer={cheer} />
 
           <PrimaryButton onClick={() => selection.edit(today)}>{t('today.logToday')}</PrimaryButton>
 

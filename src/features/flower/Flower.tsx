@@ -5,6 +5,7 @@ import type { MascotLook, PhaseKey } from '../../domain/types';
 import { useI18n } from '../../i18n/i18n';
 import { MascotFigure, type MascotMood } from '../mascot/Mascot';
 import { FLYING } from '../mascot/characters';
+import { ENTER_MS, LEAVE_MS, onMascotHop, travelOf } from '../mascot/hop';
 import { CENTER, INNER_RADIUS, OUTER_RADIUS, VIEWBOX, petalAngle, petalHighlight, petalPath } from './geometry';
 
 export interface FlowerProps {
@@ -140,6 +141,27 @@ export function Flower({
     return () => window.clearTimeout(id);
   }, [mascotAngle]);
   const mascotRadius = flying ? OUTER_RADIUS * 0.86 : OUTER_RADIUS * 0.74;
+
+  // Arrival when the flower appears, and "pop out and back" on request.
+  const travel = mascot ? travelOf(mascot.look.kind) : 'crawl';
+  const [trip, setTrip] = useState<{ stage: 'enter' | 'leave' | 'idle'; n: number }>(() => ({
+    stage: interactive ? 'enter' : 'idle',
+    n: 0,
+  }));
+  useEffect(() => {
+    if (trip.stage === 'idle') return;
+    const ms = trip.stage === 'enter' ? ENTER_MS[travel] : LEAVE_MS[travel];
+    const id = window.setTimeout(
+      () => setTrip((cur) => ({ stage: cur.stage === 'leave' ? 'enter' : 'idle', n: cur.n + 1 })),
+      ms,
+    );
+    return () => window.clearTimeout(id);
+  }, [trip, travel]);
+  useEffect(() => {
+    if (!interactive) return;
+    return onMascotHop(() => setTrip((cur) => (cur.stage === 'idle' ? { stage: 'leave', n: cur.n + 1 } : cur)));
+  }, [interactive]);
+  const travelling = trip.stage !== 'idle';
 
   const onKeyDown = (e: KeyboardEvent<SVGGElement>, i: number) => {
     let next: number | undefined;
@@ -318,11 +340,28 @@ export function Flower({
             className="mascot-move"
             style={{ transform: `rotate(${mascotAngle}deg) translate(0px, ${-mascotRadius}px)` }}
           >
-            <MascotFigure
-              look={mascot.look}
-              mood={mascot.mood === 'sleeping' ? 'sleeping' : crawling ? 'crawling' : (mascot.mood ?? 'idle')}
-              scale={1.35}
-            />
+            <g
+              key={trip.n}
+              className={travelling ? `mascot-${trip.stage}-${travel}` : undefined}
+              data-testid="mascot-trip"
+              data-stage={trip.stage}
+            >
+              <MascotFigure
+                look={mascot.look}
+                mood={
+                  travelling
+                    ? travel === 'crawl'
+                      ? 'crawling'
+                      : 'happy'
+                    : mascot.mood === 'sleeping'
+                      ? 'sleeping'
+                      : crawling
+                        ? 'crawling'
+                        : (mascot.mood ?? 'idle')
+                }
+                scale={1.35}
+              />
+            </g>
           </g>
         </g>
       )}

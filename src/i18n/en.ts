@@ -137,21 +137,6 @@ export const en = {
   'settings.weekStart.monday': 'Monday',
   'settings.weekStart.sunday': 'Sunday',
 
-  'greeting.menstruation.0': '{name} brought you a cozy blanket today 🧣',
-  'greeting.menstruation.1': '{name} is taking it slow and snuggly today ☁️',
-  'greeting.menstruation.2': '{name} made you a warm cup of tea 🍵',
-  'greeting.follicular.0': '{name} found fresh sprouts in the garden 🌱',
-  'greeting.follicular.1': '{name} is buzzing with little plans today ✨',
-  'greeting.follicular.2': '{name} says the morning dew looks lovely 💧',
-  'greeting.ovulation.0': '{name} says the garden is in full bloom 🌼',
-  'greeting.ovulation.1': '{name} is dancing between the flowers 💃',
-  'greeting.ovulation.2': '{name} thinks you are glowing today ☀️',
-  'greeting.luteal.0': '{name} is tidying the garden, slow and steady 🍂',
-  'greeting.luteal.1': '{name} saved you the comfiest leaf 🍃',
-  'greeting.luteal.2': '{name} is humming a soft little song 🎶',
-  'greeting.late.0': '{name} is waiting with you, no rush 🌿',
-  'greeting.late.1': '{name} is keeping you company 🍀',
-  'greeting.late.2': '{name} is watering the garden for you 🪴',
   'section.physical': 'Physical',
   'section.intimate': 'Intimate',
   'section.mood': 'Mood',
@@ -356,6 +341,8 @@ export const en = {
   'about.contact': "Questions, ideas, or something not working? Reach me on GitHub.",
   'about.repo': "Floue on GitHub",
   'about.madeBy': "Made with love by {name}",
+  'today.greetingMore': "Tap for another line",
+  'app.pillHint': " (tap to say hi to your garden friend)",
 } as const;
 
 export type MessageKey = keyof typeof en;

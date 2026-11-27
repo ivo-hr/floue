@@ -25,7 +25,7 @@ import {
 import { repo, toggleInList, type LogListField, type LogPatch } from '../../db/repositories';
 import { usePrefs } from '../../hooks/data';
 import { useI18n } from '../../i18n/i18n';
-import { Chip, GhostButton } from '../../components/ui';
+import { toneScope, type Tone, Chip, GhostButton } from '../../components/ui';
 import { MoodIcon } from './MoodIcon';
 
 interface Props {
@@ -219,7 +219,7 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
               </span>
             </summary>
             <div className="px-4 pb-4">
-              <Field label={t('day.bbt')} hint={t('day.bbtHelp')}>
+              <Field label={t('day.bbt')} hint={t('day.bbtHelp')} tone="tests">
                 <Stepper
                   label={t('day.bbt')}
                   value={log?.bbt?.value}
@@ -230,7 +230,7 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
                 />
               </Field>
 
-              <Field label={t('day.lh')} hint={log?.lhTest === 'positive' ? t('day.lhNote') : undefined}>
+              <Field label={t('day.lh')} hint={log?.lhTest === 'positive' ? t('day.lhNote') : undefined} tone="tests">
                 <div className="flex flex-wrap gap-2">
                   {LH_RESULTS.map((r) => (
                     <Chip key={r} selected={log?.lhTest === r} onClick={() => patch({ lhTest: log?.lhTest === r ? undefined : r })}>
@@ -240,11 +240,11 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
                 </div>
               </Field>
 
-              <Field label={t('day.medication')}>
+              <Field label={t('day.medication')} tone="meds">
                 <Medication log={log} onToggle={(name) => toggle('medication', name)} />
               </Field>
 
-              <Field label={t('day.sleep')}>
+              <Field label={t('day.sleep')} tone="sleep">
                 <Stepper
                   label={t('day.sleep')}
                   value={log?.sleepHours}
@@ -255,7 +255,7 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
                 />
               </Field>
 
-              <Field label={t('day.sex')}>
+              <Field label={t('day.sex')} tone="sex">
                 <div className="flex flex-wrap gap-2">
                   <Chip
                     selected={!!log?.sexualActivity}
@@ -278,7 +278,7 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
                 </div>
               </Field>
 
-              <Field label={t('day.notes')}>
+              <Field label={t('day.notes')} tone="notes">
                 {loaded && <Notes key={date} initial={log?.notes ?? ''} onSave={(notes) => patch({ notes })} />}
               </Field>
             </div>
@@ -301,9 +301,23 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
   );
 }
 
+const SECTION_TONE: Record<string, Tone> = {
+  flow: 'flow',
+  physical: 'physical',
+  intimate: 'intimate',
+  mood: 'mood',
+  energy: 'energy',
+};
+
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  const tone = SECTION_TONE[id];
+  const scope = tone ? toneScope(tone) : undefined;
   return (
-    <section className="mt-5 first:mt-1" aria-labelledby={`sec-${id}`}>
+    <section
+      className={`mt-5 first:mt-1 ${scope?.className ?? ''}`}
+      style={scope?.style}
+      aria-labelledby={`sec-${id}`}
+    >
       <h3 id={`sec-${id}`} className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-soft">
         {title}
       </h3>
@@ -312,9 +326,25 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+function Field({
+  label,
+  hint,
+  tone,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  tone?: Tone;
+  children: ReactNode;
+}) {
+  const scope = tone ? toneScope(tone) : undefined;
   return (
-    <div className="mt-4 first:mt-0" role="group" aria-label={label}>
+    <div
+      className={`mt-4 first:mt-0 ${scope?.className ?? ''}`}
+      style={scope?.style}
+      role="group"
+      aria-label={label}
+    >
       <p className="mb-1.5 text-sm font-bold">{label}</p>
       {children}
       {hint && <p className="mt-1.5 text-xs text-ink-soft">{hint}</p>}

@@ -1,5 +1,29 @@
 # Milestone log
 
+## Garden friend lines, entrances, colour-coded pills (2026-11-27) ✅
+
+* **Greetings:** 257 English and 261 Spanish lines (`src/features/mascot/greetings/`).
+  - A new line on every visit to Today; tap the greeting for another, never
+    the same line twice in a row.
+  - Weighted by context: the flower's mood (22 per phase), time of day
+    (night lines dominate while the friend sleeps), species, outfit, weekend,
+    season (northern hemisphere) and holidays (Spanish adds Reyes and Sant
+    Jordi).
+  - Tests enforce the copy rules: every line names the friend, no
+    duplicates, never names a phase or sounds medical, no "o/a" in Spanish.
+    Spanish lines keep the garden friend gender-neutral.
+* **Title pill:** centred "Floue + tagline" pill without the logo. Tapping it
+  makes the friend leave and come back (on other screens it first goes to
+  Today).
+* **Entrances:** the friend arrives whenever the flower appears. Winged
+  friends fly in, the frog, hedgehog and shell duck hop in, and the rest
+  crawl in and turn around. Reduced motion skips all of it.
+* **Colour-coded pills** in the quick log and day sheet: flow pink, physical
+  peach, intimate lilac, mood yellow, energy green, tests blue, sex magenta,
+  medication teal, sleep periwinkle, notes sand. Tints mix with the surface,
+  so they work in dark mode. Custom symptoms take their category's colour.
+* Tests: Vitest 160, Playwright 18.
+
 ## Polish: dark theme, filled petals, sign in at start (2026-11-27) ✅
 
 * **Bigger, shinier eyes** on every garden friend (1.4× open eyes, larger

@@ -1,4 +1,27 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react';
+
+/**
+ * Soft colour coding for logging pills, so each kind of entry is easy to spot.
+ * Tints are mixed with the surface colour, so they work in light and dark.
+ */
+export const TONES = {
+  flow: '#f2809c',
+  physical: '#fb9f63',
+  intimate: '#b49af0',
+  mood: '#ffc93d',
+  energy: '#6fcf86',
+  tests: '#6fb2f0',
+  sex: '#e47fd2',
+  meds: '#4fc4b6',
+  sleep: '#8c97f0',
+  notes: '#c6ab8e',
+} as const;
+export type Tone = keyof typeof TONES;
+
+/** Spread on any container: chips inside it take that tone. */
+export function toneScope(tone: Tone): { className: string; style: CSSProperties } {
+  return { className: 'toned', style: { '--tone': TONES[tone] } as CSSProperties };
+}
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -37,19 +60,23 @@ export function Chip({
   className,
   children,
   swatch,
+  tone,
+  style,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; swatch?: string; children: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; swatch?: string; tone?: Tone; children: ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       className={cx(
-        'puffy inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-[0.97]',
+        'chip puffy inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-[0.97]',
+        tone && 'toned',
         selected
           ? 'border-leaf-deep bg-white text-ink shadow-[var(--shadow-glow)]'
           : 'border-ink/10 bg-mint/70 text-ink-soft hover:bg-white',
         className,
       )}
+      style={tone ? ({ '--tone': TONES[tone], ...style } as CSSProperties) : style}
       {...rest}
     >
       {swatch && (

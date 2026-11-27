@@ -149,6 +149,24 @@ body::before {
   font-weight: 800;
 }
 
+/* Colour-coded chips: inside a .toned scope (or a .chip.toned), tint by --tone. */
+.toned .chip,
+.chip.toned {
+  background: color-mix(in oklab, var(--tone) 17%, var(--color-white));
+  border-color: color-mix(in oklab, var(--tone) 42%, transparent);
+  color: var(--color-ink);
+}
+.toned .chip:hover,
+.chip.toned:hover {
+  background: color-mix(in oklab, var(--tone) 26%, var(--color-white));
+}
+.toned .chip[aria-pressed='true'],
+.chip.toned[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--tone) 38%, var(--color-white));
+  border-color: color-mix(in oklab, var(--tone) 70%, var(--color-ink));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--tone) 25%, transparent), var(--puff);
+}
+
 /* Puffy pills for chips and small surfaces. */
 @utility puffy {
   box-shadow: 0 3px 8px -4px rgb(63 48 70 / 0.2), var(--puff);
@@ -227,6 +245,62 @@ body::before {
   to { opacity: 1; transform: none; }
 }
 .anim-peek { animation: peek-in 0.25s cubic-bezier(.2,.8,.3,1) both; }
+
+/*
+ * Garden friend arriving on / leaving the flower. In the mascot's own frame
+ * −y points away from the flower's centre, so "outside" is negative y.
+ * Durations must match ENTER_MS / LEAVE_MS in features/mascot/hop.ts.
+ */
+@keyframes enter-crawl {
+  0% { transform: translateY(-160px) rotate(180deg); opacity: 0; }
+  12% { opacity: 1; }
+  78% { transform: translateY(0) rotate(180deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+@keyframes leave-crawl {
+  0% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(0) rotate(180deg); }
+  85% { opacity: 1; }
+  100% { transform: translateY(-160px) rotate(180deg); opacity: 0; }
+}
+@keyframes enter-fly {
+  0% { transform: translate(130px, -190px) rotate(35deg) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  55% { transform: translate(-28px, -50px) rotate(-14deg) scale(1.08); }
+  80% { transform: translate(8px, -12px) rotate(6deg) scale(1); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+@keyframes leave-fly {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  30% { transform: translate(10px, -30px) rotate(10deg) scale(1.05); }
+  85% { opacity: 1; }
+  100% { transform: translate(-140px, -200px) rotate(-35deg) scale(0.6); opacity: 0; }
+}
+@keyframes enter-jump {
+  0% { transform: translateY(-170px) rotate(180deg) scale(1); opacity: 0; }
+  8% { opacity: 1; }
+  16% { transform: translateY(-140px) rotate(180deg) scale(1.3); }
+  28% { transform: translateY(-110px) rotate(180deg) scale(1); }
+  42% { transform: translateY(-75px) rotate(180deg) scale(1.3); }
+  56% { transform: translateY(-40px) rotate(180deg) scale(1); }
+  70% { transform: translateY(-14px) rotate(180deg) scale(1.25); }
+  82% { transform: translateY(0) rotate(180deg) scale(1); }
+  100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+@keyframes leave-jump {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  20% { transform: translateY(0) rotate(180deg) scale(1); }
+  40% { transform: translateY(-40px) rotate(180deg) scale(1.3); }
+  60% { transform: translateY(-85px) rotate(180deg) scale(1); }
+  80% { transform: translateY(-130px) rotate(180deg) scale(1.3); opacity: 1; }
+  100% { transform: translateY(-175px) rotate(180deg) scale(1); opacity: 0; }
+}
+.mascot-enter-crawl { animation: enter-crawl 1.7s cubic-bezier(.3,.6,.4,1) both; transform-box: fill-box; transform-origin: center; }
+.mascot-leave-crawl { animation: leave-crawl 0.9s ease-in both; transform-box: fill-box; transform-origin: center; }
+.mascot-enter-fly { animation: enter-fly 1.3s cubic-bezier(.25,.7,.35,1) both; transform-box: fill-box; transform-origin: center; }
+.mascot-leave-fly { animation: leave-fly 0.75s ease-in both; transform-box: fill-box; transform-origin: center; }
+.mascot-enter-jump { animation: enter-jump 1.4s ease-out both; transform-box: fill-box; transform-origin: center; }
+.mascot-leave-jump { animation: leave-jump 0.9s ease-in both; transform-box: fill-box; transform-origin: center; }
 
 /* Floating surfaces (nav, peek, sheets) sit over content: keep text crisp. */
 @utility glass-strong {
