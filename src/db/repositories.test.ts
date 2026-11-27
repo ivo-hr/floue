@@ -17,6 +17,16 @@ describe('repositories', () => {
     expect((await repo.getPrefs())?.mascot.kind).toBe('bee');
   });
 
+  it('concurrent mascot edits merge instead of overwriting each other', async () => {
+    await repo.savePrefs({ onboarded: true });
+    await Promise.all([
+      repo.patchMascot({ headwear: 'crown' }),
+      repo.patchMascot({ glasses: true }),
+      repo.patchMascot({ name: 'Lola' }),
+    ]);
+    expect((await repo.getPrefs())?.mascot).toEqual({ kind: 'ladybug', headwear: 'crown', glasses: true, name: 'Lola' });
+  });
+
   it('upserts logs, keeps other fields and bumps the revision', async () => {
     await repo.upsertLog('2026-11-27', { flow: 'medium' });
     const l = await repo.upsertLog('2026-11-27', { notes: 'hi' });

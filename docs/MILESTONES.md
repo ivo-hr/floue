@@ -45,7 +45,7 @@
 
 ### Tests
 
-* Vitest: 125 tests (new: summary and variability, history flags, pattern
+* Vitest: 118 tests (new: summary and variability, history flags, pattern
   windows, untracked-cycle handling, the 60% threshold, change detection, and
   the UI for the empty state, chart and table, soft wording with details,
   changes note and Spanish).
@@ -60,6 +60,9 @@
   whole).
 * The chart has no dark mode yet, because the app has no dark theme. Planned
   for M7 if wanted.
+* Fixed during M5: a lost-update race in mascot customisation (editing the
+  name right after toggling an accessory could revert the accessory). Mascot
+  edits now merge inside a transaction (`patchMascot`), with a regression test.
 
 ## M4 — Prediction engine (2026-11-27) ✅
 

@@ -35,7 +35,7 @@ function SubLabel({ children }: { children: ReactNode }) {
 export function SettingsScreen({ prefs }: { prefs: Preferences }) {
   const { t } = useI18n();
   const look = prefs.mascot;
-  const setLook = (patch: Partial<MascotLook>) => repo.savePrefs({ mascot: { ...look, ...patch } });
+  const setLook = (patch: Partial<MascotLook>) => repo.patchMascot(patch);
   const palette = prefs.palette ?? 'garden';
 
   const deleteAll = async () => {

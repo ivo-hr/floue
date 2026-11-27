@@ -6,6 +6,7 @@ import {
   type CycleEvent,
   type DailyLog,
   type Locale,
+  type MascotLook,
   type Preferences,
 } from '../domain/types';
 import {
@@ -71,6 +72,23 @@ export function createRepositories(db: FloueDB = defaultDb) {
       return db.transaction('rw', db.prefs, async () => {
         const current = (await db.prefs.get('prefs')) ?? defaultPreferences(detectLocale());
         const next: Preferences = { ...current, ...patch, id: 'prefs', updatedAt: Date.now() };
+        await db.prefs.put(next);
+        return next;
+      });
+    },
+
+    /**
+     * Merge into the mascot look against the *stored* value (inside one
+     * transaction), so quick successive edits never overwrite each other.
+     */
+    async patchMascot(patch: Partial<MascotLook>): Promise<Preferences> {
+      return db.transaction('rw', db.prefs, async () => {
+        const current = (await db.prefs.get('prefs')) ?? defaultPreferences(detectLocale());
+        const next: Preferences = {
+          ...current,
+          mascot: { ...current.mascot, ...patch },
+          updatedAt: Date.now(),
+        };
         await db.prefs.put(next);
         return next;
       });
