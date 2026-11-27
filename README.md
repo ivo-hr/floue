@@ -10,14 +10,22 @@
   A privacy-first, local-first menstrual cycle tracker where your cycle grows as a living flower.
 </p>
 
+<p align="center">
+  <a href="https://flowe-garden.netlify.app"><strong>Open Floue</strong></a> ·
+  v0.1.1 · English &amp; Español
+</p>
+
 ---
 
 ## What it is
 
 Floue draws your cycle as a flower: **one petal per day**, coloured by phase,
-with a little garden friend sitting on today's petal. Petals you logged
-yourself are bright and glossy. Estimated ones are soft, with a dotted
-outline, so you can always tell what you know from what's predicted.
+with a little garden friend sitting on today's petal.
+
+- **Filled petals:** any day you logged something is filled with colour.
+- **Dotted outlines:** used wherever the phase itself is an estimate.
+
+At a glance you can tell what you've recorded from what is predicted.
 
 It works **fully offline**, with no account, no ads and no tracking.
 Optional, encrypted cloud sync lets you use it on more than one device.
@@ -27,38 +35,67 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 
 ## Features
 
-- 🌸 **The cycle flower:** tap any petal to peek at the day, then edit it.
-  Today's petal glows and your garden friend walks to the day you pick.
-- 📝 **Tracking:** flow, pain and other physical symptoms, intimate
-  observations, discharge, mood, energy, temperature (BBT), LH tests,
-  medication, sleep, sexual activity, notes and your own custom symptoms.
-  Quick-log right from Today.
-- 🔮 **An adaptive prediction engine** that learns from your own cycles:
-  - weighted median with recency decay and trend detection;
-  - LH and BBT (3-over-6) evidence, and a personal luteal length that makes
-    ovulation estimates predictive;
-  - backtested accuracy shown in plain language, and a confidence level that
-    drops when the data is thin;
-  - fertile-window estimates, always with a "not contraception" note.
-- 📅 **Calendar and garden:** a month view with petal markers, 3 cycles of
-  forecast, and a gallery of past cycles as mini flowers.
-- 📊 **Insights:** cycle summary, cycle-length history, gentle symptom
-  patterns (with an optional detailed view) and neutral "changes over time".
-- 🐞 **Ten garden friends:** ladybug, bee, caterpillar, butterfly, beetle,
-  snail, frog, dragonfly, hedgehog and shell duck. They blink, smile ^‿^
-  when you log, and fall asleep at night. Dress them up with a bow, flower
-  clip, flower crown, tiny hat, beanie, headphones, round glasses, sport
-  sunglasses or a scarf.
-- 🎨 **Palettes:** Floue (the default, from the logo), Garden, Sunset, Ocean,
-  Meadow and High contrast.
-- 🌍 **English and Spanish.** The Spanish copy uses feminine forms.
-- ♿ **Accessible:** keyboard-navigable flower, screen-reader labels, a table
-  view for charts, and a reduced-motion setting.
-- 💾 **Your data, your files:** JSON backup and restore, CSV export, and
-  one-tap "delete everything".
-- ☁️ **Optional cloud sync** (Supabase + Google sign-in), off by default:
-  - encrypted on the device (AES-256-GCM) before upload;
+### 🌸 The cycle flower
+- Puffy, glossy petals in the style of the logo. Tap any petal to peek at the
+  day, then edit it.
+- Today's petal glows, and your garden friend walks to the day you pick.
+
+### 📝 Tracking
+- **What you can log:**
+  - flow;
+  - physical symptoms and intimate observations, including discharge;
+  - mood and energy;
+  - temperature (BBT) and LH tests;
+  - medication, sleep and sexual activity;
+  - notes, plus your own custom symptoms.
+- **Quick log** right from Today.
+- **Colour-coded pills** make categories easy to tell apart: flow is pink,
+  mood is yellow, energy is green, and so on.
+
+### 🔮 Adaptive predictions
+- Learns from your own cycles: weighted median with recency decay and trend
+  detection.
+- Uses LH and BBT (3-over-6) evidence, plus a personal luteal length that
+  makes ovulation estimates predictive.
+- Backtested accuracy in plain language, and a confidence level that drops
+  when there's little data.
+- Fertile-window estimates always come with a "not contraception" note.
+
+### 📅 Calendar and 📊 insights
+- A month view with petal markers, 3 cycles of forecast, and a garden of
+  past cycles as mini flowers.
+- A cycle summary, cycle-length history, gentle symptom patterns (with
+  details on request) and neutral "changes over time".
+
+### 🐞 Ten garden friends
+- Ladybug, bee, caterpillar, butterfly, beetle, snail, frog, dragonfly,
+  hedgehog and shell duck.
+- **Expressive:** they blink with big shiny eyes, smile ^‿^ when you log, and
+  fall asleep at night.
+- **They arrive in character:** winged friends fly in, the frog, hedgehog and
+  shell duck hop in, the rest crawl in. Tap the title pill to send your
+  friend off and back.
+- **250+ things to say in each language,** depending on the flower's mood,
+  the time of day, their species and outfit, the season and holidays. Tap
+  the greeting for another.
+- **Outfits:** bow, flower clip, flower crown, tiny hat, beanie, headphones,
+  round glasses, sport sunglasses and a scarf.
+
+### 🎨 Look and feel
+- **Themes:** light, dark, or follow the system.
+- **Palettes:** Floue (from the logo), Garden, Sunset, Ocean, Meadow and High
+  contrast.
+- **Languages:** English and Spanish. The Spanish copy uses feminine forms.
+- **Accessible:** keyboard-navigable flower, screen-reader labels, a table
+  view for charts, and reduced-motion support.
+
+### 💾 Your data, your choice
+- JSON backup and restore, CSV export, and one-tap "delete everything".
+- **Optional cloud sync** with Google, off by default:
+  - turn it on from the welcome screen, the end of setup, or Settings;
+  - records are encrypted on the device (AES-256-GCM) before upload;
   - per-field merging, so edits on two devices never overwrite each other;
+  - signing in on a new device restores your garden;
   - delete the cloud copy, or the whole account, at any time.
 
 ## Privacy at a glance
@@ -66,12 +103,12 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 | | |
 |---|---|
 | **Where data lives** | In your browser's IndexedDB. That's the source of truth. |
-| **Network** | None until you turn on sync. The cloud library isn't even downloaded before then. |
-| **Cloud sync** | Records are encrypted in the browser and stored in the EU, and record ids are opaque HMACs. **Not end-to-end:** the per-account key is held server-side behind Google sign-in, so the operator could technically access it. The app says so before you agree. |
-| **Third parties** | No analytics, no ads, no third-party scripts. Fonts are self-hosted. |
+| **Network** | None until you agree to cloud sync. The cloud library isn't even downloaded before then. |
+| **Cloud sync** | Records are encrypted in the browser and stored in the EU, with opaque record ids. **Not end-to-end:** the per-account key is held server-side behind Google sign-in, so the operator could technically access it. The app says so before you agree. |
+| **Third parties** | No analytics, ads or third-party scripts. Fonts and images are self-hosted. |
 | **Headers** | A strict CSP (`connect-src` allows only the app's Supabase project), `no-referrer`, and `frame-ancestors 'none'`. |
 
-Full threat model: [docs/SECURITY.md](docs/SECURITY.md).
+Details and threat model: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Tech stack
 
@@ -106,28 +143,29 @@ full beginner-friendly guide.
 
 ## Deploying
 
-Floue is a static single-page app.
+Floue is a static single-page app. Its version comes from `package.json` and
+is shown in Settings → About.
 
 ```bash
 npm run build
-npx netlify-cli deploy --prod
+npx netlify-cli deploy --prod --dir dist
 ```
 
-`netlify.toml` provides the SPA fallback and the security headers. On another
-static host, serve `dist/`, add a `/* → /index.html` (200) rewrite, and copy
-the headers from `netlify.toml`.
+`netlify.toml` provides the SPA fallback, the security headers and the cache
+rules. On another static host, serve `dist/`, add a `/* → /index.html` (200)
+rewrite, and copy the headers from `netlify.toml`.
 
 ## Project structure
 
 ```
 src/
-  app/          shell, routing, navigation
-  components/   shared UI (glass cards, buttons, chips, legend)
+  app/          shell, routing, navigation, About facts
+  components/   shared UI (glass cards, buttons, colour-coded chips, legend)
   db/           Dexie schema, repositories, backup/CSV
   domain/       types, dates, insights
     engine/     cycle detection, stats, prediction, evidence, learning, calendar
   features/     today, calendar, insights, settings, onboarding, day sheet,
-                flower, mascot
+                flower, mascot (artwork, greetings, trips)
   i18n/         English and Spanish dictionaries
   sync/         encryption, merge rules, sync engine, Supabase adapter
 supabase/       SQL migration (tables, row-level security, delete functions)
@@ -139,7 +177,7 @@ docs/           architecture, security, cloud setup, milestone log
 ## Documentation
 
 - [Architecture, data model and engine](docs/ARCHITECTURE.md)
-- [Security and threat model](docs/SECURITY.md)
+- [Security, privacy and threat model](docs/SECURITY.md)
 - [Going online: Netlify + Supabase + Google, step by step](docs/CLOUD_SETUP.md)
 - [Milestone log](docs/MILESTONES.md)
 
@@ -148,7 +186,16 @@ docs/           architecture, security, cloud setup, milestone log
 | Milestone | |
 |---|---|
 | M1 Foundation · M2 Flower · M3 Tracking · M4 Prediction engine · M5 Insights · M6 Cloud sync | ✅ done |
-| M7 Production: installable PWA, performance, accessibility and security audits, cross-browser testing | next |
+| Design refresh, dark theme, garden friend personality | ✅ done (v0.1.1) |
+| M7 Production: installable PWA with offline service worker, app lock, performance, accessibility and security audits, cross-browser testing | next |
+
+## Contact and security
+
+- **Questions, ideas or bugs:** open an issue at
+  <https://github.com/ivo-hr/floue/issues>.
+- **Security problems:** please report them privately at
+  <https://github.com/ivo-hr/floue/security/advisories/new>, not in a public
+  issue.
 
 ## License
 
@@ -170,7 +217,4 @@ text is what counts):
 
 For commercial use, contact the author for a separate license.
 
-## Contact
-
-Questions, ideas or bugs: open an issue at
-<https://github.com/ivo-hr/floue/issues>.
+Made with love by ivo-hr 🐻 · *Para tí, R 💕*

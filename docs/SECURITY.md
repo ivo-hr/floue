@@ -1,106 +1,152 @@
-# Floue — Security & privacy threat model
+# Floue: security and privacy
 
-Status: M1 (private mode only, no network). Update this document whenever sync,
-auth or storage changes.
+Status: **v0.1.1**. Live on Netlify; optional cloud sync through Supabase and
+Google sign-in. Update this document whenever sync, auth, storage or hosting
+changes.
 
-## Assets
+## Reporting a vulnerability
 
-* Cycle observations: flow, symptoms, sexual activity, LH/BBT, notes. These
-  are special-category health data under GDPR Art. 9.
-* Derived data: predictions, model snapshots.
-* Later (M6): the sync passphrase, the data-encryption key, the Google account
-  identity.
+Please **don't open a public issue** for security problems. Report them
+privately through GitHub:
+<https://github.com/ivo-hr/floue/security/advisories/new>. Include steps to
+reproduce. You'll get a reply as soon as possible.
 
-## Current guarantees (M1–M5, and M6 with sync off)
+## What we protect
+
+* **Cycle observations:** flow, symptoms, intimate observations, mood,
+  energy, sexual activity, temperature, LH tests, medication, sleep and notes.
+  These are special-category health data under GDPR Art. 9.
+* **Derived data:** predictions and model snapshots (kept on the device,
+  never synced).
+* **With cloud sync on:**
+  - the per-account data key;
+  - the Supabase session token;
+  - the link between a Google identity and an encrypted cloud copy.
+
+## How data moves
+
+```
+Device (IndexedDB, source of truth)
+  │  nothing leaves the device until the person agrees to cloud sync
+  ▼
+Browser: encrypt each record (AES-256-GCM), opaque HMAC ids
+  │  HTTPS, Supabase session (Google sign-in, PKCE)
+  ▼
+Supabase (EU region): encrypted_records + user_keys, Row Level Security
+```
+
+Netlify only serves the static app. It never sees health data.
+
+## Guarantees today
 
 | Property | How |
 |---|---|
-| No data leaves the device unless sync is on | Without consent no network code runs (the Supabase library isn't even downloaded). CSP `connect-src` allows only `'self'` and the project's Supabase origin. No analytics; fonts are self-hosted. |
-| No third-party scripts | All JS is bundled from npm at build time; CSP `default-src 'self'`. |
-| Clickjacking | `frame-ancestors 'none'`. |
-| Referrer leakage | `Referrer-Policy: no-referrer`. |
-| User control | "Delete all my data" wipes every IndexedDB table. JSON/CSV export is generated locally (Blob download, no upload). Restore validates untrusted files strictly before replacing data. CSV cells are guarded against formula injection. |
+| **Local-first** | All data lives in the browser's IndexedDB. The app works fully offline without an account. |
+| **No network before consent** | No cloud code runs and the Supabase library isn't even downloaded until the person agrees to the cloud notice, from the welcome screen, the end of onboarding or Settings. |
+| **Honest consent** | The consent text states plainly that the cloud copy is **not** end-to-end encrypted. The box must be ticked before "Continue with Google". |
+| **Strict CSP** | `default-src 'self'`. `connect-src` allows only `'self'` and the project's Supabase origin. No inline scripts, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`. |
+| **No third-party scripts or tracking** | All JavaScript is bundled from npm at build time. No analytics or ads. Fonts and the logo are self-hosted. |
+| **Netlify's injected badge is blocked** | On free plans Netlify injects a "HUD" script that builds an iframe with inline JavaScript. The CSP blocks it on purpose: that iframe would be same-origin and could read the app's storage. The only effect is a console warning. |
+| **Other headers** | `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and a `Permissions-Policy` that turns off camera, microphone and geolocation. HSTS comes from Netlify. |
+| **XSS** | React escapes all output. There is no `dangerouslySetInnerHTML`, and notes are rendered as text. |
+| **User control** | Backup (JSON) and CSV export are created on the device. Restore validates untrusted files strictly, and CSV cells are guarded against formula injection. "Delete all my data" wipes every local table and disconnects sync, leaving the cloud copy alone. "Delete cloud copy" and "Delete cloud account" are separate, explicit actions. |
+
+## Cloud sync design
+
+**Product decision: unlocking needs a Google sign-in only (no sync
+passphrase).** The owner chose this knowingly. Consequences:
+
+* **Data key:** a random 256-bit data key is created on the first device and
+  stored in `user_keys`, readable only by its owner through RLS. Inserting a
+  key is allowed; updating one is blocked, to prevent silent key swaps.
+* **Encryption in the browser:** HKDF-SHA-256 derives two non-extractable keys
+  from the data key:
+  - **AES-256-GCM** (`floue-enc-v1`), used with a fresh 96-bit IV per write
+    and AAD = `user_id|record_id|kind|key_version`, so ciphertext can't be
+    moved between rows or users;
+  - **HMAC-SHA-256** (`floue-id-v1`) for record ids, so dates never appear in
+    clear text.
+* **Verification:** each decrypted payload is checked against its row's kind
+  and id. Rows that fail are skipped and never applied.
+* **What this protects against:**
+  - other users (RLS on every table, nothing for the `anon` role);
+  - leaks of `encrypted_records` alone (backups, logs);
+  - casual browsing in the dashboard.
+* **What it does NOT protect against:** anyone with full project access (the
+  operator, or a stolen Supabase account or service key) can read `user_keys`
+  and decrypt. **This is not end-to-end encryption.** And if someone takes
+  over the Google account, they can read the cloud copy, so the app tells
+  people to keep 2-step verification on.
+* **Upgrade path:** an optional passphrase could later wrap the existing key
+  (`key_version` makes the switch explicit) without moving any data.
+* **Concurrency:** a row is only updated if it is still at the revision this
+  device last merged (`where server_rev = …`), so devices never silently
+  overwrite each other. Daily logs merge per field; everything else keeps the
+  newest version.
+* **One account per device:** a device is bound to the account it first
+  synced with. Signing in with a different Google account never uploads the
+  first person's data.
+* **Sign-in:** Supabase OAuth with PKCE. Supabase only returns people to the
+  redirect URLs on its allow-list.
+* **Deletion:**
+  - `delete_my_cloud_data()` removes records and sync cursors but keeps the
+    account;
+  - `delete_my_account()` (security definer, caller-only) deletes the auth
+    user, and every table cascades.
+* **Sessions:** supabase-js keeps the session in localStorage (`floue-auth`).
+  Like IndexedDB, it is protected only by the browser profile.
+
+## Secrets and operations
+
+| Value | Public? | Where it lives |
+|---|---|---|
+| Supabase project URL | Yes | `.env.local` → built into the app; CSP |
+| Supabase publishable (anon) key | Yes, by design | `.env.local` → built into the app |
+| Supabase secret / service_role key | **No** | Supabase dashboard only |
+| Google OAuth client secret | **No** | Supabase dashboard only (Google provider) |
+| Database password | **No** | Password manager only |
+
+* `.env*` files (except `.env.example`), `client_secret*.json`, keys and the
+  `.netlify/` folder are git-ignored.
+* If a secret is ever pasted into the project folder, a chat, an issue or a
+  log, **rotate it**:
+  - Google: add a new client secret, update Supabase, then delete the old one;
+  - Supabase: roll the key in the dashboard.
+* Production deploys are made from a local build (`netlify-cli`). The app is
+  static; there are no server-side secrets.
 
 ## Threats and limitations
 
-1. **Device access (lost or unlocked phone, shared computer).** IndexedDB is
-   stored unencrypted inside the browser profile. Anyone who can use the
-   unlocked device and browser profile can open Floue and see the data.
-   *Mitigation today:* OS disk encryption and the device lock screen.
-   *Planned (M7):* an optional app lock. Even then, a key derived from a short
-   PIN only protects against casual access, not forensic access, and this will
-   be documented in the UI.
-2. **Malicious browser extensions** can read page content and storage. This is
-   out of scope; it is a browser-level trust boundary.
-3. **Supply chain (npm).** Dependencies are kept minimal (4 runtime packages),
-   with a lockfile and `npm audit` in CI (M7).
-4. **XSS.** React escapes output by default. No `dangerouslySetInnerHTML`. The
-   CSP blocks inline and third-party scripts. Free-text notes are rendered as
-   text only.
-5. **Exported files are unencrypted.** Backups and CSVs contain plain health data; the user controls where they go. An optional passphrase-encrypted backup is planned alongside M6.
-6. **Browser storage eviction.** Browsers may evict IndexedDB under storage
-   pressure. *Planned (M7):* `navigator.storage.persist()` after onboarding,
-   plus export reminders.
+1. **Device access** (lost or unlocked phone, shared computer). IndexedDB is
+   unencrypted inside the browser profile. *Today:* rely on the device lock
+   and OS disk encryption. *Planned (M7):* an optional app lock. A key from a
+   short PIN only stops casual access, not forensic access, and the UI will
+   say so.
+2. **Malicious browser extensions** can read page content and storage. This
+   is a browser-level trust boundary, out of scope.
+3. **Supply chain.** Six runtime packages: React, React DOM, Dexie,
+   dexie-react-hooks, supabase-js and a self-hosted font. Versions are pinned
+   in a lockfile. *Planned (M7):* `npm audit` in CI.
+4. **Exported files are unencrypted.** Backups and CSVs contain plain health
+   data, and the person decides where they go.
+5. **Storage eviction.** Browsers may clear IndexedDB under storage pressure.
+   *Planned (M7):* `navigator.storage.persist()` and backup reminders. Cloud
+   sync also acts as a backup.
+6. **Availability.** The Netlify free plan has a monthly usage cap. If it's
+   reached, the site pauses until the next cycle. *Planned (M7):* a service
+   worker so the installed app keeps opening offline.
+7. **Hosting provider.** Netlify serves the code. A compromised account or
+   build machine could ship malicious JavaScript. Keep 2-step verification on
+   the Netlify, GitHub, Google and Supabase accounts.
 
-## Cloud design (M6), as decided on 2026-11-27
+## GDPR checklist before a public launch
 
-**Product decision: unlocking needs a Google login only (no sync passphrase).**
-The owner chose this explicitly after being told the trade-off. Consequences:
-
-* A random 256-bit AES-GCM **data key (DK)** is generated on the first device
-  and stored in `user_keys` (base64). RLS makes it readable only by the
-  signed-in user. Insert is allowed; update is blocked, to prevent silent key
-  swaps.
-* Records are still encrypted **in the browser** before upload, with a unique
-  96-bit IV per write and AAD = `user_id|record_id|kind|key_version`, so
-  ciphertexts can't be swapped between rows or users. Record ids are HMACs,
-  so dates are not visible in clear text.
-* **What this protects against:** other users (RLS); leaks of
-  `encrypted_records` alone (backups, logs, exports) without `user_keys`;
-  casual browsing in the dashboard (ciphertext only).
-* **What it does NOT protect against:** anyone with full database or project
-  admin access (the operator, a compromised Supabase account or
-  service-role key) can read `user_keys` and decrypt that user's data. **This
-  is not end-to-end encryption.** In-app privacy text and the privacy notice
-  must say this plainly, e.g. "Your cloud copy is encrypted and tied to your
-  Google account; the Floue operator could technically access it."
-* **Google account compromise = cloud data compromise.** Users should be told
-  to keep 2-step verification on.
-* **Upgrade path (no data migration):** a later optional passphrase can wrap
-  the existing DK (PBKDF2/Argon2 KEK). `user_keys` would then store
-  `wrapped_key` instead of the raw key, and `key_version` makes the switch
-  explicit.
-* RLS on every table (`(select auth.uid()) = user_id`). The `anon` role has no
-  table access. No service-role key in the client; the URL and publishable (anon) key come
-  from env vars.
-* Deletion: `delete_my_cloud_data()` removes records and cursors and keeps
-  the account. `delete_my_account()` (security definer, caller-only) deletes
-  the auth user, and everything cascades. A local wipe is a separate, explicit
-  choice.
-* On the device, the DK is imported as a non-extractable `CryptoKey`, held in
-  memory or IndexedDB.
-
-### Implementation notes (M6)
-
-* Keys: HKDF-SHA-256 from the data key gives two non-extractable keys:
-  AES-256-GCM (`floue-enc-v1`) and HMAC-SHA-256 (`floue-id-v1`). Record id =
-  HMAC(`kind:localId`), base64url. Decrypted payloads are checked against the
-  row's kind and id; failures are skipped and never applied.
-* Concurrency: rows are updated only `where server_rev = <last merged>`, so a
-  device can't silently overwrite another device's newer write.
-* A device is bound to one account (`syncState.boundUserId`), so signing in
-  with a second Google account never uploads the first person's data.
-* Session tokens are stored by supabase-js in localStorage (`floue-auth`).
-  Like IndexedDB, they are protected only by the browser profile.
-* Google client secret: only in the Supabase dashboard. The app ships the
-  project URL and publishable key, which are public by design.
-
-## GDPR checklist before public launch
-
-* Privacy notice (EN/ES) that explains local-first storage and optional sync.
-* Explicit, separate consent before enabling sync (Art. 9(2)(a)). The consent text must state that the cloud copy is **not** end-to-end encrypted (operator access is technically possible).
-* A Supabase EU region and a signed DPA.
-* Records of processing; a DPIA, since health data is processed at scale.
-* Data-subject rights: export (portability), deletion, and no profiling or
+* Privacy notice (EN/ES) explaining local-first storage and optional sync.
+* Explicit, separate consent before sync (Art. 9(2)(a)), stating that the
+  cloud copy isn't end-to-end encrypted. *(Done in the app.)*
+* Supabase EU region *(done)* and a signed DPA.
+* Google OAuth consent screen published, with the privacy policy URL.
+* Records of processing; a DPIA, since health data is involved.
+* Data-subject rights: export *(done)*, deletion *(done)*, no profiling or
   automated decisions.
-* Community learning stays off by default and is not implemented.
+* Community learning stays off and is not implemented.
