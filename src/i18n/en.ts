@@ -88,8 +88,7 @@ export const en = {
 
   'settings.language': 'Language',
   'settings.privacy': 'Privacy',
-  'settings.privacyBody':
-    'Floue works fully offline. Your data is stored only on this device. Optional encrypted sync is coming later.',
+  'settings.privacyBody': "Floue works fully offline. Your data is stored on this device. Cloud sync is optional and off unless you turn it on.",
   'settings.deleteAll': 'Delete all my data',
   'settings.deleteConfirm':
     'This permanently deletes everything stored by Floue on this device. Continue?',
@@ -98,7 +97,7 @@ export const en = {
   'settings.motion.system': 'Follow system',
   'settings.motion.on': 'Reduce motion',
   'settings.motion.off': 'Full motion',
-  'settings.moreSoon': 'Sync and notifications are coming soon.',
+  'settings.moreSoon': "Notifications are coming soon.",
   'calendar.prevMonth': 'Previous month',
   'calendar.nextMonth': 'Next month',
   'calendar.today': 'Today',
@@ -285,6 +284,38 @@ export const en = {
   'insights.err.earlier': '{n} d earlier',
   'insights.err.onTime': 'On the day',
   'insights.luteal': 'Learned from {n} cycles with LH or temperature data: your luteal phase is about {days} days.',
+
+  // Cloud sync (M6)
+  'cloud.title': "Cloud sync",
+  'cloud.offBody': "Off. Your data stays only on this device. Turn it on to back up and sync across your devices.",
+  'cloud.turnOn': "Turn on cloud sync",
+  'cloud.consentTitle': "Before you turn it on",
+  'cloud.consent1': "Your entries are encrypted on this device before they are uploaded, and stored in the EU.",
+  'cloud.consent2': "The key that unlocks them is kept in your Floue cloud account and protected by your Google sign-in. This is not end-to-end encryption: the Floue operator could technically access it.",
+  'cloud.consent3': "Keep 2-step verification on for your Google account.",
+  'cloud.consent4': "You can switch sync off and delete the cloud copy at any time.",
+  'cloud.agree': "I understand and agree",
+  'cloud.continueGoogle': "Continue with Google",
+  'cloud.cancel': "Not now",
+  'cloud.connecting': "Connecting…",
+  'cloud.signedInAs': "Signed in as {email}",
+  'cloud.syncing': "Syncing…",
+  'cloud.lastSynced': "Last synced {when}",
+  'cloud.neverSynced': "Not synced yet",
+  'cloud.justNow': "just now",
+  'cloud.pending': "{n} changes waiting to upload",
+  'cloud.err.offline': "You are offline. Changes will sync when you are back online.",
+  'cloud.err.failed': "Couldn't sync. Floue will try again shortly.",
+  'cloud.err.signin': "Sign-in didn't finish. Please try again.",
+  'cloud.err.mismatch': "This device already holds data from a different cloud account. Sign out and use that account, or delete all data on this device first.",
+  'cloud.syncNow': "Sync now",
+  'cloud.signOut': "Sign out",
+  'cloud.signOutHint': "Signing out keeps your data on this device and in the cloud.",
+  'cloud.deleteCloud': "Delete cloud copy",
+  'cloud.deleteCloudConfirm': "Delete everything Floue stored in the cloud? Your data on this device stays. You will be signed out.",
+  'cloud.deleteAccount': "Delete cloud account",
+  'cloud.deleteAccountConfirm': "Permanently delete your Floue cloud account and everything in it? Your data on this device stays. This cannot be undone.",
+  'cloud.deleteFailed': "That didn't work. Check your connection and try again.",
 } as const;
 
 export type MessageKey = keyof typeof en;

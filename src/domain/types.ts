@@ -66,6 +66,8 @@ export interface CustomSymptom {
   label: string;
   category: CustomCategory;
   createdAt: number;
+  /** Last change (archive toggles); falls back to createdAt. Used by sync. */
+  updatedAt?: number;
   archived?: boolean;
 }
 

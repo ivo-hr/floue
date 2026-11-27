@@ -296,14 +296,15 @@ Full threat model: [`docs/SECURITY.md`](SECURITY.md). Summary:
 * No account, no network calls in private mode. No analytics, no third-party
   scripts, no remote fonts that could identify the user (fonts are self-hosted
   or system fonts).
-* Strict CSP via `netlify.toml` headers (`default-src 'self'`; the Supabase
-  origin is added only in M6).
-* **Cloud sync (M6)**: random 256-bit AES-GCM *data key* → wrapped with a
-  key-encryption key derived from a user **sync passphrase** (PBKDF2-SHA-256,
-  ≥600k iterations, random salt). The server stores only the wrapped key and
-  ciphertext. Google login authenticates, and the passphrase is what lets a
-  device decrypt. Losing the passphrase means losing the cloud copy (local
-  data is unaffected). A recovery code is offered.
+* Strict CSP via `netlify.toml` headers (`default-src 'self'`;
+  `connect-src` adds only the project's Supabase origin).
+* **Cloud sync (M6, as built)**: optional and off by default. Google sign-in
+  only, by the owner's decision. A random 256-bit data key per account lives
+  in the RLS-protected `user_keys` table; records are AES-256-GCM encrypted
+  on the device with opaque HMAC ids. **Not end-to-end**: the operator could
+  technically read the key. Merge rules: per field for daily logs, latest
+  wins for everything else. Code lives in `src/sync/` (crypto, merge, engine,
+  Supabase adapter, manager); details in SECURITY.md and MILESTONES.md.
 * IndexedDB is **not** encrypted by Floue at rest in M1–M5. It relies on OS
   disk encryption and the browser profile's isolation. An optional app lock
   (passcode → WebAuthn/PRF where available) is considered for M7 and
@@ -322,7 +323,7 @@ Full threat model: [`docs/SECURITY.md`](SECURITY.md). Summary:
 | M3 Tracking | Full day sheet (all categories), custom symptoms, edit/delete, history review, JSON/CSV export + restore | **done** |
 | M4 Prediction engine | Trend, calibration, LH/BBT evidence, **personal luteal length → predictive ovulation**, versioned snapshots + migrations | **done** (see MILESTONES.md) |
 | M5 Insights | Stats, cycle-length chart, recurring symptom patterns, prediction accuracy | **done** |
-| M6 Cloud | Supabase, Google OAuth, E2E encryption, sync + conflicts, export/delete | |
+| M6 Cloud | Supabase, Google OAuth, client-side encryption (server-held key, by decision), per-field sync + conflicts, delete cloud data/account | **done** |
 | M7 Production | PWA/offline, Netlify, perf, a11y audit, security audit, cross-browser | |
 
 ## 7. Milestone 1 implementation tasks

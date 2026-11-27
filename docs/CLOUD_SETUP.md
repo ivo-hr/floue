@@ -413,6 +413,38 @@ Then I'll:
 
 ---
 
+# Part 6 — Try it (after the sync code is in)
+
+1. Publish the new version (Part 1.5):
+
+   ```powershell
+   npm run build
+   npx netlify-cli deploy --prod
+   ```
+
+2. On your **phone**, open your Netlify address. Go through onboarding if
+   needed, then **Settings → Cloud sync → Turn on cloud sync**. Read the
+   notice, tick **I understand and agree**, then **Continue with Google**.
+3. Pick your Google account. You land back on Settings, which shows
+   **Signed in as …** and, a moment later, **Last synced just now**.
+4. On your **computer**, open the same address and do the same. Your phone's
+   entries appear there, and its settings (garden friend, colours) are
+   adopted.
+5. Log something different on each device for the same day, such as flow on
+   one and mood on the other. Wait a few seconds or press **Sync now** on
+   both. Both devices end up with both entries.
+6. Optional: in Supabase, open **Table Editor → encrypted_records**. You'll
+   only see scrambled text, with no dates or symptoms.
+
+To test on your computer with `npm run dev` (`http://localhost:5173`), the
+same steps work because localhost is in the allowed lists.
+
+**Stopping sync:** Settings → Cloud sync → **Sign out** keeps everything.
+**Delete cloud copy** removes the uploaded data. **Delete cloud account**
+removes the account too. None of these touch the data on the device.
+
+---
+
 # Checklist
 
 **Netlify**

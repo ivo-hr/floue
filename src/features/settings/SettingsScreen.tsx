@@ -15,6 +15,8 @@ import { useI18n } from '../../i18n/i18n';
 import { Chip, GlassCard } from '../../components/ui';
 import { MascotAvatar } from '../mascot/Mascot';
 import { mascotName } from '../mascot/greeting';
+import { disconnectDevice } from '../../sync/cloud';
+import { CloudSection } from './CloudSection';
 import { DataSection, TrackingSection } from './DataSection';
 
 const SWATCH_PHASES: PhaseKey[] = ['menstruation', 'follicular', 'ovulation', 'luteal'];
@@ -39,7 +41,9 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
   const palette = prefs.palette ?? 'garden';
 
   const deleteAll = async () => {
-    if (window.confirm(t('settings.deleteConfirm'))) await repo.deleteEverything();
+    if (!window.confirm(t('settings.deleteConfirm'))) return;
+    await disconnectDevice(); // stop syncing first; the cloud copy is not touched
+    await repo.deleteEverything();
   };
 
   return (
@@ -169,6 +173,8 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
       </Section>
 
       <TrackingSection prefs={prefs} />
+
+      <CloudSection />
 
       <DataSection />
 

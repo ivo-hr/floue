@@ -11,11 +11,15 @@ import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { TodayScreen } from '../features/today/TodayScreen';
 import { BottomNav } from './BottomNav';
 import { useRoute } from './router';
+import { initCloud } from '../sync/cloud';
 
 export function App() {
   const prefs = usePrefs();
   const [draftLocale, setDraftLocale] = useState<Locale>(() => detectLocale());
   useMotionPreference(prefs?.reducedMotion);
+  useEffect(() => {
+    void initCloud(); // no-op unless cloud sync was turned on
+  }, []);
 
   if (prefs === undefined) return null; // first IndexedDB read, a few ms
 

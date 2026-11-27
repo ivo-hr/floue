@@ -1,5 +1,75 @@
 # Milestone log
 
+## M6 — Cloud sync (2026-11-27) ✅ (real Google sign-in still to be tried on a phone)
+
+### Decisions (asked)
+
+* Unlock with **Google sign-in only**. The owner accepted the risk that the
+  data key is held server-side (not end-to-end). See SECURITY.md.
+* No recovery code (there's no passphrase to lose).
+* Conflicts: daily logs merge **per field** (the latest edit of each field
+  wins, including "cleared"). Period starts, custom symptoms and settings use
+  **latest wins** per record.
+* Sync runs **automatically** (4 s after a change, on open, on reconnect, and
+  when the app comes back after 5+ minutes) plus a **Sync now** button.
+* Hosting: **Netlify**, built locally and deployed with `netlify-cli`.
+
+### Delivered (tested)
+
+* Dexie schema v2: `logMeta` (per-field edit times, kept after a day is
+  cleared), `pending` (outbox, one row per record), `syncRecords` (last
+  merged server revision per record) and `syncState` (device id, bound
+  account, cursor, consent time). Every repository write records its change
+  in the same transaction.
+* `src/sync/crypto.ts`: HKDF from the account's random 256-bit key → an
+  AES-256-GCM key (random 96-bit IV per write; AAD =
+  `user|record|kind|keyVersion`) and an HMAC key for opaque record ids.
+* `src/sync/engine.ts`: pull (paged, with a 200-revision overlap) → merge →
+  push. New rows are inserted in batches; changed rows use **optimistic
+  concurrency** (update only if still at the revision this device merged).
+  On a conflict the engine re-pulls, merges and retries. Rows that fail
+  decryption or id verification are ignored and counted.
+* A device joining an account adopts the account's settings once; its own
+  entries are merged in. A device is **bound** to one cloud account and
+  refuses to mix in another (clear message; sign out, or wipe the device).
+* `src/sync/cloud.ts`: lazy Supabase client (a separate 56 kB gzip chunk,
+  downloaded only after sync is turned on), PKCE Google sign-in back to
+  `/settings`, URL cleanup, auto-sync triggers, retry backoff (30 s, 2 min,
+  5 min), sign-out, delete cloud copy, delete account.
+* Settings → **Cloud sync**: an explicit consent step (including "not
+  end-to-end encryption"), signed-in account, last synced, pending changes,
+  errors, Sync now, Sign out, Delete cloud copy, Delete cloud account.
+  "Delete all my data" disconnects sync first and leaves the cloud copy alone.
+* Restoring a backup with sync on makes the backup the newest version
+  everywhere (what it lacks is deleted in the cloud too).
+* CSP `connect-src` now allows only the project's Supabase origin.
+
+### Tests
+
+* Vitest: 134 tests. New: crypto (round trip, wrong row/key rejected, fresh
+  IVs, opaque ids); merge rules; a two-device engine suite against an
+  in-memory cloud (join + settings adoption, per-field merge, clears and
+  deletions, a write racing between pull and push, tampered rows, account
+  binding, restored backups, unbinding); Cloud section consent and status.
+* Playwright: 12 runs (6 specs × 2 projects). The new M6 spec checks that
+  nothing contacts the cloud before consent and that sign-in starts with
+  PKCE and returns to `/settings` (the Supabase call is intercepted).
+* Checked live with the publishable key: tables refuse signed-out access,
+  the delete functions refuse signed-out callers, and the authorize endpoint
+  redirects to Google with the right client.
+
+### Known limitations / next
+
+* A real Google sign-in and two-device sync can only be tried by the owner
+  (needs a Google account). Steps are in CLOUD_SETUP.md, Part 6.
+* The same custom symptom added separately on two devices shows up twice.
+* Tombstones are kept forever (they're tiny).
+* Signing in happens from Settings after onboarding. A new device first goes
+  through onboarding, then adopts the account's settings on first sync.
+* `sync_metadata` isn't used yet (the cursor lives on the device).
+* Before a public launch: Google "Publish app", privacy notice, Supabase DPA
+  (M7).
+
 ## M5 — Insights (2026-11-27) ✅
 
 ### Decisions (asked)

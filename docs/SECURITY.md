@@ -11,11 +11,11 @@ auth or storage changes.
 * Later (M6): the sync passphrase, the data-encryption key, the Google account
   identity.
 
-## Current guarantees (M1)
+## Current guarantees (M1–M5, and M6 with sync off)
 
 | Property | How |
 |---|---|
-| No data leaves the device | No network code at all; CSP `connect-src 'self'`; no analytics; fonts are self-hosted. |
+| No data leaves the device unless sync is on | Without consent no network code runs (the Supabase library isn't even downloaded). CSP `connect-src` allows only `'self'` and the project's Supabase origin. No analytics; fonts are self-hosted. |
 | No third-party scripts | All JS is bundled from npm at build time; CSP `default-src 'self'`. |
 | Clickjacking | `frame-ancestors 'none'`. |
 | Referrer leakage | `Referrer-Policy: no-referrer`. |
@@ -79,6 +79,21 @@ The owner chose this explicitly after being told the trade-off. Consequences:
   choice.
 * On the device, the DK is imported as a non-extractable `CryptoKey`, held in
   memory or IndexedDB.
+
+### Implementation notes (M6)
+
+* Keys: HKDF-SHA-256 from the data key gives two non-extractable keys:
+  AES-256-GCM (`floue-enc-v1`) and HMAC-SHA-256 (`floue-id-v1`). Record id =
+  HMAC(`kind:localId`), base64url. Decrypted payloads are checked against the
+  row's kind and id; failures are skipped and never applied.
+* Concurrency: rows are updated only `where server_rev = <last merged>`, so a
+  device can't silently overwrite another device's newer write.
+* A device is bound to one account (`syncState.boundUserId`), so signing in
+  with a second Google account never uploads the first person's data.
+* Session tokens are stored by supabase-js in localStorage (`floue-auth`).
+  Like IndexedDB, they are protected only by the browser profile.
+* Google client secret: only in the Supabase dashboard. The app ships the
+  project URL and publishable key, which are public by design.
 
 ## GDPR checklist before public launch
 
