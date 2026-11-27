@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+import type { Locale } from '../domain/types';
+import { detectLocale } from '../db/repositories';
+import { useCycleModel, useMotionPreference, usePrefs, useToday } from '../hooks/data';
+import { I18nProvider, useI18n } from '../i18n/i18n';
+import { Logo } from '../components/ui';
+import { CalendarScreen } from '../features/calendar/CalendarScreen';
+import { InsightsScreen } from '../features/insights/InsightsScreen';
+import { Onboarding } from '../features/onboarding/Onboarding';
+import { SettingsScreen } from '../features/settings/SettingsScreen';
+import { TodayScreen } from '../features/today/TodayScreen';
+import { BottomNav } from './BottomNav';
+import { useRoute } from './router';
+
+export function App() {
+  const prefs = usePrefs();
+  const [draftLocale, setDraftLocale] = useState<Locale>(() => detectLocale());
+  useMotionPreference(prefs?.reducedMotion);
+
+  if (prefs === undefined) return null; // first IndexedDB read, a few ms
+
+  if (prefs === null || !prefs.onboarded) {
+    return (
+      <I18nProvider locale={draftLocale}>
+        <Onboarding onLocaleChange={setDraftLocale} />
+      </I18nProvider>
+    );
+  }
+
+  return (
+    <I18nProvider locale={prefs.locale}>
+      <Shell prefs={prefs} />
+    </I18nProvider>
+  );
+}
+
+function Shell({ prefs }: { prefs: NonNullable<ReturnType<typeof usePrefs>> }) {
+  const { t, locale } = useI18n();
+  const [route, navigate] = useRoute();
+  const today = useToday();
+  const model = useCycleModel(today);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  return (
+    <div className="mx-auto min-h-dvh max-w-lg px-4 pb-32 pt-[max(1rem,env(safe-area-inset-top))]">
+      <header className="mb-4 flex items-center gap-2">
+        <Logo className="size-9" />
+        <div>
+          <p className="text-xl font-extrabold leading-tight">{t('app.name')}</p>
+          <p className="text-xs font-semibold text-ink-soft">{t('app.tagline')}</p>
+        </div>
+      </header>
+      <main>
+        <h1 className="sr-only">{t(route === '/' ? 'nav.today' : (`nav.${route.slice(1)}` as 'nav.today'))}</h1>
+        {route === '/' && model && <TodayScreen model={model} prefs={prefs} today={today} />}
+        {route === '/calendar' && <CalendarScreen />}
+        {route === '/insights' && <InsightsScreen />}
+        {route === '/settings' && <SettingsScreen prefs={prefs} />}
+      </main>
+      <BottomNav route={route} navigate={navigate} />
+    </div>
+  );
+}

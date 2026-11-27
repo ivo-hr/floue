@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito';
+
+/* ── Design tokens ─────────────────────────────────────────────── */
+@theme {
+  --font-sans: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+
+  --color-ink: #3d3a4f;          /* primary text, AA on all surfaces */
+  --color-ink-soft: #6b6880;     /* secondary text */
+  --color-sky: #dff1fb;
+  --color-mint: #e4f6ec;
+  --color-blush: #fde8ef;
+  --color-leaf: #5fae7b;
+  --color-leaf-deep: #3f8a5c;    /* AA on white for buttons/links */
+  --color-petal: #f4a6bd;
+  --color-peach: #ffc39a;
+  --color-lavender: #c9b8ec;
+
+  --radius-glass: 1.5rem;
+  --shadow-soft: 0 8px 24px -8px rgb(61 58 79 / 0.18), 0 2px 6px -2px rgb(61 58 79 / 0.08);
+  --shadow-glow: 0 0 0 4px rgb(255 255 255 / 0.6), 0 10px 30px -10px rgb(95 174 123 / 0.45);
+}
+
+/* ── Base ──────────────────────────────────────────────────────── */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  background: var(--color-mint);
+}
+
+/* Fixed garden-sky backdrop (a layer instead of background-attachment: fixed, which iOS ignores). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #ffffff 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, var(--color-blush) 0%, transparent 55%),
+    linear-gradient(180deg, var(--color-sky) 0%, var(--color-mint) 70%, #f3fbf5 100%);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-leaf-deep);
+  outline-offset: 2px;
+  border-radius: 0.75rem;
+}
+
+/* ── Soft aero utilities ───────────────────────────────────────── */
+@utility glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.55));
+  border: 1px solid rgb(255 255 255 / 0.85);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-radius: var(--radius-glass);
+}
+
+@utility gloss-button {
+  background: linear-gradient(180deg, #7cc796 0%, var(--color-leaf-deep) 100%);
+  color: white;
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgb(255 255 255 / 0.55);
+  border-radius: 9999px;
+  font-weight: 700;
+}
+
+/* ── Animations ────────────────────────────────────────────────── */
+@keyframes mascot-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-1.5px) rotate(-3deg); }
+}
+@keyframes mascot-hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes wing-flap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.6); }
+}
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(6px, -14px) scale(1); }
+}
+@keyframes petal-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes today-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+
+.anim-idle { animation: mascot-idle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-hover { animation: mascot-hover 1.6s ease-in-out infinite; }
+.anim-wing { animation: wing-flap 0.18s linear infinite; transform-box: fill-box; transform-origin: center; }
+.anim-zzz { animation: zzz 2.6s ease-out infinite; }
+.anim-petal { animation: petal-in 0.5s cubic-bezier(.2,.8,.3,1.2) both; transform-box: fill-box; transform-origin: center; }
+.anim-today { animation: today-pulse 2.2s ease-in-out infinite; }
+.mascot-move { transition: transform 1.2s cubic-bezier(.45,.05,.3,1); }
+
+/* Reduced motion: system preference OR in-app setting (data-motion="reduce"). */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) *,
+  :root:not([data-motion='full']) *::before,
+  :root:not([data-motion='full']) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
