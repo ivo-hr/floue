@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect } from 'react';
 import { repo } from '../../db/repositories';
 import { summarizeLog } from './summary';
+import type { OvulationEvidence } from '../../domain/engine';
 import { compareIso, formatDate, type IsoDate } from '../../domain/dates';
 import type { CalendarDay } from '../../domain/engine';
 import type { CycleEvent, DailyLog, PhaseKey } from '../../domain/types';
@@ -86,6 +87,7 @@ export function DayPeek({ date, today, info, log, events, colors, onEdit, onClos
           ))}
         </ul>
       )}
+      {info?.evidence && <EvidenceNote evidence={info.evidence} />}
       {canEdit && !log && !isStart && (
         <p className="mt-2 text-sm text-ink-soft">{t('peek.nothingLogged')}</p>
       )}
@@ -96,5 +98,22 @@ export function DayPeek({ date, today, info, log, events, colors, onEdit, onClos
         </PrimaryButton>
       )}
     </section>
+  );
+}
+
+function EvidenceNote({ evidence }: { evidence: OvulationEvidence }) {
+  const { t, intlLocale } = useI18n();
+  const f = (d: IsoDate) => formatDate(d, intlLocale, { day: 'numeric', month: 'short' });
+  const text =
+    evidence.lhDate && evidence.bbtShiftDate
+      ? t('evidence.both', { lh: f(evidence.lhDate), bbt: f(evidence.bbtShiftDate) })
+      : evidence.lhDate
+        ? t('evidence.lh', { date: f(evidence.lhDate) })
+        : t('evidence.bbt', { date: f(evidence.bbtShiftDate!) });
+  return (
+    <p className="mt-2 rounded-2xl bg-[#fff7df] px-3 py-2 text-sm" data-testid="evidence-note">
+      <span aria-hidden="true">✦ </span>
+      {text} {evidence.conflict && t('evidence.conflict')} {t('evidence.notConfirmed')}
+    </p>
   );
 }

@@ -2,7 +2,7 @@ import { addDays, compareIso, diffDays, type IsoDate } from '../dates';
 import type { DailyLog, PhaseKey } from '../types';
 import { isBleeding } from './cycles';
 import { LUTEAL_ESTIMATE, POPULATION_PRIOR } from './predict';
-import type { CycleModel, DayInfo } from './types';
+import type { CycleModel, DayInfo, OvulationEvidence } from './types';
 
 export const FORECAST_CYCLES = 3;
 
@@ -21,11 +21,17 @@ interface CycleShape {
   /** Estimated ovulation day (absolute date) and half-width of the window. */
   ovulation: IsoDate;
   half: number;
+  evidence?: OvulationEvidence;
 }
 
 /** Ovulation estimate anchored on the cycle's end, never inside the period. */
-export function ovulationFor(start: IsoDate, length: number, periodLength: number): IsoDate {
-  const anchored = addDays(start, length - LUTEAL_ESTIMATE);
+export function ovulationFor(
+  start: IsoDate,
+  length: number,
+  periodLength: number,
+  luteal: number = LUTEAL_ESTIMATE,
+): IsoDate {
+  const anchored = addDays(start, length - luteal);
   const earliest = addDays(start, periodLength);
   return compareIso(anchored, earliest) < 0 ? earliest : anchored;
 }
@@ -50,7 +56,7 @@ function fillCycle(
     const log = logsByDate.get(date);
     const observed =
       isBleeding(log?.flow) || (log?.flow === 'spotting' && phase === 'menstruation');
-    out.set(date, {
+    const day: CalendarDay = {
       date,
       dayNumber: i + 1,
       phase: observed ? 'menstruation' : phase,
@@ -59,7 +65,9 @@ function fillCycle(
       isFuture: compareIso(date, today) > 0,
       forecast,
       cycleStart: shape.start,
-    });
+    };
+    if (shape.evidence && day.phase === 'ovulation') day.evidence = shape.evidence;
+    out.set(date, day);
   }
 }
 
@@ -77,6 +85,7 @@ export function buildCalendar(
   const out = new Map<IsoDate, CalendarDay>();
   const logsByDate = new Map(logs.map((l) => [l.date, l]));
   const defaultPeriod = model.predictions?.periodLength.estimate ?? POPULATION_PRIOR.periodLength;
+  const luteal = model.learned.luteal.estimate;
 
   for (const c of model.cycles) {
     if (!c.complete || c.length === undefined) continue;
@@ -105,8 +114,9 @@ export function buildCalendar(
         start: c.start,
         length: c.length,
         periodLength,
-        ovulation: ovulationFor(c.start, c.length, periodLength),
-        half: 2,
+        ovulation: c.ovulation?.date ?? ovulationFor(c.start, c.length, periodLength, luteal),
+        half: c.ovulation ? 1 : 2,
+        evidence: c.ovulation,
       },
       logsByDate,
       today,
@@ -129,7 +139,7 @@ export function buildCalendar(
         start,
         length,
         periodLength,
-        ovulation: ovulationFor(start, length, periodLength),
+        ovulation: ovulationFor(start, length, periodLength, luteal),
         half: predictions.confidence === 'low' ? 3 : 2,
       },
       logsByDate,

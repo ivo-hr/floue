@@ -1,6 +1,8 @@
 import { addDays, compareIso, diffDays, type IsoDate } from '../dates';
 import type { DailyLog, PhaseKey } from '../types';
 import { buildCycles, detectPeriodStarts, isBleeding } from './cycles';
+import { ovulationEvidence } from './evidence';
+import { backtest, calibratedSpread, lutealModel, lutealSamples } from './learning';
 import { predict } from './predict';
 import { computeStats } from './stats';
 import type { CurrentCycle, CycleModel, DayInfo, EngineInput, Predictions } from './types';
@@ -9,8 +11,15 @@ export * from './types';
 export { detectPeriodStarts, buildCycles } from './cycles';
 export { computeStats } from './stats';
 export { predict } from './predict';
+export { ovulationEvidence, detectBbtShift } from './evidence';
+export { backtest, lutealModel } from './learning';
 
-export const MODEL_VERSION = '0.1.0';
+/**
+ * Bump on any algorithm change. Snapshots are caches: a version mismatch
+ * simply triggers recomputation from the observation history (the
+ * "migration" for every algorithm version so far).
+ */
+export const MODEL_VERSION = '1.0.0';
 /** After this many days without a new start, we stop drawing a "current" cycle. */
 export const STALE_AFTER_DAYS = 100;
 
@@ -23,7 +32,7 @@ export function hashInput(input: EngineInput): string {
     ...[...input.events].sort((a, b) => compareIso(a.date, b.date)).map((e) => `${e.type}@${e.date}`),
     ...[...input.logs]
       .sort((a, b) => compareIso(a.date, b.date))
-      .map((l) => `${l.date}:${l.flow ?? ''}:${l.lhTest ?? ''}`),
+      .map((l) => `${l.date}:${l.flow ?? ''}:${l.lhTest ?? ''}:${l.bbt ? `${l.bbt.value}${l.bbt.unit}` : ''}`),
   ];
   let h = 0x811c9dc5;
   const str = parts.join('|');
@@ -78,14 +87,16 @@ export function buildTimeline(
     else phase = 'luteal';
 
     const observed = isBleeding(log?.flow) || (log?.flow === 'spotting' && phase === 'menstruation');
-    days.push({
+    const day: DayInfo = {
       date,
       dayNumber: i + 1,
       phase: observed ? 'menstruation' : phase,
       source: observed ? 'observed' : 'estimated',
       isToday: date === today,
       isFuture: compareIso(date, today) > 0,
-    });
+    };
+    if (p.ovulation.evidence && day.phase === 'ovulation') day.evidence = p.ovulation.evidence;
+    days.push(day);
   }
   return days;
 }
@@ -96,19 +107,34 @@ export function runEngine(input: EngineInput, now: number = Date.now()): CycleMo
     (s) => compareIso(s, input.today) <= 0,
   );
   const cycles = buildCycles(starts, input.logs);
+  cycles.forEach((c, i) => {
+    const next = cycles[i + 1];
+    const end = next ? addDays(next.start, -1) : input.today;
+    const ev = ovulationEvidence(input.logs, c.start, end);
+    if (ev) c.ovulation = ev;
+  });
   const stats = computeStats(cycles);
+  const luteal = lutealModel(lutealSamples(cycles));
+  const accuracy = backtest(cycles, input.hint);
   const base = {
     modelVersion: MODEL_VERSION,
     inputHash: hashInput(input),
     computedAt: now,
     cycles,
     stats,
+    learned: { luteal },
+    accuracy,
   };
 
   const lastStart = starts[starts.length - 1];
   if (!lastStart) return { ...base, current: null, predictions: null, timeline: [] };
 
-  const predictions = predict(stats, lastStart, input.hint);
+  const predictions = predict(stats, lastStart, input.hint, {
+    luteal,
+    evidence: cycles[cycles.length - 1]?.ovulation,
+    accuracy,
+    calibratedSpread: calibratedSpread(accuracy),
+  });
   const dayNumber = diffDays(lastStart, input.today) + 1;
   if (dayNumber > STALE_AFTER_DAYS) {
     const current: CurrentCycle = {

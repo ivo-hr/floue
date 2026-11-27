@@ -196,6 +196,17 @@ export function Flower({
                 {selected && (
                   <path d={path} fill="none" stroke="#3d3a4f" strokeWidth={2.2} strokeOpacity={0.8} />
                 )}
+                {d.evidence && (
+                  <path
+                    d="M 0 -5 C 0.6 -1.2 1.2 -0.6 5 0 C 1.2 0.6 0.6 1.2 0 5 C -0.6 1.2 -1.2 0.6 -5 0 C -1.2 -0.6 -0.6 -1.2 0 -5 Z"
+                    transform={`translate(0 ${-(OUTER_RADIUS - 16)}) scale(1.4)`}
+                    fill="white"
+                    stroke="#e0a400"
+                    strokeWidth={0.6}
+                    data-testid="evidence-sparkle"
+                    pointerEvents="none"
+                  />
+                )}
                 {interactive && (
                   <path
                     d={path}

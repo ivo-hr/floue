@@ -1,5 +1,9 @@
 import type { IsoDate } from '../dates';
 import type { CycleEvent, DailyLog, PhaseKey } from '../types';
+import type { OvulationEvidence } from './evidence';
+import type { Accuracy, LutealModel } from './learning';
+
+export type { OvulationEvidence, Accuracy, LutealModel };
 
 export interface EngineInput {
   logs: readonly DailyLog[];
@@ -18,6 +22,8 @@ export interface Cycle {
   complete: boolean;
   /** Kept for history but excluded from central estimates. */
   excluded?: 'too_short' | 'too_long';
+  /** LH/BBT-based ovulation estimate for this cycle, when available. */
+  ovulation?: OvulationEvidence;
 }
 
 export interface CycleStats {
@@ -37,14 +43,15 @@ export interface CycleStats {
 }
 
 export type Confidence = 'low' | 'medium' | 'high';
-export type EstimateSource = 'personal' | 'hint' | 'population';
+/** 'evidence' = next period projected from this cycle's LH/BBT-based ovulation + personal luteal length. */
+export type EstimateSource = 'personal' | 'hint' | 'population' | 'evidence';
 
 export interface Predictions {
   cycleLength: { estimate: number; spread: number; source: EstimateSource };
   nextStart: { date: IsoDate; earliest: IsoDate; latest: IsoDate };
   periodLength: { estimate: number; source: 'personal' | 'population' };
   /** Statistically estimated — never a confirmation of ovulation. */
-  ovulation: { date: IsoDate; start: IsoDate; end: IsoDate };
+  ovulation: { date: IsoDate; start: IsoDate; end: IsoDate; evidence?: OvulationEvidence };
   fertile: { start: IsoDate; end: IsoDate };
   confidence: Confidence;
   basedOnCycles: number;
@@ -59,6 +66,8 @@ export interface DayInfo {
   source: DaySource;
   isToday: boolean;
   isFuture: boolean;
+  /** Set on ovulation-window days whose estimate is backed by LH/BBT data. */
+  evidence?: OvulationEvidence;
 }
 
 export interface CurrentCycle {
@@ -80,4 +89,8 @@ export interface CycleModel {
   current: CurrentCycle | null;
   predictions: Predictions | null;
   timeline: DayInfo[];
+  /** Parameters learned from the user's own history. */
+  learned: { luteal: LutealModel };
+  /** Walk-forward check of how past predictions performed. */
+  accuracy: Accuracy;
 }

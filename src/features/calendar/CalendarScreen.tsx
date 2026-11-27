@@ -88,7 +88,7 @@ export function CalendarScreen({ data, prefs, today }: Props) {
         )}
       </GlassCard>
 
-      <Legend colors={prefs.phaseColors} showForecast />
+      <Legend colors={prefs.phaseColors} showForecast showEvidence={[...data.calendar.values()].some((d) => d.evidence)} />
 
       <section aria-labelledby="garden-title">
         <h2 id="garden-title" className="mb-2 px-1 text-lg font-extrabold">
@@ -205,6 +205,9 @@ function PetalMarker({ info, colors }: { info?: CalendarDay; colors: Record<Phas
         strokeWidth={estimated ? 0.9 : 1}
         strokeDasharray={estimated ? '1.6 1.4' : undefined}
       />
+      {info.evidence && (
+        <path d="M 0 -5 C 0.6 -1.2 1.2 -0.6 5 0 C 1.2 0.6 0.6 1.2 0 5 C -0.6 1.2 -1.2 0.6 -5 0 C -1.2 -0.6 -0.6 -1.2 0 -5 Z" transform="translate(6 8) scale(0.7)" fill="white" stroke="#e0a400" strokeWidth={0.5} />
+      )}
     </svg>
   );
 }

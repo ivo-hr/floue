@@ -1,5 +1,67 @@
 # Milestone log
 
+## M4 — Prediction engine (2026-11-27) ✅
+
+### Decisions (asked)
+
+* Evidence-backed ovulation estimates show a small ✦ on the window petals
+  (Flower and Calendar) and a narrower window (±1 day). They are always
+  labelled "estimate" and "does not confirm ovulation".
+* Accuracy is shown as one plain-language line on the next-period card. Charts
+  come in M5.
+* BBT uses the standard 3-over-6 rule: 9 consecutive readings, and the third
+  high at least 0.2 °C (≈0.4 °F) above the coverline.
+* The fertile window is shown with an inline "estimate, not contraception"
+  note every time.
+
+### Delivered (tested)
+
+* **Evidence per cycle** (`engine/evidence.ts`): ovulation is estimated as the
+  day after the first positive LH test (from cycle day 6 on) and/or the day
+  before a BBT shift. If the two agree within 3 days, they are averaged. If
+  they conflict, the BBT shift wins (it indicates ovulation has already
+  happened) and the conflict is flagged.
+* **Personal luteal length** (`engine/learning.ts`): learned from complete
+  cycles with evidence (plausible 7–19 days only) and shrunk toward the 14-day
+  prior with 2 pseudo-cycles of weight. The spread comes from the MAD and
+  sample size.
+* **Predictive ovulation**: without evidence, ovulation is estimated as next
+  start minus your personal luteal length. With evidence in the current
+  cycle, the next period is projected as ovulation plus the personal luteal
+  length (source `evidence`), and the uncertainty range and confidence come
+  from the luteal model.
+* **Past cycles** in the calendar use their own evidence (±1 day) or the
+  personal luteal length.
+* **Walk-forward backtest**: each past cycle is predicted from only the cycles
+  before it. This drives the accuracy line, **calibrates** the spread (it never
+  goes below the 80th percentile of the last 6 absolute errors), and
+  **downgrades** confidence when fewer than 60% of the last 6 errors fall
+  within the stated spread.
+* `MODEL_VERSION` 1.0.0. Snapshots now include learned parameters and
+  accuracy. A version change triggers recomputation (snapshots are caches).
+  BBT values are now part of the input hash.
+* Trend analysis (`stats.trend`) is computed and kept for Insights. Recency
+  weighting already adapts the estimate, so no separate trend extrapolation is
+  applied (that would risk overfitting).
+
+### Tests
+
+* Vitest: 106 tests (new: BBT rule incl. °F and gaps, LH timing, agree and
+  conflict combination, luteal shrinkage, mid-cycle predictive update,
+  evidence windows in the calendar, backtest, calibration and downgrade, hash
+  sensitivity, and the UI for accuracy, fertile window, evidence marker and
+  peek explanation).
+* Playwright: an M4 visual run with seeded LH history, plus all earlier
+  suites, on mobile and desktop.
+
+### Known limitations / next
+
+* Discharge patterns are not used for predictions. That is deliberate, since
+  they are too subjective; M5 surfaces them only as personal pattern insights.
+* No BBT chart yet (M5).
+* Accuracy compares calendar-mode predictions made at the start of each cycle;
+  mid-cycle evidence updates are not scored separately yet.
+
 ## M3 — Tracking (2026-11-27) ✅
 
 ### Decisions (asked)

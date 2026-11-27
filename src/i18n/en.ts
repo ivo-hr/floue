@@ -227,6 +227,21 @@ export const en = {
   'settings.importConfirm': 'Restoring replaces all data currently on this device with the backup. Continue?',
   'settings.importDone': 'Backup restored.',
   'settings.importError': 'That file does not look like a Floue backup.',
+  'evidence.lh': 'Estimate supported by your positive LH test on {date}.',
+  'evidence.bbt': 'Estimate supported by your temperature rise from {date}.',
+  'evidence.both': 'Estimate supported by your LH test ({lh}) and temperature rise ({bbt}).',
+  'evidence.conflict': 'Your LH test and temperature point to different days; the temperature rise was used.',
+  'evidence.notConfirmed': 'Still an estimate: this does not confirm ovulation.',
+  'evidence.source.lh': 'your LH test',
+  'evidence.source.bbt': 'your temperature rise',
+  'evidence.source.both': 'your LH test and temperature',
+  'legend.evidence': '✦ = supported by your tests or temperature',
+  'today.accuracy': 'Your last {count} periods arrived within ±{days} days of the estimate.',
+  'today.accuracy1': 'Your last {count} periods arrived within ±1 day of the estimate.',
+  'today.accuracyExact': 'Your last {count} periods arrived on the estimated day.',
+  'today.fertile': 'Fertile window (estimate): {start} – {end}',
+  'today.fertileNote': 'An estimate, not contraception.',
+  'today.basedOnEvidence': 'Updated from {source} this cycle and your usual luteal phase.',
 } as const;
 
 export type MessageKey = keyof typeof en;

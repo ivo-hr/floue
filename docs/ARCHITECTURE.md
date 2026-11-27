@@ -204,7 +204,9 @@ observations (logs + events + prefs hint)
   → detectPeriodStarts()        IsoDate[]
   → buildCycles()               Cycle[] { start, length?, periodLength?, complete }
   → computeStats()              CycleStats
-  → predict(stats, today)       Predictions
+  → ovulationEvidence(cycle)    LH (+1 day) / BBT 3-over-6 (−1 day) per cycle
+  → lutealModel + backtest      personal luteal length; walk-forward accuracy
+  → predict(stats, …, opts)     Predictions (calendar mode, or evidence mode mid-cycle)
   → buildTimeline(...)          DayInfo[] for the current cycle (flower)
   → buildCalendar(...)          CalendarMap: past cycles + current + 3 forecast cycles
 ```
@@ -318,7 +320,7 @@ Full threat model: [`docs/SECURITY.md`](SECURITY.md). Summary:
 | M1 Foundation | Vite/React/TS/Tailwind, design tokens, layout + nav, Dexie schema, i18n, onboarding, initial flower, engine v0 (period starts, stats, prediction range), tests | **done** (see MILESTONES.md) |
 | M2 Flower experience | Petal interactions, refined phase rendering, all mascots with crawl/hover/sleep, colour customization, calendar month view | **done** |
 | M3 Tracking | Full day sheet (all categories), custom symptoms, edit/delete, history review, JSON/CSV export + restore | **done** |
-| M4 Prediction engine | Trend, calibration, LH/BBT evidence, **personal luteal length → predictive ovulation**, versioned snapshots + migrations | |
+| M4 Prediction engine | Trend, calibration, LH/BBT evidence, **personal luteal length → predictive ovulation**, versioned snapshots + migrations | **done** (see MILESTONES.md) |
 | M5 Insights | Stats, cycle-length chart, recurring symptom patterns, prediction accuracy | |
 | M6 Cloud | Supabase, Google OAuth, E2E encryption, sync + conflicts, export/delete | |
 | M7 Production | PWA/offline, Netlify, perf, a11y audit, security audit, cross-browser | |

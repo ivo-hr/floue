@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatDate, todayIso, type IsoDate } from '../../domain/dates';
+import { compareIso, formatDate, todayIso, type IsoDate } from '../../domain/dates';
 import type { Preferences } from '../../domain/types';
 import { repo } from '../../db/repositories';
 import { useNow, type CycleData } from '../../hooks/data';
@@ -79,6 +79,43 @@ export function TodayScreen({ data, prefs, today }: Props) {
                   latest: fmt(predictions.nextStart.latest),
                 })}
               </p>
+              {predictions.ovulation.evidence && (
+                <p className="mt-1 text-sm text-ink-soft" data-testid="evidence-basis">
+                  <span aria-hidden="true">✦ </span>
+                  {t('today.basedOnEvidence', {
+                    source: t(
+                      `evidence.source.${
+                        predictions.ovulation.evidence.sources.length > 1
+                          ? 'both'
+                          : predictions.ovulation.evidence.sources[0]!
+                      }`,
+                    ),
+                  })}
+                </p>
+              )}
+              {data.model.accuracy.recentCount >= 2 && data.model.accuracy.recentWithin !== undefined && (
+                <p className="mt-1 text-sm font-semibold" data-testid="accuracy">
+                  {data.model.accuracy.recentWithin === 0
+                    ? t('today.accuracyExact', { count: data.model.accuracy.recentCount })
+                    : data.model.accuracy.recentWithin === 1
+                      ? t('today.accuracy1', { count: data.model.accuracy.recentCount })
+                      : t('today.accuracy', {
+                        count: data.model.accuracy.recentCount,
+                        days: data.model.accuracy.recentWithin,
+                      })}
+                </p>
+              )}
+              {compareIso(predictions.fertile.end, today) >= 0 && (
+                <p className="mt-3 rounded-2xl bg-mint/60 px-3 py-2 text-sm" data-testid="fertile">
+                  <span className="font-semibold">
+                    {t('today.fertile', {
+                      start: fmt(predictions.fertile.start),
+                      end: fmt(predictions.fertile.end),
+                    })}
+                  </span>{' '}
+                  <span className="text-ink-soft">{t('today.fertileNote')}</span>
+                </p>
+              )}
               <p className="mt-3 text-xs text-ink-soft">
                 {predictions.basedOnCycles > 0
                   ? t('today.estimateNote', { count: predictions.basedOnCycles })
@@ -87,7 +124,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
             </GlassCard>
           )}
 
-          <Legend colors={prefs.phaseColors} />
+          <Legend colors={prefs.phaseColors} showEvidence={timeline.some((d) => d.evidence)} />
         </>
       ) : (
         <Seed prefs={prefs} stale={!!current?.stale} />

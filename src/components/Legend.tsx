@@ -7,9 +7,11 @@ const LEGEND_PHASES: PhaseKey[] = ['menstruation', 'follicular', 'ovulation', 'l
 export function Legend({
   colors,
   showForecast = false,
+  showEvidence = false,
 }: {
   colors: Record<PhaseKey, string>;
   showForecast?: boolean;
+  showEvidence?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -26,6 +28,7 @@ export function Legend({
       <p className="mt-2 text-xs text-ink-soft">
         {t('legend.observed')} · {t('legend.estimated')}
         {showForecast && <> · {t('legend.forecast')}</>}
+        {showEvidence && <> · {t('legend.evidence')}</>}
       </p>
     </GlassCard>
   );
