@@ -27,13 +27,13 @@ export const es: Record<MessageKey, string> = {
   'mascot.butterfly': 'Mariposa',
   'mascot.beetle': 'Escarabajo',
 
-  'onboarding.welcome': 'Te damos la bienvenida a Floue',
+  'onboarding.welcome': 'Bienvenida a Floue',
   'onboarding.intro':
     'Tu ciclo, como una pequeña flor que crece contigo. Todo se queda en este dispositivo salvo que decidas lo contrario.',
   'onboarding.start': 'Empezar',
   'onboarding.lastPeriod.title': '¿Cuándo empezó tu última regla?',
   'onboarding.lastPeriod.help': 'Una fecha aproximada está bien. Podrás cambiarla después.',
-  'onboarding.lastPeriod.unsure': 'No estoy segura/o',
+  'onboarding.lastPeriod.unsure': 'No estoy segura',
   'onboarding.length.title': '¿Cuánto suelen durar tus ciclos?',
   'onboarding.length.help':
     'Opcional. Floue aprenderá tu propio ritmo a partir de lo que registres; esto es solo un punto de partida.',

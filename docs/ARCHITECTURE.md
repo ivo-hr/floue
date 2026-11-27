@@ -12,7 +12,7 @@ strategy and roadmap. It is kept up to date at the end of every milestone.
 |---|---|
 | Flower scope | **Current cycle only.** Petals = days 1..N of the current cycle, N = predicted length. Past cycles are browsed in Calendar/History. |
 | Late period | Extra petals appear in a neutral "waiting" colour, with a calm, non-medical note that cycles vary. |
-| Languages | English + Spanish from day one (lightweight in-house i18n). |
+| Languages | English + Spanish from day one (lightweight in-house i18n). Spanish copy uses **feminine** grammatical forms ("segura", "Bienvenida"). |
 | Onboarding | Optional: last period start date, optional rough cycle length, mascot choice. Everything is skippable. |
 | Visual style | "Soft aero": pastel botanical, frosted-glass cards, subtle gloss, sky→mint gradient. |
 | Week start | Follows the locale, overridable in Settings. |
@@ -238,6 +238,12 @@ observations (logs + events + prefs hint)
   confidence is low). A positive LH test (M4) shifts
   the estimate to LH+1 and is marked as `confirmed-test` evidence, while the UI
   still says it does not confirm ovulation.
+* **Ovulation becomes predictive (M4).** The 14-day luteal value is only the
+  starting prior. The engine will learn a *personal luteal length* from cycles
+  that have evidence: a positive LH test (ovulation ≈ LH+1) or a sustained BBT
+  rise (3-over-6 rule, ovulation ≈ day before the shift). Ovulation estimate =
+  next start − personal luteal median, and the window narrows as the evidence
+  grows. It is still labelled an estimate and is never presented as confirmed.
 * **Fertile window (estimate)**: ovulation estimate −5 … +1. Always labelled as
   an estimate, with a "not contraception" disclaimer.
 * **Phases** per day: `menstruation` (observed bleeding or predicted period
@@ -310,7 +316,7 @@ Full threat model: [`docs/SECURITY.md`](SECURITY.md). Summary:
 | M1 Foundation | Vite/React/TS/Tailwind, design tokens, layout + nav, Dexie schema, i18n, onboarding, initial flower, engine v0 (period starts, stats, prediction range), tests | **done** (see MILESTONES.md) |
 | M2 Flower experience | Petal interactions, refined phase rendering, all mascots with crawl/hover/sleep, colour customization, calendar month view | |
 | M3 Tracking | Full day sheet (all categories), custom symptoms, edit/delete, history review | |
-| M4 Prediction engine | Trend, calibration, LH/BBT evidence, versioned snapshots + migrations | |
+| M4 Prediction engine | Trend, calibration, LH/BBT evidence, **personal luteal length → predictive ovulation**, versioned snapshots + migrations | |
 | M5 Insights | Stats, cycle-length chart, recurring symptom patterns, prediction accuracy | |
 | M6 Cloud | Supabase, Google OAuth, E2E encryption, sync + conflicts, export/delete | |
 | M7 Production | PWA/offline, Netlify, perf, a11y audit, security audit, cross-browser | |
