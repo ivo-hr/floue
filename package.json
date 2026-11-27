@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Floue — pretty, private and personal menstrual cycle tracker (local-first PWA)",
+  "author": "Enrique Juan Gamboa",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

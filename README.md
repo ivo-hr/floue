@@ -152,4 +152,20 @@ docs/           architecture, security, cloud setup, milestone log
 
 ## License
 
-No license has been chosen yet. All rights reserved until one is added.
+Copyright © 2026 Enrique Juan Gamboa (Floue).
+
+Floue is licensed under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md). In short (the license
+text is what counts):
+
+- ✅ You may use, study and modify Floue, and build your own projects on it,
+  for **non-commercial** purposes: personal, hobby, research, education,
+  charities and public institutions.
+- ✅ You may share it or your changes **free of charge**, as long as you keep
+  the license and the credit line:
+  `Required Notice: Copyright (c) 2026 Enrique Juan Gamboa (Floue)`.
+- ❌ You may **not** sell it or use it, or anything based on it, for
+  commercial purposes.
+- ❌ You may not remove or change the author credit.
+
+For commercial use, contact the author for a separate license.
