@@ -1,7 +1,7 @@
 {
   "name": "floue",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Floue — pretty, private and personal menstrual cycle tracker (local-first PWA)",
   "author": "Enrique Juan Gamboa",
