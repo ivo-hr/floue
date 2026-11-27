@@ -30,8 +30,10 @@ Node 22+ is required.
 
 The output is a static SPA in `dist/`.
 
-* **Netlify:** `netlify.toml` sets the build command, an SPA fallback redirect
-  and security headers (CSP and friends).
+* **Netlify (primary target):** `netlify.toml` sets the build command, an SPA
+  fallback redirect and security headers (CSP and friends). The app is built
+  locally and deployed with `npx netlify-cli deploy --prod` (no Git remote
+  needed). See [docs/CLOUD_SETUP.md](docs/CLOUD_SETUP.md), Part 1.
 * **Cloudflare Pages / other static hosts:** build command `npm run build`,
   output `dist`. Add an SPA fallback (`/* /index.html 200`) and copy the
   headers from `netlify.toml`.
@@ -41,4 +43,4 @@ The output is a static SPA in `dist/`.
 * [Architecture, data model, engine, roadmap](docs/ARCHITECTURE.md)
 * [Security & threat model](docs/SECURITY.md)
 * [Milestone log](docs/MILESTONES.md)
-* [Cloud setup (Supabase + Google)](docs/CLOUD_SETUP.md)
+* [Going online: Netlify + Supabase + Google, step by step](docs/CLOUD_SETUP.md)

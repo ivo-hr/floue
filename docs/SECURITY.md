@@ -71,7 +71,7 @@ The owner chose this explicitly after being told the trade-off. Consequences:
   `wrapped_key` instead of the raw key, and `key_version` makes the switch
   explicit.
 * RLS on every table (`(select auth.uid()) = user_id`). The `anon` role has no
-  table access. No service-role key in the client; the URL and anon key come
+  table access. No service-role key in the client; the URL and publishable (anon) key come
   from env vars.
 * Deletion: `delete_my_cloud_data()` removes records and cursors and keeps
   the account. `delete_my_account()` (security definer, caller-only) deletes
