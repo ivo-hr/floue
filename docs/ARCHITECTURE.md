@@ -109,6 +109,7 @@ interface DailyLog {               // table: dailyLogs, PK: date
   intimate?: IntimateObservation[];// sensitivity, discharge, dryness, other
   mood?: Mood[];                   // happy, calm, sad, anxious, irritable, other
   energy?: 'low' | 'normal' | 'high';
+  discharge?: DischargeType;       // optional detail when intimate includes 'discharge'
   bbt?: { value: number; unit: 'C' | 'F' };
   lhTest?: 'negative' | 'positive' | 'invalid';
   medication?: string[];
@@ -316,7 +317,7 @@ Full threat model: [`docs/SECURITY.md`](SECURITY.md). Summary:
 |---|---|---|
 | M1 Foundation | Vite/React/TS/Tailwind, design tokens, layout + nav, Dexie schema, i18n, onboarding, initial flower, engine v0 (period starts, stats, prediction range), tests | **done** (see MILESTONES.md) |
 | M2 Flower experience | Petal interactions, refined phase rendering, all mascots with crawl/hover/sleep, colour customization, calendar month view | **done** |
-| M3 Tracking | Full day sheet (all categories), custom symptoms, edit/delete, history review | |
+| M3 Tracking | Full day sheet (all categories), custom symptoms, edit/delete, history review, JSON/CSV export + restore | **done** |
 | M4 Prediction engine | Trend, calibration, LH/BBT evidence, **personal luteal length → predictive ovulation**, versioned snapshots + migrations | |
 | M5 Insights | Stats, cycle-length chart, recurring symptom patterns, prediction accuracy | |
 | M6 Cloud | Supabase, Google OAuth, E2E encryption, sync + conflicts, export/delete | |

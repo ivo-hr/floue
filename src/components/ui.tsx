@@ -47,7 +47,7 @@ export function Chip({
         'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-[0.97]',
         selected
           ? 'border-leaf-deep bg-white text-ink shadow-[var(--shadow-glow)]'
-          : 'border-white/90 bg-white/55 text-ink-soft hover:bg-white/80',
+          : 'border-ink/10 bg-mint/70 text-ink-soft hover:bg-white',
         className,
       )}
       {...rest}

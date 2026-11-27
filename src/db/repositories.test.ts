@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FloueDB } from './db';
-import { createRepositories, detectLocale } from './repositories';
+import { createRepositories, detectLocale, toggleInList } from './repositories';
 
 let repo: ReturnType<typeof createRepositories>;
 
@@ -21,6 +21,25 @@ describe('repositories', () => {
     await repo.upsertLog('2026-11-27', { flow: 'medium' });
     const l = await repo.upsertLog('2026-11-27', { notes: 'hi' });
     expect(l).toMatchObject({ flow: 'medium', notes: 'hi', rev: 2 });
+  });
+
+  it('concurrent toggles do not lose updates', async () => {
+    await Promise.all([
+      repo.modifyLog('2026-11-27', (c) => toggleInList(c, 'physical', 'cramps')),
+      repo.modifyLog('2026-11-27', (c) => toggleInList(c, 'physical', 'acne')),
+      repo.modifyLog('2026-11-27', (c) => toggleInList(c, 'mood', 'calm')),
+    ]);
+    const l = await repo.getLog('2026-11-27');
+    expect(l?.physical?.sort()).toEqual(['acne', 'cramps']);
+    expect(l?.mood).toEqual(['calm']);
+  });
+
+  it('un-logging discharge also clears its type', async () => {
+    await repo.upsertLog('2026-11-27', { intimate: ['discharge', 'dryness'], discharge: 'creamy' });
+    await repo.modifyLog('2026-11-27', (c) => toggleInList(c, 'intimate', 'discharge'));
+    const l = await repo.getLog('2026-11-27');
+    expect(l?.intimate).toEqual(['dryness']);
+    expect(l?.discharge).toBeUndefined();
   });
 
   it('removing every field deletes the log (back to "not recorded")', async () => {
@@ -55,6 +74,44 @@ describe('repositories', () => {
     await repo.deleteEverything();
     expect(await repo.getPrefs()).toBeUndefined();
     expect(await repo.db.dailyLogs.count()).toBe(0);
+  });
+
+  it('custom symptoms dedupe by label and can be archived and revived', async () => {
+    const a = await repo.addCustomSymptom('Back pain ', 'physical');
+    await repo.setCustomArchived(a.id, true);
+    const b = await repo.addCustomSymptom('back pain', 'physical');
+    expect(b.id).toBe(a.id);
+    expect((await repo.db.customSymptoms.get(a.id))?.archived).toBe(false);
+    const c = await repo.addCustomSymptom('Back pain', 'mood');
+    expect(c.id).not.toBe(a.id);
+  });
+
+  it('clearDay removes the log and period marker for that date only', async () => {
+    await repo.upsertLog('2026-11-27', { flow: 'heavy', notes: 'x' });
+    await repo.upsertLog('2026-11-28', { flow: 'light' });
+    await repo.addPeriodStart('2026-11-27', 'user');
+    await repo.clearDay('2026-11-27');
+    expect(await repo.getLog('2026-11-27')).toBeUndefined();
+    expect(await repo.db.cycleEvents.count()).toBe(0);
+    expect(await repo.getLog('2026-11-28')).toBeDefined();
+  });
+
+  it('exports and restores a full backup', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'es' });
+    await repo.upsertLog('2026-11-27', { flow: 'medium', mood: ['calm'] });
+    await repo.addPeriodStart('2026-11-27', 'user');
+    await repo.addCustomSymptom('Back pain', 'physical');
+    const backup = await repo.exportBackup();
+
+    await repo.deleteEverything();
+    await repo.upsertLog('2026-01-01', { flow: 'light' }); // replaced by restore
+    await repo.restoreBackup(backup);
+
+    expect(await repo.getLog('2026-11-27')).toMatchObject({ flow: 'medium', mood: ['calm'] });
+    expect(await repo.getLog('2026-01-01')).toBeUndefined();
+    expect((await repo.getPrefs())?.locale).toBe('es');
+    expect(await repo.db.customSymptoms.count()).toBe(1);
+    expect(await repo.exportCsv()).toContain('2026-11-27,yes,medium');
   });
 
   it('detects Spanish from browser languages', () => {

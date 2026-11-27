@@ -1,5 +1,59 @@
 # Milestone log
 
+## M3 — Tracking (2026-11-27) ✅
+
+### Decisions (asked)
+
+* The day sheet is one scrolling sheet: Flow → Physical → Intimate → Mood →
+  Energy, plus a collapsible "More" section (BBT, LH, medication, sleep,
+  sexual activity, notes). Every tap saves immediately.
+* Mood uses hand-drawn pastel SVG faces, each a different colour with no
+  good/bad tone.
+* Custom symptoms are added inline with "+ Add" in Physical, Intimate or Mood,
+  and can be hidden or shown again in Settings.
+* Today has a flow quick-row plus up to 6 of your most-used symptoms (last 90
+  days).
+* Discharge takes an optional type: sticky, creamy, watery, egg-white-like or
+  unusual. It is never treated as proof of ovulation.
+* Sexual activity is logged with optional protected/unprotected, worded
+  neutrally.
+* BBT and sleep use steppers. BBT is °C/°F by locale and switchable.
+  Medication names are remembered as one-tap suggestions.
+* JSON backup, CSV export and JSON restore were brought forward from M6
+  (private mode needs them).
+
+### Delivered (tested)
+
+* `modifyLog`: transactional read-modify-write, so rapid toggles never lose
+  updates. Un-logging discharge also clears its type.
+* Every category is optional and missing ≠ negative: toggling a value off
+  returns it to "not recorded", and an empty day is deleted. "Clear this day"
+  removes the log and any period marker.
+* Custom symptoms are deduplicated by label within a category. Archived ones
+  stay visible on days where they were logged.
+* The peek card summarises everything logged that day.
+* Backup: a versioned format, strict validation of untrusted files, and an
+  atomic restore (after confirmation).
+* CSV: stable English keys, RFC 4180 quoting, formula-injection guard, and a
+  UTF-8 BOM for spreadsheet apps.
+* Higher contrast for chips and inputs on opaque sheets.
+
+### Tests
+
+* Vitest: 87 tests (new: recent symptoms, medications, steppers, backup
+  validation, CSV, concurrency, custom symptoms, clear day, restore, and the
+  full day-sheet, quick-log and restore UI flows).
+* Playwright: an M3 run (full sheet → quick log → reload → peek summary → CSV
+  download checked) plus the earlier suites, on mobile and desktop.
+
+### Known limitations / next
+
+* The prediction engine still uses only flow and period starts. LH, BBT and
+  discharge feed predictive ovulation in M4.
+* No dedicated "history list" view; history is reviewed via the Calendar and
+  peek cards.
+* Mood "Other" is a generic option; custom moods cover specifics.
+
 ## M2 — Flower experience (2026-11-27) ✅
 
 ### Decisions (asked)

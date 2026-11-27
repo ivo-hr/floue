@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addDays, todayIso } from '../domain/dates';
@@ -53,7 +53,7 @@ describe('App', () => {
     await user.click(await screen.findByRole('button', { name: 'Log today' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('Not recorded');
-    await user.click(screen.getByRole('button', { name: 'Light' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Light' }));
     await waitFor(async () => expect((await repo.getLog(todayIso()))?.flow).toBe('light'));
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

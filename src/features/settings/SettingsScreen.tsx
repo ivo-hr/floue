@@ -15,6 +15,7 @@ import { useI18n } from '../../i18n/i18n';
 import { Chip, GlassCard } from '../../components/ui';
 import { MascotAvatar } from '../mascot/Mascot';
 import { mascotName } from '../mascot/greeting';
+import { DataSection, TrackingSection } from './DataSection';
 
 const SWATCH_PHASES: PhaseKey[] = ['menstruation', 'follicular', 'ovulation', 'luteal'];
 
@@ -166,6 +167,10 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
           ))}
         </div>
       </Section>
+
+      <TrackingSection prefs={prefs} />
+
+      <DataSection />
 
       <Section title={t('settings.privacy')}>
         <p className="text-sm text-ink-soft">{t('settings.privacyBody')}</p>

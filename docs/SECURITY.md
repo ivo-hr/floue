@@ -19,7 +19,7 @@ auth or storage changes.
 | No third-party scripts | All JS is bundled from npm at build time; CSP `default-src 'self'`. |
 | Clickjacking | `frame-ancestors 'none'`. |
 | Referrer leakage | `Referrer-Policy: no-referrer`. |
-| User control | "Delete all my data" wipes every IndexedDB table. Export comes in M3/M6. |
+| User control | "Delete all my data" wipes every IndexedDB table. JSON/CSV export is generated locally (Blob download, no upload). Restore validates untrusted files strictly before replacing data. CSV cells are guarded against formula injection. |
 
 ## Threats and limitations
 
@@ -37,7 +37,8 @@ auth or storage changes.
 4. **XSS.** React escapes output by default. No `dangerouslySetInnerHTML`. The
    CSP blocks inline and third-party scripts. Free-text notes are rendered as
    text only.
-5. **Browser storage eviction.** Browsers may evict IndexedDB under storage
+5. **Exported files are unencrypted.** Backups and CSVs contain plain health data; the user controls where they go. An optional passphrase-encrypted backup is planned alongside M6.
+6. **Browser storage eviction.** Browsers may evict IndexedDB under storage
    pressure. *Planned (M7):* `navigator.storage.persist()` after onboarding,
    plus export reminders.
 

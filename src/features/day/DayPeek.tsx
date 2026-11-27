@@ -1,4 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect } from 'react';
+import { repo } from '../../db/repositories';
+import { summarizeLog } from './summary';
 import { compareIso, formatDate, type IsoDate } from '../../domain/dates';
 import type { CalendarDay } from '../../domain/engine';
 import type { CycleEvent, DailyLog, PhaseKey } from '../../domain/types';
@@ -21,6 +24,8 @@ export function DayPeek({ date, today, info, log, events, colors, onEdit, onClos
   const { t, intlLocale } = useI18n();
   const canEdit = compareIso(date, today) <= 0;
   const isStart = events.some((e) => e.type === 'period_start' && e.date === date);
+  const customs = useLiveQuery(() => repo.db.customSymptoms.toArray(), []) ?? [];
+  const summary = summarizeLog(log, customs, t);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -71,12 +76,16 @@ export function DayPeek({ date, today, info, log, events, colors, onEdit, onClos
         {isStart && (
           <span className="rounded-full bg-white/70 px-3 py-1 font-semibold">{t('peek.periodStart')}</span>
         )}
-        {log?.flow && (
-          <span className="rounded-full bg-white/70 px-3 py-1 font-semibold">
-            {t('day.flow')}: {t(`flow.${log.flow}`)}
-          </span>
-        )}
       </div>
+      {summary.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1.5 text-sm" aria-label={t('source.observed')}>
+          {summary.map((s, i) => (
+            <li key={i} className="rounded-full bg-white/80 px-3 py-1 font-semibold">
+              {s}
+            </li>
+          ))}
+        </ul>
+      )}
       {canEdit && !log && !isStart && (
         <p className="mt-2 text-sm text-ink-soft">{t('peek.nothingLogged')}</p>
       )}

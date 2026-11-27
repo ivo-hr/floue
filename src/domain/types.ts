@@ -10,10 +10,21 @@ export type PhysicalSymptom =
   | 'headache'
   | 'breastTenderness'
   | 'acne';
+export const PHYSICAL: readonly PhysicalSymptom[] = ['cramps', 'pain', 'bloating', 'headache', 'breastTenderness', 'acne'];
 export type IntimateObservation = 'sensitivity' | 'discharge' | 'dryness' | 'other';
+export const INTIMATE: readonly IntimateObservation[] = ['sensitivity', 'discharge', 'dryness', 'other'];
+/** Optional detail when discharge is logged. Never treated as proof of ovulation. */
+export type DischargeType = 'sticky' | 'creamy' | 'watery' | 'eggWhite' | 'unusual';
+export const DISCHARGE_TYPES: readonly DischargeType[] = ['sticky', 'creamy', 'watery', 'eggWhite', 'unusual'];
 export type Mood = 'happy' | 'calm' | 'sad' | 'anxious' | 'irritable' | 'other';
+export const MOODS: readonly Mood[] = ['happy', 'calm', 'sad', 'anxious', 'irritable', 'other'];
 export type Energy = 'low' | 'normal' | 'high';
+export const ENERGIES: readonly Energy[] = ['low', 'normal', 'high'];
 export type LhResult = 'negative' | 'positive' | 'invalid';
+export const LH_RESULTS: readonly LhResult[] = ['negative', 'positive', 'invalid'];
+export type TempUnit = 'C' | 'F';
+/** Categories that can hold custom symptoms. */
+export type CustomCategory = 'physical' | 'intimate' | 'mood';
 
 /**
  * A day's observations. Every field is optional: an absent field means
@@ -24,9 +35,10 @@ export interface DailyLog {
   flow?: Flow;
   physical?: PhysicalSymptom[];
   intimate?: IntimateObservation[];
+  discharge?: DischargeType;
   mood?: Mood[];
   energy?: Energy;
-  bbt?: { value: number; unit: 'C' | 'F' };
+  bbt?: { value: number; unit: TempUnit };
   lhTest?: LhResult;
   medication?: string[];
   sleepHours?: number;
@@ -52,7 +64,7 @@ export interface CycleEvent {
 export interface CustomSymptom {
   id: string;
   label: string;
-  category: string;
+  category: CustomCategory;
   createdAt: number;
   archived?: boolean;
 }
@@ -90,6 +102,8 @@ export interface Preferences {
   palette?: PaletteId;
   phaseColors: Record<PhaseKey, string>;
   reducedMotion: 'system' | 'on' | 'off';
+  /** Unit for new temperature entries; undefined = by locale. */
+  tempUnit?: TempUnit;
   /** Rough range given during onboarding. Used only as a weak prior. */
   typicalCycleLength?: { min: number; max: number };
   updatedAt: number;

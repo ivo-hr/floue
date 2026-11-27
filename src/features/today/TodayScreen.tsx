@@ -10,6 +10,7 @@ import { DayOverlays, useDaySelection } from '../day/DayOverlays';
 import { Flower, FlowerSeed } from '../flower/Flower';
 import { MascotAvatar, isSleepyHour } from '../mascot/Mascot';
 import { greetingFor } from '../mascot/greeting';
+import { QuickLog } from './QuickLog';
 
 interface Props {
   data: CycleData;
@@ -52,6 +53,8 @@ export function TodayScreen({ data, prefs, today }: Props) {
           </p>
 
           <PrimaryButton onClick={() => selection.edit(today)}>{t('today.logToday')}</PrimaryButton>
+
+          <QuickLog today={today} logs={data.input.logs} />
 
           {current.isLate && (
             <GlassCard className="w-full text-sm" role="status">
