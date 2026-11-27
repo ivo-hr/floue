@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Locale } from '../domain/types';
 import { detectLocale } from '../db/repositories';
-import { useCycleModel, useMotionPreference, usePrefs, useToday } from '../hooks/data';
+import { useCycleData, useMotionPreference, usePrefs, useToday } from '../hooks/data';
 import { I18nProvider, useI18n } from '../i18n/i18n';
 import { Logo } from '../components/ui';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
@@ -38,7 +38,7 @@ function Shell({ prefs }: { prefs: NonNullable<ReturnType<typeof usePrefs>> }) {
   const { t, locale } = useI18n();
   const [route, navigate] = useRoute();
   const today = useToday();
-  const model = useCycleModel(today);
+  const data = useCycleData(today);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -55,8 +55,8 @@ function Shell({ prefs }: { prefs: NonNullable<ReturnType<typeof usePrefs>> }) {
       </header>
       <main>
         <h1 className="sr-only">{t(route === '/' ? 'nav.today' : (`nav.${route.slice(1)}` as 'nav.today'))}</h1>
-        {route === '/' && model && <TodayScreen model={model} prefs={prefs} today={today} />}
-        {route === '/calendar' && <CalendarScreen />}
+        {route === '/' && data && <TodayScreen data={data} prefs={prefs} today={today} />}
+        {route === '/calendar' && data && <CalendarScreen data={data} prefs={prefs} today={today} />}
         {route === '/insights' && <InsightsScreen />}
         {route === '/settings' && <SettingsScreen prefs={prefs} />}
       </main>

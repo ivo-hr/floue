@@ -1,11 +1,41 @@
-import { MASCOT_KINDS, type Locale, type Preferences } from '../../domain/types';
+import { useState, type ReactNode } from 'react';
+import {
+  HEADWEAR,
+  MASCOT_KINDS,
+  MASCOT_TINTS,
+  PALETTE_IDS,
+  PALETTES,
+  type Locale,
+  type MascotLook,
+  type PhaseKey,
+  type Preferences,
+} from '../../domain/types';
 import { repo } from '../../db/repositories';
 import { useI18n } from '../../i18n/i18n';
 import { Chip, GlassCard } from '../../components/ui';
 import { MascotAvatar } from '../mascot/Mascot';
+import { mascotName } from '../mascot/greeting';
+
+const SWATCH_PHASES: PhaseKey[] = ['menstruation', 'follicular', 'ovulation', 'luteal'];
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <GlassCard>
+      <h2 className="mb-3 font-bold">{title}</h2>
+      {children}
+    </GlassCard>
+  );
+}
+
+function SubLabel({ children }: { children: ReactNode }) {
+  return <h3 className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-ink-soft">{children}</h3>;
+}
 
 export function SettingsScreen({ prefs }: { prefs: Preferences }) {
   const { t } = useI18n();
+  const look = prefs.mascot;
+  const setLook = (patch: Partial<MascotLook>) => repo.savePrefs({ mascot: { ...look, ...patch } });
+  const palette = prefs.palette ?? 'garden';
 
   const deleteAll = async () => {
     if (window.confirm(t('settings.deleteConfirm'))) await repo.deleteEverything();
@@ -13,8 +43,103 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <GlassCard>
-        <h2 className="mb-3 font-bold">{t('settings.language')}</h2>
+      <Section title={t('settings.mascot')}>
+        <div className="flex items-center gap-4">
+          <div className="rounded-3xl bg-white/70 p-1 shadow-inner">
+            <MascotAvatar look={look} size={88} />
+          </div>
+          <NameInput look={look} onSave={(name) => setLook({ name })} />
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {MASCOT_KINDS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={look.kind === k}
+              aria-label={t(`mascot.${k}`)}
+              onClick={() => setLook({ kind: k, tint: undefined })}
+              className={`rounded-2xl border p-1.5 transition ${
+                look.kind === k
+                  ? 'border-leaf-deep bg-white shadow-[var(--shadow-glow)]'
+                  : 'border-white/90 bg-white/50 hover:bg-white/80'
+              }`}
+            >
+              <MascotAvatar look={{ kind: k }} size={40} />
+            </button>
+          ))}
+        </div>
+
+        <SubLabel>{t('settings.mascotColour')}</SubLabel>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('settings.mascotColour')}>
+          <button
+            type="button"
+            aria-pressed={!look.tint}
+            aria-label={t('settings.mascotColourDefault')}
+            onClick={() => setLook({ tint: undefined })}
+            className={`flex size-9 items-center justify-center rounded-full border-2 bg-white/70 text-xs font-bold ${
+              !look.tint ? 'border-leaf-deep' : 'border-white'
+            }`}
+          >
+            ✦
+          </button>
+          {MASCOT_TINTS.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={look.tint === c}
+              aria-label={c}
+              onClick={() => setLook({ tint: c })}
+              className={`size-9 rounded-full border-2 shadow-sm ${look.tint === c ? 'border-leaf-deep' : 'border-white'}`}
+              style={{ background: c }}
+            />
+          ))}
+        </div>
+
+        <SubLabel>{t('settings.headwear')}</SubLabel>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={!look.headwear} onClick={() => setLook({ headwear: undefined })}>
+            {t('headwear.none')}
+          </Chip>
+          {HEADWEAR.map((h) => (
+            <Chip key={h} selected={look.headwear === h} onClick={() => setLook({ headwear: h })}>
+              {t(`headwear.${h}`)}
+            </Chip>
+          ))}
+          <Chip selected={!!look.glasses} onClick={() => setLook({ glasses: !look.glasses })}>
+            {t('settings.glasses')}
+          </Chip>
+        </div>
+      </Section>
+
+      <Section title={t('settings.colours')}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {PALETTE_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={palette === id}
+              onClick={() => repo.savePrefs({ palette: id, phaseColors: { ...PALETTES[id] } })}
+              className={`flex flex-col items-start gap-2 rounded-2xl border p-3 text-left text-sm font-semibold transition ${
+                palette === id
+                  ? 'border-leaf-deep bg-white shadow-[var(--shadow-glow)]'
+                  : 'border-white/90 bg-white/50 hover:bg-white/80'
+              }`}
+            >
+              <span className="flex gap-1" aria-hidden="true">
+                {SWATCH_PHASES.map((p) => (
+                  <svg key={p} viewBox="0 0 12 16" className="h-6 w-4.5">
+                    <path d="M 6 15 C 1 11 0.5 6 6 1 C 11.5 6 11 11 6 15 Z" fill={PALETTES[id][p]} stroke="white" />
+                  </svg>
+                ))}
+              </span>
+              {t(`palette.${id}`)}
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      <Section title={t('settings.language')}>
         <div className="flex gap-2">
           {(['en', 'es'] as Locale[]).map((l) => (
             <Chip key={l} selected={prefs.locale === l} onClick={() => repo.savePrefs({ locale: l })}>
@@ -22,47 +147,27 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
             </Chip>
           ))}
         </div>
-      </GlassCard>
-
-      <GlassCard>
-        <h2 className="mb-3 font-bold">{t('settings.mascot')}</h2>
+        <SubLabel>{t('settings.weekStart')}</SubLabel>
         <div className="flex flex-wrap gap-2">
-          {MASCOT_KINDS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={prefs.mascot.kind === k}
-              aria-label={t(`mascot.${k}`)}
-              onClick={() => repo.savePrefs({ mascot: { kind: k } })}
-              className={`rounded-2xl border p-1.5 transition ${
-                prefs.mascot.kind === k
-                  ? 'border-leaf-deep bg-white shadow-[var(--shadow-glow)]'
-                  : 'border-white/90 bg-white/50 hover:bg-white/80'
-              }`}
-            >
-              <MascotAvatar kind={k} size={44} />
-            </button>
+          {(['locale', 'monday', 'sunday'] as const).map((w) => (
+            <Chip key={w} selected={prefs.weekStart === w} onClick={() => repo.savePrefs({ weekStart: w })}>
+              {t(`settings.weekStart.${w}`)}
+            </Chip>
           ))}
         </div>
-      </GlassCard>
+      </Section>
 
-      <GlassCard>
-        <h2 className="mb-3 font-bold">{t('settings.motion')}</h2>
+      <Section title={t('settings.motion')}>
         <div className="flex flex-wrap gap-2">
           {(['system', 'on', 'off'] as const).map((m) => (
-            <Chip
-              key={m}
-              selected={prefs.reducedMotion === m}
-              onClick={() => repo.savePrefs({ reducedMotion: m })}
-            >
+            <Chip key={m} selected={prefs.reducedMotion === m} onClick={() => repo.savePrefs({ reducedMotion: m })}>
               {t(`settings.motion.${m}`)}
             </Chip>
           ))}
         </div>
-      </GlassCard>
+      </Section>
 
-      <GlassCard>
-        <h2 className="mb-2 font-bold">{t('settings.privacy')}</h2>
+      <Section title={t('settings.privacy')}>
         <p className="text-sm text-ink-soft">{t('settings.privacyBody')}</p>
         <button
           type="button"
@@ -71,9 +176,30 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
         >
           {t('settings.deleteAll')}
         </button>
-      </GlassCard>
+      </Section>
 
       <p className="px-2 text-center text-sm text-ink-soft">{t('settings.moreSoon')}</p>
     </div>
+  );
+}
+
+function NameInput({ look, onSave }: { look: MascotLook; onSave: (name: string | undefined) => void }) {
+  const { t } = useI18n();
+  const [value, setValue] = useState(look.name ?? '');
+  return (
+    <label className="flex flex-1 flex-col gap-1">
+      <span className="text-xs font-bold uppercase tracking-wide text-ink-soft">{t('settings.mascotName')}</span>
+      <input
+        type="text"
+        maxLength={20}
+        value={value}
+        placeholder={mascotName({ ...look, name: undefined }, t)}
+        onChange={(e) => {
+          setValue(e.target.value);
+          onSave(e.target.value.trim() || undefined);
+        }}
+        className="w-full rounded-2xl border border-white bg-white/70 px-4 py-2 font-semibold placeholder:text-ink-soft/70"
+      />
+    </label>
   );
 }

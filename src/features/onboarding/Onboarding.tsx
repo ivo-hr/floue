@@ -116,7 +116,7 @@ export function Onboarding({ onLocaleChange }: Props) {
                 : 'border-white/90 bg-white/50 hover:bg-white/80'
             }`}
           >
-            <MascotAvatar kind={k} />
+            <MascotAvatar look={{ kind: k }} />
             {t(`mascot.${k}`)}
           </button>
         ))}

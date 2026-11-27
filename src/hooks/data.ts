@@ -1,7 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { todayIso, type IsoDate } from '../domain/dates';
-import { runEngine, type CycleModel } from '../domain/engine';
+import {
+  buildCalendar,
+  runEngine,
+  type CalendarMap,
+  type CycleModel,
+  type EngineInput,
+} from '../domain/engine';
 import type { Preferences } from '../domain/types';
 import { repo } from '../db/repositories';
 
@@ -25,14 +31,24 @@ export function usePrefs(): Preferences | null | undefined {
   return useLiveQuery(async () => (await repo.getPrefs()) ?? null, []);
 }
 
-/** Live cycle model: recomputed when observations change, persisted as a snapshot. */
-export function useCycleModel(today: IsoDate): CycleModel | undefined {
+export interface CycleData {
+  model: CycleModel;
+  input: EngineInput;
+  calendar: CalendarMap;
+}
+
+/** Live cycle model + calendar: recomputed when observations change, persisted as a snapshot. */
+export function useCycleData(today: IsoDate): CycleData | undefined {
   const input = useLiveQuery(() => repo.engineInput(today), [today]);
-  const model = useMemo(() => (input ? runEngine(input) : undefined), [input]);
+  const data = useMemo(() => {
+    if (!input) return undefined;
+    const model = runEngine(input);
+    return { model, input, calendar: buildCalendar(model, input.logs, today) };
+  }, [input, today]);
   useEffect(() => {
-    if (model) void repo.persistModel(model);
-  }, [model]);
-  return model;
+    if (data) void repo.persistModel(data.model);
+  }, [data]);
+  return data;
 }
 
 /** Applies the motion preference to <html data-motion>. */

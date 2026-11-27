@@ -1,5 +1,51 @@
 # Milestone log
 
+## M2 — Flower experience (2026-11-27) ✅
+
+### Decisions (asked)
+
+* Calendar uses **petal markers** under each date. The garden shows past
+  cycles as a **mini-flower gallery**.
+* Colours are **curated presets only**: Garden, Sunset, Ocean, Meadow, High
+  contrast.
+* Mascot: colour tint, accessories (bow, flower crown, tiny hat, plus a
+  glasses toggle; one head item at a time) and a custom name.
+* Tapping a petal or calendar day shows a **peek card**, then "Edit day".
+  Future days can be peeked but not edited.
+* The forecast covers **3 cycles ahead**, fainter the further out.
+* Greetings are **phase-aware but subtle**: three per phase that rotate daily,
+  never naming the phase or giving advice. Spanish copy uses feminine forms.
+
+### Delivered (tested)
+
+* Engine `buildCalendar`: phases for past cycles, estimated backwards from each
+  cycle's real length; the current cycle; and 3 forecast cycles starting after
+  any late days. Implausible cycles show only the observed bleeding.
+* Calendar: month grid (week start automatic from the locale, or
+  Monday/Sunday), petal markers (solid = logged, dashed = estimated, faded =
+  forecast), a today ring, a "logged" dot, month navigation, and the garden
+  gallery (tap a cycle to jump to its month).
+* Peek card and edit sheet shared by Today and Calendar.
+* Flower: a decorative thumbnail mode; the mascot wiggles while it crawls
+  between petals; fixed the focus-ring selector (it never matched before).
+* Settings: garden friend (species, name, colour, head item, glasses, live
+  preview), palettes, week start.
+* Floating surfaces (nav, peek, sheet) use opaque glass for legibility.
+
+### Tests
+
+* Vitest: 62 tests (new: calendar engine, month grid, week start, peek and
+  edit flow, future days are read-only, calendar forecast and garden,
+  customisation persistence, thumbnail flower, accessories).
+* Playwright: smoke test plus an M2 visual run (seeded history → Today, peek,
+  Calendar, Settings) on mobile and desktop Chromium.
+
+### Known limitations / next
+
+* The day sheet still has flow only (M3).
+* The calendar has no swipe gesture between months yet (buttons only).
+* No mascot entrance animation; the crawl is a wiggle along a CSS arc.
+
 ## M1 — Foundation (2026-11-27) ✅
 
 ### Delivered (tested)

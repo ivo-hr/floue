@@ -204,7 +204,8 @@ observations (logs + events + prefs hint)
   → buildCycles()               Cycle[] { start, length?, periodLength?, complete }
   → computeStats()              CycleStats
   → predict(stats, today)       Predictions
-  → buildTimeline(...)          DayInfo[] for the current cycle (flower + calendar)
+  → buildTimeline(...)          DayInfo[] for the current cycle (flower)
+  → buildCalendar(...)          CalendarMap: past cycles + current + 3 forecast cycles
 ```
 
 ### 4.2 Statistics (`CycleStats`)
@@ -314,7 +315,7 @@ Full threat model: [`docs/SECURITY.md`](SECURITY.md). Summary:
 | Milestone | Scope | Status |
 |---|---|---|
 | M1 Foundation | Vite/React/TS/Tailwind, design tokens, layout + nav, Dexie schema, i18n, onboarding, initial flower, engine v0 (period starts, stats, prediction range), tests | **done** (see MILESTONES.md) |
-| M2 Flower experience | Petal interactions, refined phase rendering, all mascots with crawl/hover/sleep, colour customization, calendar month view | |
+| M2 Flower experience | Petal interactions, refined phase rendering, all mascots with crawl/hover/sleep, colour customization, calendar month view | **done** |
 | M3 Tracking | Full day sheet (all categories), custom symptoms, edit/delete, history review | |
 | M4 Prediction engine | Trend, calibration, LH/BBT evidence, **personal luteal length → predictive ovulation**, versioned snapshots + migrations | |
 | M5 Insights | Stats, cycle-length chart, recurring symptom patterns, prediction accuracy | |

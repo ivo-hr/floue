@@ -64,12 +64,30 @@ export type MascotKind = (typeof MASCOT_KINDS)[number];
 
 export type Locale = 'en' | 'es';
 
+export const HEADWEAR = ['bow', 'crown', 'hat'] as const;
+export type Headwear = (typeof HEADWEAR)[number];
+
+export interface MascotLook {
+  kind: MascotKind;
+  /** Main body colour; undefined = the character's own colour. */
+  tint?: string;
+  headwear?: Headwear;
+  glasses?: boolean;
+  /** Custom name; undefined = localized species name. */
+  name?: string;
+}
+
+export const PALETTE_IDS = ['garden', 'sunset', 'ocean', 'meadow', 'contrast'] as const;
+export type PaletteId = (typeof PALETTE_IDS)[number];
+
 export interface Preferences {
   id: 'prefs';
   onboarded: boolean;
   locale: Locale;
   weekStart: 'locale' | 'monday' | 'sunday';
-  mascot: { kind: MascotKind; tint?: string };
+  mascot: MascotLook;
+  /** Chosen preset; phaseColors mirrors it so rendering never needs a lookup. */
+  palette?: PaletteId;
   phaseColors: Record<PhaseKey, string>;
   reducedMotion: 'system' | 'on' | 'off';
   /** Rough range given during onboarding. Used only as a weak prior. */
@@ -77,10 +95,15 @@ export interface Preferences {
   updatedAt: number;
 }
 
-export const DEFAULT_PHASE_COLORS: Record<PhaseKey, string> = {
-  menstruation: '#f4a6bd',
-  follicular: '#a8dcb0',
-  ovulation: '#ffc39a',
-  luteal: '#c9b8ec',
-  late: '#dfe3ea',
+/** Curated palettes. Every phase gets an equally gentle colour — none is "good" or "bad". */
+export const PALETTES: Record<PaletteId, Record<PhaseKey, string>> = {
+  garden: { menstruation: '#f4a6bd', follicular: '#a8dcb0', ovulation: '#ffc39a', luteal: '#c9b8ec', late: '#dfe3ea' },
+  sunset: { menstruation: '#f6a0a0', follicular: '#ffe08a', ovulation: '#ffb27a', luteal: '#e7a6d2', late: '#e6e0dc' },
+  ocean: { menstruation: '#f5a9b8', follicular: '#9ad4e6', ovulation: '#fcd38d', luteal: '#a9b6f0', late: '#dde4ea' },
+  meadow: { menstruation: '#eb9fb0', follicular: '#c4e38f', ovulation: '#f9d272', luteal: '#b9a3e3', late: '#e2e4dc' },
+  contrast: { menstruation: '#d9486f', follicular: '#3f9a5a', ovulation: '#e07b24', luteal: '#7b5cc4', late: '#8a8f99' },
 };
+
+export const DEFAULT_PHASE_COLORS: Record<PhaseKey, string> = PALETTES.garden;
+
+export const MASCOT_TINTS = ['#e8505b', '#f49ac1', '#8fb8ff', '#b49af0', '#ffd25e', '#7fd1a7', '#ffa36c'] as const;

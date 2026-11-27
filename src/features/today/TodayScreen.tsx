@@ -1,26 +1,27 @@
 import { useState } from 'react';
 import { formatDate, todayIso, type IsoDate } from '../../domain/dates';
-import type { CycleModel, DayInfo } from '../../domain/engine';
-import type { PhaseKey, Preferences } from '../../domain/types';
+import type { Preferences } from '../../domain/types';
 import { repo } from '../../db/repositories';
-import { useNow } from '../../hooks/data';
+import { useNow, type CycleData } from '../../hooks/data';
 import { useI18n } from '../../i18n/i18n';
+import { Legend } from '../../components/Legend';
 import { GlassCard, PrimaryButton } from '../../components/ui';
-import { DaySheet } from '../day/DaySheet';
+import { DayOverlays, useDaySelection } from '../day/DayOverlays';
 import { Flower, FlowerSeed } from '../flower/Flower';
-import { isSleepyHour } from '../mascot/Mascot';
+import { MascotAvatar, isSleepyHour } from '../mascot/Mascot';
+import { greetingFor } from '../mascot/greeting';
 
 interface Props {
-  model: CycleModel;
+  data: CycleData;
   prefs: Preferences;
   today: IsoDate;
 }
 
-export function TodayScreen({ model, prefs, today }: Props) {
+export function TodayScreen({ data, prefs, today }: Props) {
   const { t, intlLocale } = useI18n();
   const now = useNow();
-  const [selected, setSelected] = useState<{ date: IsoDate; dayNumber?: number } | null>(null);
-  const { current, predictions, timeline } = model;
+  const selection = useDaySelection();
+  const { current, predictions, timeline } = data.model;
   const fmt = (d: IsoDate) => formatDate(d, intlLocale, { day: 'numeric', month: 'short' });
 
   const hasFlower = current && !current.stale && timeline.length > 0;
@@ -33,23 +34,24 @@ export function TodayScreen({ model, prefs, today }: Props) {
             className="w-full max-w-[440px] drop-shadow-sm"
             days={timeline}
             colors={prefs.phaseColors}
-            selectedDate={selected?.date}
-            onSelectDay={(d: DayInfo) => setSelected({ date: d.date, dayNumber: d.dayNumber })}
-            mascot={{
-              kind: prefs.mascot.kind,
-              tint: prefs.mascot.tint,
-              mood: isSleepyHour(now) ? 'sleeping' : 'idle',
-            }}
+            selectedDate={selection.selected ?? undefined}
+            onSelectDay={(d) => selection.peek(d.date)}
+            mascot={{ look: prefs.mascot, mood: isSleepyHour(now) ? 'sleeping' : 'idle' }}
             centerTitle={t('today.cycleDay', { day: current.dayNumber })}
             centerSubtitle={t(`phase.${current.phase}`)}
           />
 
-          <PrimaryButton
-            onClick={() => setSelected({ date: today, dayNumber: current.dayNumber })}
-            className="-mt-2"
+          <p
+            className="glass -mt-1 flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-semibold"
+            data-testid="greeting"
           >
-            {t('today.logToday')}
-          </PrimaryButton>
+            <span className="rounded-full bg-white/80">
+              <MascotAvatar look={prefs.mascot} size={32} />
+            </span>
+            {greetingFor(current.phase, today, prefs.mascot, t)}
+          </p>
+
+          <PrimaryButton onClick={() => selection.edit(today)}>{t('today.logToday')}</PrimaryButton>
 
           {current.isLate && (
             <GlassCard className="w-full text-sm" role="status">
@@ -88,13 +90,7 @@ export function TodayScreen({ model, prefs, today }: Props) {
         <Seed prefs={prefs} stale={!!current?.stale} />
       )}
 
-      {selected && (
-        <DaySheet
-          date={selected.date}
-          dayNumber={selected.dayNumber}
-          onClose={() => setSelected(null)}
-        />
-      )}
+      <DayOverlays selection={selection} data={data} today={today} colors={prefs.phaseColors} />
     </div>
   );
 }
@@ -105,7 +101,7 @@ function Seed({ prefs, stale }: { prefs: Preferences; stale: boolean }) {
   const [date, setDate] = useState<IsoDate>(today);
   return (
     <>
-      <FlowerSeed className="w-full max-w-[320px]" mascot={prefs.mascot.kind} />
+      <FlowerSeed className="w-full max-w-[320px]" mascot={prefs.mascot} />
       <GlassCard className="flex w-full flex-col gap-3 text-center">
         <h2 className="text-xl font-extrabold">{t(stale ? 'today.stale.title' : 'today.seed.title')}</h2>
         <p className="text-ink-soft">{t(stale ? 'today.stale.body' : 'today.seed.body')}</p>
@@ -122,27 +118,5 @@ function Seed({ prefs, stale }: { prefs: Preferences; stale: boolean }) {
         </PrimaryButton>
       </GlassCard>
     </>
-  );
-}
-
-const LEGEND_PHASES: PhaseKey[] = ['menstruation', 'follicular', 'ovulation', 'luteal'];
-
-function Legend({ colors }: { colors: Record<PhaseKey, string> }) {
-  const { t } = useI18n();
-  return (
-    <GlassCard className="w-full text-sm">
-      <h2 className="sr-only">{t('legend.title')}</h2>
-      <ul className="flex flex-wrap gap-x-4 gap-y-2">
-        {LEGEND_PHASES.map((p) => (
-          <li key={p} className="flex items-center gap-2">
-            <span className="size-3.5 rounded-full border border-white" style={{ background: colors[p] }} />
-            {t(`phase.${p}`)}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 text-xs text-ink-soft">
-        {t('legend.observed')} · {t('legend.estimated')}
-      </p>
-    </GlassCard>
   );
 }

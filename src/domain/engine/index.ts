@@ -140,3 +140,4 @@ export function runEngine(input: EngineInput, now: number = Date.now()): CycleMo
     timeline,
   };
 }
+export { buildCalendar, pastCycleDays, FORECAST_CYCLES, type CalendarDay, type CalendarMap } from './calendar';

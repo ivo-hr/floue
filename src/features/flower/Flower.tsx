@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { formatDate, type IsoDate } from '../../domain/dates';
 import type { DayInfo } from '../../domain/engine';
-import type { MascotKind, PhaseKey } from '../../domain/types';
+import type { MascotLook, PhaseKey } from '../../domain/types';
 import { useI18n } from '../../i18n/i18n';
 import { MascotFigure, type MascotMood } from '../mascot/Mascot';
 import { FLYING } from '../mascot/characters';
@@ -12,7 +12,9 @@ export interface FlowerProps {
   colors: Record<PhaseKey, string>;
   selectedDate?: IsoDate;
   onSelectDay?: (day: DayInfo) => void;
-  mascot?: { kind: MascotKind; tint?: string; mood?: MascotMood };
+  mascot?: { look: MascotLook; mood?: Exclude<MascotMood, 'crawling'> };
+  /** false = decorative thumbnail (no buttons, hidden from assistive tech). */
+  interactive?: boolean;
   centerTitle?: string;
   centerSubtitle?: string;
   className?: string;
@@ -47,6 +49,7 @@ export function Flower({
   centerTitle,
   centerSubtitle,
   className,
+  interactive = true,
 }: FlowerProps) {
   const { t, intlLocale } = useI18n();
   const uid = useId().replace(/:/g, '');
@@ -64,7 +67,18 @@ export function Flower({
   // The mascot walks to the selected petal and back to today.
   const mascotIndex = selectedIndex >= 0 ? selectedIndex : todayIndex;
   const mascotAngle = useContinuousAngle(mascotIndex >= 0 ? petalAngle(mascotIndex, count) : 0);
-  const flying = mascot ? FLYING.has(mascot.kind) : false;
+  const flying = mascot ? FLYING.has(mascot.look.kind) : false;
+  const [crawling, setCrawling] = useState(false);
+  const firstAngle = useRef(true);
+  useEffect(() => {
+    if (firstAngle.current) {
+      firstAngle.current = false;
+      return;
+    }
+    setCrawling(true);
+    const id = window.setTimeout(() => setCrawling(false), 1200);
+    return () => window.clearTimeout(id);
+  }, [mascotAngle]);
   const mascotRadius = flying ? OUTER_RADIUS * 0.86 : OUTER_RADIUS * 0.74;
 
   const onKeyDown = (e: KeyboardEvent<SVGGElement>, i: number) => {
@@ -97,8 +111,11 @@ export function Flower({
     <svg
       viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
       className={className}
-      role="group"
-      aria-label={centerTitle ? `${centerTitle} ${centerSubtitle ?? ''}`.trim() : undefined}
+      role={interactive ? 'group' : undefined}
+      aria-hidden={interactive ? undefined : true}
+      aria-label={
+        interactive && centerTitle ? `${centerTitle} ${centerSubtitle ?? ''}`.trim() : undefined
+      }
     >
       <defs>
         <linearGradient id={`gloss-${uid}`} x1="0" y1="0" x2="0" y2="1">
@@ -121,6 +138,17 @@ export function Flower({
           const color = colors[d.phase];
           const estimated = d.source === 'estimated';
           const selected = i === selectedIndex;
+          const a11y = interactive
+            ? {
+                role: 'button',
+                tabIndex: i === focusIndex ? 0 : -1,
+                'aria-label': label(d),
+                'aria-pressed': selected,
+                'aria-current': d.isToday ? ('date' as const) : undefined,
+                onClick: () => onSelectDay?.(d),
+                onKeyDown: (e: KeyboardEvent<SVGGElement>) => onKeyDown(e, i),
+              }
+            : {};
           const angle = petalAngle(i, count);
           return (
             <g
@@ -129,19 +157,17 @@ export function Flower({
                 petalRefs.current[i] = el;
               }}
               transform={`translate(${CENTER} ${CENTER}) rotate(${angle})`}
-              role="button"
-              tabIndex={i === focusIndex ? 0 : -1}
-              aria-label={label(d)}
-              aria-pressed={selected}
-              aria-current={d.isToday ? 'date' : undefined}
+              {...a11y}
               data-phase={d.phase}
               data-source={d.source}
-              onClick={() => onSelectDay?.(d)}
-              onKeyDown={(e) => onKeyDown(e, i)}
-              className="cursor-pointer outline-none [&:focus-visible>.focus-ring]:opacity-100"
+              className={
+                interactive
+                  ? 'cursor-pointer outline-none [&:focus-visible_.focus-ring]:opacity-100'
+                  : undefined
+              }
             >
-              <g className="anim-petal" style={{ animationDelay: `${i * 18}ms` }}>
-                {d.isToday && (
+              <g className={interactive ? 'anim-petal' : undefined} style={{ animationDelay: `${i * 18}ms` }}>
+                {interactive && d.isToday && (
                   <path
                     d={path}
                     fill="none"
@@ -159,25 +185,27 @@ export function Flower({
                   strokeOpacity={estimated ? 0.7 : 1}
                   strokeWidth={estimated ? 1.4 : 1.6}
                   strokeDasharray={estimated ? '3 3' : undefined}
-                  transform={d.isToday ? 'scale(1.04)' : undefined}
+                  transform={interactive && d.isToday ? 'scale(1.04)' : undefined}
                 />
                 <path
                   d={path}
                   fill={`url(#gloss-${uid})`}
-                  transform={`${d.isToday ? 'scale(1.04) ' : ''}scale(0.62 0.9)`}
+                  transform={`${interactive && d.isToday ? 'scale(1.04) ' : ''}scale(0.62 0.9)`}
                   pointerEvents="none"
                 />
                 {selected && (
                   <path d={path} fill="none" stroke="#3d3a4f" strokeWidth={2.2} strokeOpacity={0.8} />
                 )}
-                <path
-                  d={path}
-                  fill="none"
-                  stroke="#3f8a5c"
-                  strokeWidth={3}
-                  className="focus-ring opacity-0"
-                  pointerEvents="none"
-                />
+                {interactive && (
+                  <path
+                    d={path}
+                    fill="none"
+                    stroke="#3f8a5c"
+                    strokeWidth={3}
+                    className="focus-ring opacity-0"
+                    pointerEvents="none"
+                  />
+                )}
               </g>
             </g>
           );
@@ -204,7 +232,11 @@ export function Flower({
             className="mascot-move"
             style={{ transform: `rotate(${mascotAngle}deg) translate(0px, ${-mascotRadius}px)` }}
           >
-            <MascotFigure kind={mascot.kind} tint={mascot.tint} mood={mascot.mood} scale={1.35} />
+            <MascotFigure
+              look={mascot.look}
+              mood={mascot.mood === 'sleeping' ? 'sleeping' : crawling ? 'crawling' : 'idle'}
+              scale={1.35}
+            />
           </g>
         </g>
       )}
@@ -213,7 +245,7 @@ export function Flower({
 }
 
 /** Shown before any period has been logged. */
-export function FlowerSeed({ mascot, className }: { mascot?: MascotKind; className?: string }) {
+export function FlowerSeed({ mascot, className }: { mascot?: MascotLook; className?: string }) {
   return (
     <svg viewBox="0 0 400 400" className={className} aria-hidden="true">
       <ellipse cx={200} cy={300} rx={110} ry={22} fill="#b98e6a" opacity={0.25} />
@@ -224,7 +256,7 @@ export function FlowerSeed({ mascot, className }: { mascot?: MascotKind; classNa
       <ellipse cx={196} cy={185} rx={5} ry={3} fill="white" opacity={0.6} />
       {mascot && (
         <g transform="translate(160 288) rotate(-70)">
-          <MascotFigure kind={mascot} scale={1.4} mood="idle" />
+          <MascotFigure look={mascot} scale={1.4} mood="idle" />
         </g>
       )}
     </svg>

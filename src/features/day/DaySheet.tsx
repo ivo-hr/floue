@@ -59,7 +59,7 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
         aria-modal="true"
         aria-labelledby="day-sheet-title"
         tabIndex={-1}
-        className="glass relative z-10 m-0 w-full max-w-lg rounded-b-none p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none sm:m-4 sm:rounded-b-[var(--radius-glass)]"
+        className="glass glass-strong relative z-10 m-0 w-full max-w-lg rounded-b-none p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none sm:m-4 sm:rounded-b-[var(--radius-glass)]"
       >
         <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-ink/15 sm:hidden" aria-hidden="true" />
         <div className="flex items-start justify-between gap-4">

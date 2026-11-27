@@ -1,12 +1,210 @@
+import { useMemo, useState } from 'react';
+import { formatDate, toLocalDate, type IsoDate } from '../../domain/dates';
+import { pastCycleDays, type CalendarDay } from '../../domain/engine';
+import type { PhaseKey, Preferences } from '../../domain/types';
+import { resolveWeekStart } from '../../domain/weekStart';
+import type { CycleData } from '../../hooks/data';
 import { useI18n } from '../../i18n/i18n';
-import { GlassCard } from '../../components/ui';
+import { Legend } from '../../components/Legend';
+import { GhostButton, GlassCard } from '../../components/ui';
+import { DayOverlays, useDaySelection } from '../day/DayOverlays';
+import { Flower, darken } from '../flower/Flower';
+import { monthGrid, shiftMonth, weekdayOrder, yearMonthOf, type YearMonth } from './month';
 
-/** Placeholder — the monthly calendar arrives in Milestone 2. */
-export function CalendarScreen() {
-  const { t } = useI18n();
+interface Props {
+  data: CycleData;
+  prefs: Preferences;
+  today: IsoDate;
+}
+
+export function CalendarScreen({ data, prefs, today }: Props) {
+  const { t, intlLocale, locale } = useI18n();
+  const selection = useDaySelection();
+  const [ym, setYm] = useState<YearMonth>(() => yearMonthOf(today));
+  const weekStart = resolveWeekStart(prefs.weekStart, locale);
+  const cells = useMemo(() => monthGrid(ym, weekStart), [ym, weekStart]);
+  const loggedDates = useMemo(() => new Set(data.input.logs.map((l) => l.date)), [data.input.logs]);
+  const past = useMemo(() => pastCycleDays(data.calendar, data.model), [data]);
+
+  const monthLabel = new Intl.DateTimeFormat(intlLocale, { month: 'long', year: 'numeric' }).format(
+    new Date(ym.year, ym.month - 1, 15),
+  );
+  const weekdayNames = weekdayOrder(weekStart).map((wd) =>
+    // 2026-11-01 is a Sunday; add wd days to get a sample date for that weekday.
+    new Intl.DateTimeFormat(intlLocale, { weekday: 'narrow' }).format(new Date(2026, 10, 1 + wd, 12)),
+  );
+  const isCurrentMonth = ym.year === yearMonthOf(today).year && ym.month === yearMonthOf(today).month;
+
   return (
-    <GlassCard className="text-center text-ink-soft">
-      <p>{t('calendar.comingSoon')}</p>
-    </GlassCard>
+    <div className="flex flex-col gap-4">
+      <GlassCard className="p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <GhostButton onClick={() => setYm((m) => shiftMonth(m, -1))} aria-label={t('calendar.prevMonth')} className="px-3">
+            ‹
+          </GhostButton>
+          <h2 className="text-lg font-extrabold first-letter:uppercase" aria-live="polite">
+            {monthLabel}
+          </h2>
+          <GhostButton onClick={() => setYm((m) => shiftMonth(m, 1))} aria-label={t('calendar.nextMonth')} className="px-3">
+            ›
+          </GhostButton>
+        </div>
+
+        <div className="grid grid-cols-7 gap-1 text-center">
+          <div className="contents" aria-hidden="true">
+            {weekdayNames.map((n, i) => (
+              <div key={i} className="pb-1 text-xs font-bold uppercase text-ink-soft">
+                {n}
+              </div>
+            ))}
+          </div>
+          {Array.from({ length: cells.length / 7 }, (_, w) => (
+            <div className="contents" key={w}>
+              {cells.slice(w * 7, w * 7 + 7).map((date, i) =>
+                date ? (
+                  <DayCell
+                    key={date}
+                    date={date}
+                    info={data.calendar.get(date)}
+                    logged={loggedDates.has(date)}
+                    colors={prefs.phaseColors}
+                    selected={selection.selected === date}
+                    onSelect={() => selection.peek(date)}
+                  />
+                ) : (
+                  <div key={`e${w}-${i}`} />
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+
+        {!isCurrentMonth && (
+          <div className="mt-3 text-center">
+            <GhostButton onClick={() => setYm(yearMonthOf(today))} className="text-sm">
+              {t('calendar.today')}
+            </GhostButton>
+          </div>
+        )}
+      </GlassCard>
+
+      <Legend colors={prefs.phaseColors} showForecast />
+
+      <section aria-labelledby="garden-title">
+        <h2 id="garden-title" className="mb-2 px-1 text-lg font-extrabold">
+          {t('calendar.garden')}
+        </h2>
+        {past.length === 0 ? (
+          <GlassCard className="text-sm text-ink-soft">{t('calendar.gardenEmpty')}</GlassCard>
+        ) : (
+          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+            {past.map((c) => {
+              const start = formatDate(c.start, intlLocale, { day: 'numeric', month: 'short' });
+              return (
+                <li key={c.start} className="snap-start">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setYm(yearMonthOf(c.start));
+                      selection.peek(c.start);
+                    }}
+                    aria-label={t('calendar.showCycle', { date: start, days: c.length })}
+                    className="glass flex w-28 flex-col items-center gap-1 p-2 text-center transition active:scale-[0.97]"
+                  >
+                    <Flower
+                      days={c.days}
+                      colors={prefs.phaseColors}
+                      interactive={false}
+                      className="size-24"
+                    />
+                    <span className="text-sm font-extrabold">{t('calendar.cycleLength', { days: c.length })}</span>
+                    <span className="text-xs text-ink-soft">{start}</span>
+                    {c.excluded && (
+                      <span className="text-[10px] leading-tight text-ink-soft">{t('calendar.unusual')}</span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <DayOverlays selection={selection} data={data} today={today} colors={prefs.phaseColors} />
+    </div>
+  );
+}
+
+function DayCell({
+  date,
+  info,
+  logged,
+  colors,
+  selected,
+  onSelect,
+}: {
+  date: IsoDate;
+  info?: CalendarDay;
+  logged: boolean;
+  colors: Record<PhaseKey, string>;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const { t, intlLocale } = useI18n();
+  const day = toLocalDate(date).getDate();
+  const label = [
+    formatDate(date, intlLocale, { weekday: 'long', day: 'numeric', month: 'long' }),
+    info && t(`phase.${info.phase}`),
+    info && (info.forecast > 0 ? t('peek.forecast') : t(`source.${info.source}`)),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-label={label}
+        aria-pressed={selected}
+        aria-current={info?.isToday ? 'date' : undefined}
+        data-phase={info?.phase}
+        data-forecast={info?.forecast}
+        className={`relative flex w-full flex-col items-center rounded-2xl py-1.5 transition ${
+          selected ? 'bg-white shadow-sm' : 'hover:bg-white/60'
+        }`}
+      >
+        <span
+          className={`flex size-7 items-center justify-center rounded-full text-sm font-bold ${
+            info?.isToday ? 'ring-2 ring-leaf-deep' : ''
+          } ${info?.isFuture ? 'text-ink-soft' : ''}`}
+        >
+          {day}
+        </span>
+        <PetalMarker info={info} colors={colors} />
+        {logged && (
+          <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-ink-soft" aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+}
+
+function PetalMarker({ info, colors }: { info?: CalendarDay; colors: Record<PhaseKey, string> }) {
+  if (!info) return <span className="h-4" aria-hidden="true" />;
+  const color = colors[info.phase];
+  const estimated = info.source === 'estimated';
+  const opacity = info.forecast > 0 ? Math.max(0.35, 0.85 - 0.18 * info.forecast) : 1;
+  return (
+    <svg viewBox="0 0 12 16" className="h-4 w-3" aria-hidden="true" style={{ opacity }}>
+      <path
+        d="M 6 15 C 1 11 0.5 6 6 1 C 11.5 6 11 11 6 15 Z"
+        fill={color}
+        fillOpacity={estimated ? 0.5 : 1}
+        stroke={estimated ? darken(color) : 'white'}
+        strokeWidth={estimated ? 0.9 : 1}
+        strokeDasharray={estimated ? '1.6 1.4' : undefined}
+      />
+    </svg>
   );
 }

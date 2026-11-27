@@ -51,7 +51,7 @@ export function BottomNav({ route, navigate }: { route: Route; navigate: (r: Rou
   return (
     <nav
       aria-label="Floue"
-      className="glass fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-around rounded-full px-2 py-1.5"
+      className="glass glass-strong fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex w-[calc(100%-2rem)] max-w-md justify-around rounded-full px-2 py-1.5"
     >
       {ITEMS.map((item) => {
         const active = route === item.to;

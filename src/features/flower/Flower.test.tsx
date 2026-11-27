@@ -50,9 +50,18 @@ describe('Flower', () => {
 
   it('renders the mascot without it being announced', () => {
     const { container } = render(
-      <Flower days={model.timeline} colors={DEFAULT_PHASE_COLORS} mascot={{ kind: 'bee' }} />,
+      <Flower days={model.timeline} colors={DEFAULT_PHASE_COLORS} mascot={{ look: { kind: 'bee', headwear: 'crown', glasses: true } }} />,
     );
     expect(container.querySelector('.mascot-move g[aria-hidden="true"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="mascot-accessories"]')?.children).toHaveLength(2);
+  });
+
+  it('renders a decorative, non-interactive thumbnail', () => {
+    const { container } = render(
+      <Flower days={model.timeline} colors={DEFAULT_PHASE_COLORS} interactive={false} />,
+    );
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('darkens colours for outlines', () => {

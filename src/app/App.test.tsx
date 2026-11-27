@@ -68,4 +68,68 @@ describe('App', () => {
     expect(await screen.findByRole('link', { name: 'Ajustes' })).toHaveAttribute('aria-current', 'page');
     expect(window.location.pathname).toBe('/settings');
   });
+
+  it('tapping a petal shows a peek card that leads to editing', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'en', mascot: { kind: 'bee', name: 'Pip' } });
+    await repo.addPeriodStart(addDays(todayIso(), -4), 'user');
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByTestId('greeting')).toHaveTextContent('Pip');
+
+    await user.click(await screen.findByRole('button', { name: /^Day 2,/ }));
+    const peek = await screen.findByRole('dialog');
+    expect(peek).toHaveTextContent('Day 2');
+    expect(peek).toHaveTextContent('Nothing logged yet');
+    await user.click(screen.getByRole('button', { name: 'Edit day' }));
+    expect(await screen.findByRole('heading', { name: /Day 2 ·/ })).toBeInTheDocument();
+  });
+
+  it('future petals can be peeked but not edited', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'en' });
+    await repo.addPeriodStart(addDays(todayIso(), -4), 'user');
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: /^Day 10,/ }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit day' })).toBeNull();
+  });
+
+  it('calendar shows the month with phases, forecasts and the garden', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'en' });
+    // Two complete cycles + current.
+    for (const back of [64, 34, 3]) {
+      for (let i = 0; i < 4; i++) await repo.upsertLog(addDays(todayIso(), -back + i), { flow: 'medium' });
+    }
+    window.history.replaceState(null, '', '/calendar');
+    const user = userEvent.setup();
+    render(<App />);
+    const todayCell = await screen.findByRole('button', { current: 'date' });
+    expect(todayCell).toHaveAttribute('data-phase', 'menstruation');
+    expect(screen.getByRole('heading', { name: 'Your garden' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Show cycle starting/ })).toHaveLength(2);
+
+    // Forecast cycles are marked on future months.
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    const forecast = document.querySelectorAll('[data-forecast="2"], [data-forecast="3"]');
+    expect(forecast.length).toBeGreaterThan(0);
+  });
+
+  it('palette and mascot customisation persist', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'en' });
+    window.history.replaceState(null, '', '/settings');
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Ocean' }));
+    await user.click(screen.getByRole('button', { name: 'Flower crown' }));
+    await user.click(screen.getByRole('button', { name: 'Glasses' }));
+    await user.type(screen.getByLabelText('Name'), 'Lola');
+    await waitFor(async () =>
+      expect(await repo.getPrefs()).toMatchObject({
+        palette: 'ocean',
+        phaseColors: { follicular: '#9ad4e6' },
+        mascot: { headwear: 'crown', glasses: true, name: 'Lola' },
+      }),
+    );
+  });
 });
