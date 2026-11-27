@@ -17,6 +17,7 @@ import { MascotAvatar } from '../mascot/Mascot';
 import { mascotName } from '../mascot/greeting';
 import { disconnectDevice } from '../../sync/cloud';
 import { CloudSection } from './CloudSection';
+import { AboutSection } from './AboutSection';
 import { DataSection, TrackingSection } from './DataSection';
 
 const SWATCH_PHASES: PhaseKey[] = ['menstruation', 'follicular', 'ovulation', 'luteal'];
@@ -221,6 +222,8 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
           {t('settings.deleteAll')}
         </button>
       </Section>
+
+      <AboutSection />
 
       <p className="px-2 text-center text-sm text-ink-soft">{t('settings.moreSoon')}</p>
     </div>

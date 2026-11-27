@@ -153,4 +153,16 @@ describe('App', () => {
     await user.click(screen.getAllByRole('button', { name: 'Follow system' })[0]!);
     await waitFor(() => expect(document.documentElement.dataset.theme).toBeUndefined());
   });
+
+  it('shows About with version, GitHub link and the dedication', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'es' });
+    window.history.replaceState(null, '', '/settings');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Acerca de Floue' })).toBeInTheDocument();
+    expect(screen.getByTestId('app-version')).toHaveTextContent(/^Versión \d+\.\d+\.\d+$/);
+    const link = screen.getByRole('link', { name: 'Floue en GitHub' });
+    expect(link).toHaveAttribute('href', 'https://github.com/ivo-hr/floue');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByTestId('dedication')).toHaveTextContent('Para tí, R 💕');
+  });
 });

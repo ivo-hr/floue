@@ -169,3 +169,8 @@ text is what counts):
 - ❌ You may not remove or change the author credit.
 
 For commercial use, contact the author for a separate license.
+
+## Contact
+
+Questions, ideas or bugs: open an issue at
+<https://github.com/ivo-hr/floue/issues>.

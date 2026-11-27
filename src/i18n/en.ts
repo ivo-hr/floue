@@ -349,6 +349,13 @@ export const en = {
   'onboarding.signInGoogle': "Sign in with Google",
   'onboarding.restoring': "Looking for your garden…",
   'onboarding.signedInNew': "Signed in as {email}. There's no garden in this account yet, so let's plant one!",
+
+  // About
+  'settings.about': "About Floue",
+  'about.version': "Version {version}",
+  'about.contact': "Questions, ideas, or something not working? Reach me on GitHub.",
+  'about.repo': "Floue on GitHub",
+  'about.madeBy': "Made with love by {name}",
 } as const;
 
 export type MessageKey = keyof typeof en;

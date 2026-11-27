@@ -352,4 +352,11 @@ export const es: Record<MessageKey, string> = {
   'onboarding.signInGoogle': "Iniciar sesión con Google",
   'onboarding.restoring': "Buscando tu jardín…",
   'onboarding.signedInNew': "Sesión iniciada como {email}. Esta cuenta aún no tiene jardín, ¡vamos a plantar uno!",
+
+  // About
+  'settings.about': "Acerca de Floue",
+  'about.version': "Versión {version}",
+  'about.contact': "¿Preguntas, ideas o algo que no funciona? Escríbeme en GitHub.",
+  'about.repo': "Floue en GitHub",
+  'about.madeBy': "Hecho con cariño por {name}",
 };
