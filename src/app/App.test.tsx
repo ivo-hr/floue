@@ -164,5 +164,6 @@ describe('App', () => {
     expect(link).toHaveAttribute('href', 'https://github.com/ivo-hr/floue');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByTestId('dedication')).toHaveTextContent('Para tí, R 💕');
+    expect(screen.getByText('Hecho con cariño por ivo-hr 🐻')).toBeInTheDocument();
   });
 });
