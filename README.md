@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://flowe-garden.netlify.app"><strong>Open Floue</strong></a> ·
+  <a href="https://floue-garden.netlify.app"><strong>Open Floue</strong></a> ·
   v0.1.1 · English &amp; Español
 </p>
 
