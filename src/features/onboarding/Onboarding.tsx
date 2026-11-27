@@ -77,8 +77,9 @@ export function Onboarding({ onLocaleChange }: Props) {
             </p>
           )}
           {signingIn ? (
-            <div className="w-full rounded-3xl bg-white/60 p-4 text-left">
+            <div className="w-full rounded-3xl bg-white/60 p-4">
               <CloudConsent
+                centered
                 onContinue={() => signIn('/')}
                 onCancel={() => setSigningIn(false)}
                 cancelLabel={t('cloud.cancel')}
@@ -178,8 +179,10 @@ export function Onboarding({ onLocaleChange }: Props) {
       <MascotAvatar look={{ kind: mascot }} size={96} mood="happy" />
       <h2 className="text-2xl font-extrabold">{t('onboarding.sync.title')}</h2>
       <p className="text-ink-soft">{t('onboarding.sync.body')}</p>
-      <div className="w-full rounded-3xl bg-white/60 p-4 text-left">
+      <div className="w-full rounded-3xl bg-white/60 p-4">
         <CloudConsent
+          centered
+          emphasizeCancel
           onContinue={async () => {
             await finish(); // save first: Google sign-in leaves the page
             await signIn();
@@ -197,7 +200,7 @@ export function Onboarding({ onLocaleChange }: Props) {
 
   if (restoring) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-4 py-10">
+      <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
         <GlassCard className="flex flex-col items-center gap-4 p-8 text-center" role="status" aria-live="polite">
           <Logo className="anim-hover size-24 drop-shadow-md" />
           <p className="text-xl font-extrabold">{t('onboarding.restoring')}</p>
@@ -208,7 +211,7 @@ export function Onboarding({ onLocaleChange }: Props) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
       <GlassCard className="p-6 sm:p-8">{steps[step]}</GlassCard>
       {step > 0 && (
         <ol className="mt-5 flex justify-center gap-2" aria-hidden="true">

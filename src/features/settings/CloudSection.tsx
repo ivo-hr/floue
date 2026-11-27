@@ -32,34 +32,42 @@ export function CloudConsent({
   onContinue,
   onCancel,
   cancelLabel,
+  centered = false,
+  emphasizeCancel = false,
 }: {
   onContinue: () => Promise<void>;
   onCancel: () => void;
   cancelLabel: string;
+  /** Centre title, checkbox and buttons (onboarding screens are centred). */
+  centered?: boolean;
+  /** Show "stay local" as a green button, an equal choice next to blue Google. */
+  emphasizeCancel?: boolean;
 }) {
   const { t } = useI18n();
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
-    <div>
-      <h3 className="mb-2 text-sm font-bold">{t('cloud.consentTitle')}</h3>
+    <div className={centered ? 'flex flex-col items-center' : undefined}>
+      <h3 className={`mb-2 text-sm font-bold ${centered ? 'text-center' : ''}`}>{t('cloud.consentTitle')}</h3>
       <ul className="flex list-disc flex-col gap-1.5 pl-5 text-left text-sm text-ink">
         <li>{t('cloud.consent1')}</li>
         <li className="font-semibold">{t('cloud.consent2')}</li>
         <li>{t('cloud.consent3')}</li>
         <li>{t('cloud.consent4')}</li>
       </ul>
-      <label className="mt-4 flex items-center gap-2 text-sm font-semibold">
+      <label className="mt-4 flex items-center gap-2 text-left text-sm font-semibold">
         <input
           type="checkbox"
-          className="size-5 accent-leaf-deep"
+          className="size-5 shrink-0 accent-leaf-deep"
           checked={agreed}
           onChange={(e) => setAgreed(e.target.checked)}
         />
         {t('cloud.agree')}
       </label>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <PrimaryButton
+      <div className={`mt-4 flex w-full flex-wrap gap-2 ${centered ? 'flex-col items-stretch' : ''}`}>
+        <button
+          type="button"
+          className="gloss-button-blue px-6 py-3 text-base transition active:scale-[0.97] disabled:opacity-50"
           disabled={!agreed || busy}
           onClick={() => {
             setBusy(true);
@@ -67,10 +75,16 @@ export function CloudConsent({
           }}
         >
           {t('cloud.continueGoogle')}
-        </PrimaryButton>
-        <GhostButton onClick={onCancel} disabled={busy}>
-          {cancelLabel}
-        </GhostButton>
+        </button>
+        {emphasizeCancel ? (
+          <PrimaryButton onClick={onCancel} disabled={busy}>
+            {cancelLabel}
+          </PrimaryButton>
+        ) : (
+          <GhostButton onClick={onCancel} disabled={busy}>
+            {cancelLabel}
+          </GhostButton>
+        )}
       </div>
     </div>
   );

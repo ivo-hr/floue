@@ -36,14 +36,49 @@
 :root {
   color-scheme: light;
   --color-surface: 255 255 255;
-  --color-page: var(--color-mint);
+  --color-page: #c6e8c4;  /* overscroll below the lawn */
   --estimate-opacity: 0.45;
-  --backdrop:
-    radial-gradient(1100px 600px at 10% -10%, #ffffff 0%, transparent 60%),
-    radial-gradient(700px 480px at 105% 4%, rgb(249 179 211 / 0.55) 0%, transparent 60%),
-    radial-gradient(640px 520px at -12% 48%, rgb(193 193 250 / 0.42) 0%, transparent 60%),
-    radial-gradient(720px 520px at 110% 78%, rgb(252 206 165 / 0.38) 0%, transparent 60%),
-    linear-gradient(180deg, var(--color-sky) 0%, var(--color-mint) 70%, #f6fbf3 100%);
+  /*
+   * Diffused garden: pale sky above, soft lawn below with blurry flower
+   * splotches. Sizes are % of the screen so it scales on every phone.
+   */
+  --backdrop-day:
+    radial-gradient(60% 30% at 18% 4%, rgb(255 255 255 / 0.85) 0%, transparent 70%),
+    radial-gradient(45% 18% at 82% 14%, rgb(255 255 255 / 0.55) 0%, transparent 70%),
+    radial-gradient(34% 12% at 10% 72%, rgb(244 140 186 / 0.6) 0%, transparent 70%),
+    radial-gradient(30% 11% at 46% 66%, rgb(255 222 120 / 0.65) 0%, transparent 70%),
+    radial-gradient(36% 13% at 88% 70%, rgb(170 160 245 / 0.55) 0%, transparent 70%),
+    radial-gradient(32% 12% at 28% 86%, rgb(252 176 120 / 0.6) 0%, transparent 70%),
+    radial-gradient(34% 12% at 70% 90%, rgb(244 140 186 / 0.55) 0%, transparent 70%),
+    radial-gradient(26% 10% at 96% 96%, rgb(255 222 120 / 0.6) 0%, transparent 70%),
+    radial-gradient(28% 10% at 4% 98%, rgb(170 160 245 / 0.5) 0%, transparent 70%),
+    radial-gradient(120% 16% at 50% 56%, rgb(255 255 255 / 0.55) 0%, transparent 70%),
+    linear-gradient(180deg, #bfe2f8 0%, #d4ecfa 30%, #e5f4f0 50%, #d3eed2 60%, #c6e8c4 100%);
+  /*
+   * Night garden: near-black indigo sky with tiny stars, the lawn sinks into
+   * deep green-black below, with only a faint hint of flowers.
+   */
+  --backdrop-night:
+    radial-gradient(circle 1.6px at 8% 6%, rgb(255 255 255 / 0.9) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 22% 15%, rgb(255 255 255 / 0.7) 0%, transparent 100%),
+    radial-gradient(circle 1.8px at 37% 4%, rgb(255 255 255 / 0.85) 0%, transparent 100%),
+    radial-gradient(circle 1.1px at 49% 21%, rgb(255 255 255 / 0.6) 0%, transparent 100%),
+    radial-gradient(circle 1.5px at 63% 9%, rgb(255 255 255 / 0.8) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 74% 27%, rgb(255 255 255 / 0.55) 0%, transparent 100%),
+    radial-gradient(circle 1.7px at 86% 5%, rgb(255 255 255 / 0.9) 0%, transparent 100%),
+    radial-gradient(circle 1.1px at 94% 18%, rgb(255 255 255 / 0.65) 0%, transparent 100%),
+    radial-gradient(circle 1.3px at 14% 31%, rgb(255 255 255 / 0.5) 0%, transparent 100%),
+    radial-gradient(circle 1.4px at 31% 26%, rgb(255 255 255 / 0.6) 0%, transparent 100%),
+    radial-gradient(circle 1px at 56% 33%, rgb(255 255 255 / 0.45) 0%, transparent 100%),
+    radial-gradient(circle 1.3px at 81% 37%, rgb(255 255 255 / 0.45) 0%, transparent 100%),
+    radial-gradient(circle 1px at 5% 41%, rgb(255 255 255 / 0.4) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 42% 12%, rgb(255 255 255 / 0.7) 0%, transparent 100%),
+    radial-gradient(circle 1px at 68% 18%, rgb(255 255 255 / 0.6) 0%, transparent 100%),
+    radial-gradient(30% 10% at 14% 78%, rgb(249 120 180 / 0.08) 0%, transparent 70%),
+    radial-gradient(28% 10% at 58% 86%, rgb(150 150 250 / 0.08) 0%, transparent 70%),
+    radial-gradient(30% 10% at 90% 74%, rgb(252 200 110 / 0.06) 0%, transparent 70%),
+    linear-gradient(180deg, #07060f 0%, #0b0a18 30%, #121128 48%, #101a17 60%, #0a120e 80%, #070b09 100%);
+  --backdrop: var(--backdrop-day);
 }
 /* Dark follows the system unless the person chose light; or forced dark. */
 @media (prefers-color-scheme: dark) {
@@ -60,16 +95,12 @@
     --color-leaf-deep: #8adbaa;    /* links, focus, selected borders */
     --color-danger: #ff9dbb;
     --color-surface: 44 36 56;     /* rgb triplet for glass */
-    --color-page: #17121f;
+    --color-page: #070b09;
     --estimate-opacity: 0.7;        /* pastel petals stay clear on plum */
     --shadow-soft: 0 10px 28px -10px rgb(0 0 0 / 0.55), 0 2px 6px -2px rgb(0 0 0 / 0.35);
     --shadow-glow: 0 0 0 3px rgb(138 219 170 / 0.25), 0 10px 30px -10px rgb(0 0 0 / 0.6);
     --puff: inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 -3px 6px rgb(0 0 0 / 0.18);
-    --backdrop:
-      radial-gradient(900px 520px at 105% 4%, rgb(249 120 180 / 0.16) 0%, transparent 60%),
-      radial-gradient(640px 520px at -12% 48%, rgb(150 150 250 / 0.14) 0%, transparent 60%),
-      radial-gradient(720px 520px at 110% 78%, rgb(252 170 110 / 0.1) 0%, transparent 60%),
-      linear-gradient(180deg, #1f1830 0%, #17121f 70%, #141019 100%);
+    --backdrop: var(--backdrop-night);
   }
 }
 :root[data-theme='dark'] {
@@ -85,21 +116,44 @@
     --color-leaf-deep: #8adbaa;    /* links, focus, selected borders */
     --color-danger: #ff9dbb;
     --color-surface: 44 36 56;     /* rgb triplet for glass */
-    --color-page: #17121f;
+    --color-page: #070b09;
     --estimate-opacity: 0.7;        /* pastel petals stay clear on plum */
     --shadow-soft: 0 10px 28px -10px rgb(0 0 0 / 0.55), 0 2px 6px -2px rgb(0 0 0 / 0.35);
     --shadow-glow: 0 0 0 3px rgb(138 219 170 / 0.25), 0 10px 30px -10px rgb(0 0 0 / 0.6);
     --puff: inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 -3px 6px rgb(0 0 0 / 0.18);
-    --backdrop:
-      radial-gradient(900px 520px at 105% 4%, rgb(249 120 180 / 0.16) 0%, transparent 60%),
-      radial-gradient(640px 520px at -12% 48%, rgb(150 150 250 / 0.14) 0%, transparent 60%),
-      radial-gradient(720px 520px at 110% 78%, rgb(252 170 110 / 0.1) 0%, transparent 60%),
-      linear-gradient(180deg, #1f1830 0%, #17121f 70%, #141019 100%);
+    --backdrop: var(--backdrop-night);
 }
 
 /* ── Base ──────────────────────────────────────────────────────── */
 html {
   -webkit-tap-highlight-color: transparent;
+  /* iOS: never inflate text on rotation, never let a stray wide child pan the page sideways. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/*
+ * iOS Safari gives date/time inputs a native intrinsic min-width (they spill
+ * out of narrow cards and widen the page) and collapses them when empty.
+ */
+input[type='date'],
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3rem;
+  box-sizing: border-box;
+}
+input[type='date']::-webkit-date-and-time-value,
+input[type='time']::-webkit-date-and-time-value {
+  text-align: inherit;
+  margin: 0;
 }
 
 body {
@@ -145,6 +199,18 @@ body::before {
   color: white;
   text-shadow: 0 1px 1px rgb(31 70 46 / 0.35);
   box-shadow: 0 8px 18px -8px rgb(63 138 92 / 0.65), inset 0 2px 0 rgb(255 255 255 / 0.5), inset 0 -3px 6px rgb(20 60 35 / 0.25);
+  border-radius: 9999px;
+  font-weight: 800;
+}
+
+/* Blue balloon: the "go to Google / turn sync on" action, distinct from green "stay local". */
+@utility gloss-button-blue {
+  background:
+    radial-gradient(120% 90% at 30% 10%, rgb(255 255 255 / 0.45) 0%, rgb(255 255 255 / 0) 45%),
+    linear-gradient(180deg, #5ea8ec 0%, #2a68b0 100%);
+  color: white;
+  text-shadow: 0 1px 1px rgb(20 50 90 / 0.4);
+  box-shadow: 0 8px 18px -8px rgb(42 104 176 / 0.65), inset 0 2px 0 rgb(255 255 255 / 0.5), inset 0 -3px 6px rgb(15 40 80 / 0.25);
   border-radius: 9999px;
   font-weight: 800;
 }
