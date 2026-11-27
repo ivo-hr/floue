@@ -1,5 +1,66 @@
 # Milestone log
 
+## M5 — Insights (2026-11-27) ✅
+
+### Decisions (asked)
+
+* Sections: cycle summary, cycle-length history, symptom patterns, changes
+  over time. No temperature chart (not selected). A prediction-confidence card
+  was added from the spec's Insights list.
+* History is drawn as petal-topped bars.
+* Patterns use soft wording ("Cramps often show up at the start of your
+  period."), with a **Details** toggle that reveals the counts.
+* Changes are flagged with neutral wording, plus a gentle "a health
+  professional can help" line.
+
+### Delivered (tested)
+
+* `domain/insights.ts` (pure):
+  * **Summary:** typical length (recency-weighted median), range, period
+    length, and a variability label from the robust spread (MAD scaled to SD:
+    ≤2 consistent, ≤4 some, else variable).
+  * **History:** the last 12 complete cycles, with unusual ones flagged.
+  * **Symptom patterns:** each symptom, mood or custom item is aligned to one
+    of three windows: the first 3 days of the period, the 3 days before it, or
+    ±2 days around the estimated ovulation (evidence-based where available).
+    Only **tracked** cycles count; an unlogged cycle is missing data, not "no
+    symptom". A pattern needs at least 3 tracked cycles **and** at least 60% of
+    them.
+  * **Changes:** the last 3 complete cycles are compared with up to 6 before
+    them. It reports cycle length when the difference is ≥3 days, period length
+    when ≥2 days, and pain frequency when the change is ≥50 points.
+* **Chart** (following the dataviz skill):
+  * one series; colour `#8a72cf`, validated ≥3:1 against the surface
+  * bars start from a **zero baseline** (no truncated axis)
+  * bars ≤24px with rounded tops and square bases
+  * hairline grid; the typical length is a dashed reference line labelled in
+    its own gutter
+  * selective value labels (latest, shortest, longest)
+  * a hover/focus/tap tooltip with hit targets larger than the bars
+  * a "Show as table" view
+* **Confidence card:** the confidence level, the next-period range, the last 6
+  backtest results ("2 d later", "On the day", …) and the learned luteal
+  length.
+* Spanish uses feminine forms ("Sentirte tranquila…").
+
+### Tests
+
+* Vitest: 125 tests (new: summary and variability, history flags, pattern
+  windows, untracked-cycle handling, the 60% threshold, change detection, and
+  the UI for the empty state, chart and table, soft wording with details,
+  changes note and Spanish).
+* Playwright: an M5 visual run, plus all earlier suites, on mobile and
+  desktop.
+
+### Known limitations / next
+
+* Patterns compare only three fixed windows; a full phase-by-phase heat map
+  could come later.
+* Discharge sub-types are not analysed separately (only "discharge" as a
+  whole).
+* The chart has no dark mode yet, because the app has no dark theme. Planned
+  for M7 if wanted.
+
 ## M4 — Prediction engine (2026-11-27) ✅
 
 ### Decisions (asked)

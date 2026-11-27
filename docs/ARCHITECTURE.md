@@ -321,7 +321,7 @@ Full threat model: [`docs/SECURITY.md`](SECURITY.md). Summary:
 | M2 Flower experience | Petal interactions, refined phase rendering, all mascots with crawl/hover/sleep, colour customization, calendar month view | **done** |
 | M3 Tracking | Full day sheet (all categories), custom symptoms, edit/delete, history review, JSON/CSV export + restore | **done** |
 | M4 Prediction engine | Trend, calibration, LH/BBT evidence, **personal luteal length → predictive ovulation**, versioned snapshots + migrations | **done** (see MILESTONES.md) |
-| M5 Insights | Stats, cycle-length chart, recurring symptom patterns, prediction accuracy | |
+| M5 Insights | Stats, cycle-length chart, recurring symptom patterns, prediction accuracy | **done** |
 | M6 Cloud | Supabase, Google OAuth, E2E encryption, sync + conflicts, export/delete | |
 | M7 Production | PWA/offline, Netlify, perf, a11y audit, security audit, cross-browser | |
 

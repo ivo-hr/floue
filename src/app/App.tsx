@@ -57,7 +57,7 @@ function Shell({ prefs }: { prefs: NonNullable<ReturnType<typeof usePrefs>> }) {
         <h1 className="sr-only">{t(route === '/' ? 'nav.today' : (`nav.${route.slice(1)}` as 'nav.today'))}</h1>
         {route === '/' && data && <TodayScreen data={data} prefs={prefs} today={today} />}
         {route === '/calendar' && data && <CalendarScreen data={data} prefs={prefs} today={today} />}
-        {route === '/insights' && <InsightsScreen />}
+        {route === '/insights' && data && <InsightsScreen data={data} />}
         {route === '/settings' && <SettingsScreen prefs={prefs} />}
       </main>
       <BottomNav route={route} navigate={navigate} />
