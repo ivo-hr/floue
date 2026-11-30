@@ -9,7 +9,7 @@ describe('VAPID authorization (sender)', () => {
     const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
     const jwk = privateKey.export({ format: 'jwk' }) as { d: string; x: string; y: string };
     const raw = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]);
-    const keys = { publicKey: b64url(raw), privateKey: jwk.d, subject: 'https://petalli-garden.netlify.app' };
+    const keys = { publicKey: b64url(raw), privateKey: jwk.d, subject: 'https://petalli.netlify.app' };
 
     const header = await vapidAuthorization('https://fcm.googleapis.com/fcm/send/abc', keys, 1_000_000);
     const [, token, k] = header.match(/^vapid t=([^,]+), k=(.+)$/)!;

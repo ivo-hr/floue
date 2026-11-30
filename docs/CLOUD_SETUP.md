@@ -519,7 +519,7 @@ the messages really come from Petalli.
    |---|---|
    | `VAPID_PUBLIC_KEY` | the Public Key from 7.1 |
    | `VAPID_PRIVATE_KEY` | the Private Key from 7.1 |
-   | `VAPID_SUBJECT` | `https://petalli-garden.netlify.app` (your site address) |
+   | `VAPID_SUBJECT` | `https://petalli.netlify.app` (your site address) |
    | `CRON_SECRET` | a long random password, e.g. 40 characters from your password manager. Save it: you'll paste it once more in 7.6 |
 
 2. Save.

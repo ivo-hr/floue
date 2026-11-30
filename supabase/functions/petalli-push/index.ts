@@ -8,7 +8,7 @@
 // Secrets (Supabase → Edge Functions → Secrets):
 //   VAPID_PUBLIC_KEY   base64url, from `npx web-push generate-vapid-keys`
 //   VAPID_PRIVATE_KEY  base64url (the private one: never in the app or repo)
-//   VAPID_SUBJECT      e.g. https://petalli-garden.netlify.app
+//   VAPID_SUBJECT      e.g. https://petalli.netlify.app
 //   CRON_SECRET        random string; the cron job sends it as x-cron-secret
 // Provided automatically: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 //

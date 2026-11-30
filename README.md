@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://petalli-garden.netlify.app"><strong>Open Petalli</strong></a> ·
+  <a href="https://petalli.netlify.app"><strong>Open Petalli</strong></a> ·
   v0.1.1 · English &amp; Español
 </p>
 
