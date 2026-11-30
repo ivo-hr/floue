@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import {
+  FACEWEAR,
   HEADWEAR,
+  NECKWEAR,
+  faceOf,
+  neckOf,
   MASCOT_KINDS,
   MASCOT_TINTS,
   PALETTE_IDS,
@@ -35,6 +39,74 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function SubLabel({ children }: { children: ReactNode }) {
   return <h3 className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-ink-soft">{children}</h3>;
+}
+
+/**
+ * Head, face and neck items in one dropdown, so the animal and colour stay
+ * quick to change. Closed, it shows what the friend is wearing.
+ */
+function AccessoriesPicker({ look, setLook }: { look: MascotLook; setLook: (patch: Partial<MascotLook>) => void }) {
+  const { t } = useI18n();
+  const face = faceOf(look);
+  const neck = neckOf(look);
+  const worn = [
+    look.headwear && t(`headwear.${look.headwear}`),
+    face && t(`eyewear.${face}`),
+    neck && t(`neck.${neck}`),
+  ].filter(Boolean);
+  // Choosing a face or neck item also clears the flags older looks used.
+  const setFace = (f: (typeof FACEWEAR)[number] | undefined) => setLook({ face: f, glasses: undefined, sunglasses: undefined });
+  const setNeck = (n: (typeof NECKWEAR)[number] | undefined) => setLook({ neck: n, scarf: undefined });
+  return (
+    <details className="group mt-4 rounded-2xl bg-mint/40">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3">
+        <span className="min-w-0">
+          <span className="block font-bold">{t('settings.accessories')}</span>
+          <span className="block truncate text-sm text-ink-soft">{worn.length ? worn.join(' · ') : t('settings.accessoriesNone')}</span>
+        </span>
+        <span className="transition group-open:rotate-90" aria-hidden="true">
+          ›
+        </span>
+      </summary>
+      <div className="px-4 pb-4">
+        <SubLabel>{t('settings.headwear')}</SubLabel>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={!look.headwear} onClick={() => setLook({ headwear: undefined })}>
+            {t('headwear.none')}
+          </Chip>
+          {HEADWEAR.map((h) => (
+            <Chip key={h} selected={look.headwear === h} onClick={() => setLook({ headwear: h })}>
+              {t(`headwear.${h}`)}
+            </Chip>
+          ))}
+        </div>
+
+        <SubLabel>{t('settings.eyewear')}</SubLabel>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={!face} onClick={() => setFace(undefined)}>
+            {t('eyewear.none')}
+          </Chip>
+          {FACEWEAR.map((f) => (
+            <Chip key={f} selected={face === f} onClick={() => setFace(f)}>
+              {t(`eyewear.${f}`)}
+            </Chip>
+          ))}
+        </div>
+
+        <SubLabel>{t('settings.extras')}</SubLabel>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={!neck} onClick={() => setNeck(undefined)}>
+            {t('neck.none')}
+          </Chip>
+          {NECKWEAR.map((n) => (
+            <Chip key={n} selected={neck === n} onClick={() => setNeck(n)}>
+              {t(`neck.${n}`)}
+            </Chip>
+          ))}
+        </div>
+      </div>
+    </details>
+  );
 }
 
 export function SettingsScreen({ prefs }: { prefs: Preferences }) {
@@ -105,43 +177,7 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
           ))}
         </div>
 
-        <SubLabel>{t('settings.headwear')}</SubLabel>
-        <div className="flex flex-wrap gap-2">
-          <Chip selected={!look.headwear} onClick={() => setLook({ headwear: undefined })}>
-            {t('headwear.none')}
-          </Chip>
-          {HEADWEAR.map((h) => (
-            <Chip key={h} selected={look.headwear === h} onClick={() => setLook({ headwear: h })}>
-              {t(`headwear.${h}`)}
-            </Chip>
-          ))}
-        </div>
-
-        <SubLabel>{t('settings.eyewear')}</SubLabel>
-        <div className="flex flex-wrap gap-2">
-          <Chip
-            selected={!look.glasses && !look.sunglasses}
-            onClick={() => setLook({ glasses: undefined, sunglasses: undefined })}
-          >
-            {t('eyewear.none')}
-          </Chip>
-          <Chip
-            selected={!!look.glasses && !look.sunglasses}
-            onClick={() => setLook({ glasses: true, sunglasses: undefined })}
-          >
-            {t('eyewear.glasses')}
-          </Chip>
-          <Chip selected={!!look.sunglasses} onClick={() => setLook({ sunglasses: true, glasses: undefined })}>
-            {t('eyewear.sunglasses')}
-          </Chip>
-        </div>
-
-        <SubLabel>{t('settings.extras')}</SubLabel>
-        <div className="flex flex-wrap gap-2">
-          <Chip selected={!!look.scarf} onClick={() => setLook({ scarf: look.scarf ? undefined : true })}>
-            {t('settings.scarf')}
-          </Chip>
-        </div>
+        <AccessoriesPicker look={look} setLook={setLook} />
       </Section>
 
       <Section title={t('settings.colours')}>

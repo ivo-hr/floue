@@ -158,6 +158,23 @@ export function createRepositories(db: PetalliDB = defaultDb) {
       });
     },
 
+    /** Adds or removes a favourite garden-friend line. Returns whether it is now a favourite. */
+    async toggleFavouriteGreeting(template: string): Promise<boolean> {
+      return db.transaction('rw', db.prefs, db.pending, async () => {
+        const current = (await db.prefs.get('prefs')) ?? defaultPreferences(detectLocale());
+        const list = current.favouriteGreetings ?? [];
+        const on = !list.includes(template);
+        const next: Preferences = {
+          ...current,
+          favouriteGreetings: on ? [...list, template] : list.filter((l) => l !== template),
+          updatedAt: Date.now(),
+        };
+        await db.prefs.put(next);
+        await markPending(db, 'prefs', 'prefs');
+        return on;
+      });
+    },
+
     async getLog(date: IsoDate): Promise<DailyLog | undefined> {
       return db.dailyLogs.get(date);
     },

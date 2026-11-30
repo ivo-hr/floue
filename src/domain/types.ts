@@ -89,25 +89,87 @@ export type MascotKind = (typeof MASCOT_KINDS)[number];
 
 export type Locale = 'en' | 'es';
 
-export const HEADWEAR = ['bow', 'clip', 'crown', 'hat', 'beanie', 'headphones'] as const;
+export const HEADWEAR = [
+  'bow',
+  'clip',
+  'crown',
+  'hat',
+  'beanie',
+  'headphones',
+  'sunhat',
+  'witch',
+  'tiara',
+  'halo',
+  'sprout',
+  'propeller',
+] as const;
 export type Headwear = (typeof HEADWEAR)[number];
+
+/** Glasses and masks: one at a time, so they never clash. */
+export const FACEWEAR = [
+  'glasses',
+  'sunglasses',
+  'heartShades',
+  'aviators',
+  'monocle',
+  'goggles',
+  'masquerade',
+  'heroMask',
+  'sleepMask',
+  'moustache',
+  'blush',
+  'bandana',
+] as const;
+export type Facewear = (typeof FACEWEAR)[number];
+
+export const NECKWEAR = [
+  'scarf',
+  'locket',
+  'pearls',
+  'bowtie',
+  'tie',
+  'lei',
+  'bell',
+  'medal',
+  'daisyChain',
+  'camera',
+  'cape',
+  'cowl',
+] as const;
+export type Neckwear = (typeof NECKWEAR)[number];
 
 export interface MascotLook {
   kind: MascotKind;
   /** Main body colour; undefined = the character's own colour. */
   tint?: string;
   headwear?: Headwear;
-  /** Round glasses. Mutually exclusive with sunglasses in the UI. */
+  face?: Facewear;
+  neck?: Neckwear;
+  /** @deprecated From older looks; read through faceOf(). Cleared when a face item is chosen. */
   glasses?: boolean;
-  /** Sporty wrap-around sunglasses. */
+  /** @deprecated From older looks; read through faceOf(). */
   sunglasses?: boolean;
+  /** @deprecated From older looks; read through neckOf(). */
   scarf?: boolean;
   /** Custom name; undefined = localized species name. */
   name?: string;
 }
 
+/** The face item, including looks saved before `face` existed (glasses/sunglasses flags). */
+export function faceOf(look: MascotLook): Facewear | undefined {
+  if (look.face) return look.face;
+  if (look.sunglasses) return 'sunglasses';
+  if (look.glasses) return 'glasses';
+  return undefined;
+}
+
+/** The neck item, including looks saved before `neck` existed (scarf flag). */
+export function neckOf(look: MascotLook): Neckwear | undefined {
+  return look.neck ?? (look.scarf ? 'scarf' : undefined);
+}
+
 // 'floue' is the stored id of the default palette (shown as "Petalli"); kept for saved preferences.
-export const PALETTE_IDS = ['floue', 'garden', 'sunset', 'ocean', 'meadow', 'contrast'] as const;
+export const PALETTE_IDS = ['floue', 'garden', 'sunset', 'ocean', 'meadow', 'sakura', 'aforne', 'contrast'] as const;
 export type PaletteId = (typeof PALETTE_IDS)[number];
 
 export interface Preferences {
@@ -124,6 +186,11 @@ export interface Preferences {
   theme?: 'system' | 'light' | 'dark';
   /** Unit for new temperature entries; undefined = by locale. */
   tempUnit?: TempUnit;
+  /**
+   * Garden-friend lines marked as favourites (long press), as written in the
+   * greeting bank with {name}. Each is twice as likely when it fits.
+   */
+  favouriteGreetings?: string[];
   /** Rough range given during onboarding. Used only as a weak prior. */
   typicalCycleLength?: { min: number; max: number };
   updatedAt: number;
@@ -137,6 +204,10 @@ export const PALETTES: Record<PaletteId, Record<PhaseKey, string>> = {
   sunset: { menstruation: '#f6a0a0', follicular: '#ffe08a', ovulation: '#ffb27a', luteal: '#e7a6d2', late: '#e6e0dc' },
   ocean: { menstruation: '#f5a9b8', follicular: '#9ad4e6', ovulation: '#fcd38d', luteal: '#a9b6f0', late: '#dde4ea' },
   meadow: { menstruation: '#eb9fb0', follicular: '#c4e38f', ovulation: '#f9d272', luteal: '#b9a3e3', late: '#e2e4dc' },
+  /** Cherry blossom: all pinks, told apart by depth and hue (rose, blossom, coral, mauve). */
+  sakura: { menstruation: '#e5789c', follicular: '#f9c9d8', ovulation: '#f6a597', luteal: '#d3a0d4', late: '#eee2e7' },
+  /** Paella: red pepper, green beans, saffron rice, prawn; late is the pale rice. */
+  aforne: { menstruation: '#e96a5c', follicular: '#b3d38a', ovulation: '#f7cd55', luteal: '#f39f6b', late: '#ece3cf' },
   contrast: { menstruation: '#d9486f', follicular: '#3f9a5a', ovulation: '#e07b24', luteal: '#7b5cc4', late: '#8a8f99' },
 };
 

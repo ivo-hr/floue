@@ -1,8 +1,8 @@
-import type { Headwear, MascotKind, PhaseKey } from '../../../domain/types';
+import type { Facewear, Headwear, MascotKind, Neckwear, PhaseKey } from '../../../domain/types';
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
-export type OutfitKey = Headwear | 'glasses' | 'sunglasses' | 'scarf';
+export type OutfitKey = Headwear | Facewear | Neckwear;
 
 /**
  * Everything a garden friend can say, grouped by the context it fits.

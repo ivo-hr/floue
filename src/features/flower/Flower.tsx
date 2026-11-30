@@ -359,7 +359,7 @@ export function Flower({
                         ? 'crawling'
                         : (mascot.mood ?? 'idle')
                 }
-                scale={1.35}
+                scale={1.69}
               />
             </g>
           </g>
@@ -381,7 +381,7 @@ export function FlowerSeed({ mascot, className }: { mascot?: MascotLook; classNa
       <ellipse cx={196} cy={185} rx={5} ry={3} fill="white" opacity={0.6} />
       {mascot && (
         <g transform="translate(160 288) rotate(-70)">
-          <MascotFigure look={mascot} scale={1.4} mood="idle" />
+          <MascotFigure look={mascot} scale={1.75} mood="idle" />
         </g>
       )}
     </svg>

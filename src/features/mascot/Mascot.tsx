@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { MascotLook } from '../../domain/types';
-import { Accessories } from './accessories';
+import { faceOf, neckOf, type MascotLook } from '../../domain/types';
+import { Accessories, AccessoriesBehind } from './accessories';
 import { CHARACTERS, FLYING, MascotDefs, type FaceMood } from './characters';
 
 /** happy = ^‿^ eyes (after logging, when tapped, while walking). */
@@ -59,14 +59,9 @@ export function MascotFigure({ look, mood = 'idle', scale = 1 }: Props) {
       <MascotDefs />
       <ellipse cx={0} cy={5} rx={6.5} ry={7.5} fill="#3a2b3b" opacity={0.06} transform="translate(1 1.5)" />
       <g className={motion}>
+        <AccessoriesBehind kind={kind} neck={neckOf(look)} />
         <Character tint={look.tint} face={faceFor(mood)} blinkDelay={blinkDelay} />
-        <Accessories
-          kind={kind}
-          headwear={look.headwear}
-          glasses={look.glasses}
-          sunglasses={look.sunglasses}
-          scarf={look.scarf}
-        />
+        <Accessories kind={kind} headwear={look.headwear} face={faceOf(look)} neck={neckOf(look)} />
       </g>
       {sleeping && (
         <text x={8} y={-12} fontSize={8} fontWeight={800} fill="#6f6375" className="anim-zzz">

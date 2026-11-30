@@ -1,21 +1,29 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { HEADWEAR, MASCOT_KINDS } from '../../domain/types';
+import { FACEWEAR, HEADWEAR, MASCOT_KINDS, NECKWEAR } from '../../domain/types';
 import { vivid } from '../flower/Flower';
 import { MascotAvatar } from './Mascot';
 
 describe('mascots', () => {
-  it('draws every garden friend with every head item', () => {
+  it('draws every garden friend with every head, face and neck item', () => {
     for (const kind of MASCOT_KINDS) {
-      for (const headwear of [undefined, ...HEADWEAR]) {
-        const { container, unmount } = render(
-          <MascotAvatar look={{ kind, headwear, sunglasses: true, scarf: true }} />,
-        );
+      for (let i = 0; i < HEADWEAR.length; i++) {
+        const look = { kind, headwear: HEADWEAR[i], face: FACEWEAR[i], neck: NECKWEAR[i] };
+        const { container, unmount } = render(<MascotAvatar look={look} />);
         expect(container.querySelector('[data-face="open"]')).not.toBeNull();
-        expect(container.querySelector('[data-testid="mascot-accessories"]')?.childElementCount).toBeGreaterThan(1);
+        const layer = container.querySelector('[data-testid="mascot-accessories"]');
+        expect(layer?.childElementCount).toBe(3);
+        for (const child of layer?.children ?? []) expect(child.childElementCount).toBeGreaterThan(0);
+        expect(container.querySelector('[data-testid="mascot-accessories-behind"]') !== null).toBe(look.neck === 'cape');
         unmount();
       }
     }
+  });
+
+  it('still draws looks saved with the old glasses, sunglasses and scarf flags', () => {
+    const { container } = render(<MascotAvatar look={{ kind: 'frog', sunglasses: true, scarf: true }} />);
+    expect(container.querySelector('#m-shades')).not.toBeNull();
+    expect(container.querySelector('[data-testid="mascot-accessories"]')?.childElementCount).toBe(2);
   });
 
   it('blinks when idle, smiles ^‿^ when happy, closes eyes when asleep', () => {

@@ -121,6 +121,8 @@ describe('App', () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Ocean' }));
+    // Accessories live in one dropdown; the animal and colour stay outside it.
+    await user.click(screen.getByText('Accessories'));
     await user.click(screen.getByRole('button', { name: 'Flower crown' }));
     await user.click(screen.getByRole('button', { name: 'Round glasses' }));
     await user.click(screen.getByRole('button', { name: 'Scarf' }));
@@ -130,14 +132,28 @@ describe('App', () => {
       expect(await repo.getPrefs()).toMatchObject({
         palette: 'ocean',
         phaseColors: { follicular: '#9ad4e6' },
-        mascot: { kind: 'hedgehog', headwear: 'crown', glasses: true, scarf: true, name: 'Lola' },
+        mascot: { kind: 'hedgehog', headwear: 'crown', face: 'glasses', neck: 'scarf', name: 'Lola' },
       }),
     );
-    // Sport sunglasses replace round glasses.
-    await user.click(screen.getByRole('button', { name: 'Sport sunglasses' }));
+    // One face item at a time: the monocle replaces the glasses.
+    await user.click(screen.getByRole('button', { name: 'Monocle' }));
+    await waitFor(async () => expect((await repo.getPrefs())?.mascot.face).toBe('monocle'));
+    expect(await screen.findByText('Flower crown · Monocle · Scarf')).toBeInTheDocument();
+  });
+
+  it('shows looks saved before face and neck items with their old glasses and scarf', async () => {
+    await repo.savePrefs({ onboarded: true, locale: 'en', mascot: { kind: 'bee', glasses: true, scarf: true } });
+    window.history.replaceState(null, '', '/settings');
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByText('Round glasses · Scarf')).toBeInTheDocument();
+    await user.click(screen.getByText('Accessories'));
+    expect(screen.getByRole('button', { name: 'Round glasses' })).toHaveAttribute('aria-pressed', 'true');
+    // Picking a new item drops the old flag, so it can't come back later.
+    await user.click(screen.getByRole('button', { name: 'Aviators' }));
     await waitFor(async () => {
       const m = (await repo.getPrefs())?.mascot;
-      expect(m?.sunglasses).toBe(true);
+      expect(m?.face).toBe('aviators');
       expect(m?.glasses).toBeUndefined();
     });
   });
@@ -159,7 +175,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/settings');
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Acerca de Petalli' })).toBeInTheDocument();
-    expect(screen.getByTestId('app-version')).toHaveTextContent(/^Versión \d+\.\d+\.\d+$/);
+    expect(screen.getByTestId('app-version')).toHaveTextContent(/^Versión \d+\.\d+\.\d+( - \S.*)?$/);
     const link = screen.getByRole('link', { name: 'Petalli en GitHub' });
     expect(link).toHaveAttribute('href', 'https://github.com/ivo-hr/petalli');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');

@@ -48,7 +48,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
             centerSubtitle={t(`phase.${current.phase}`)}
           />
 
-          <GreetingPill phase={current.phase} look={prefs.mascot} now={now} cheer={cheer} />
+          <GreetingPill phase={current.phase} look={prefs.mascot} now={now} favourites={prefs.favouriteGreetings} cheer={cheer} />
 
           <PrimaryButton onClick={() => selection.edit(today)}>{t('today.logToday')}</PrimaryButton>
 

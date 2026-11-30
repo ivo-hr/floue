@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n/i18n';
 import { GlassCard, Logo } from '../../components/ui';
-import { APP_VERSION, AUTHOR, DEDICATION, REPO_URL } from '../../app/about';
+import { AUTHOR, DEDICATION, REPO_URL, VERSION_LABEL } from '../../app/about';
 
 /** Settings → About: version, where to reach the author, and a dedication. */
 export function AboutSection() {
@@ -13,7 +13,7 @@ export function AboutSection() {
           {t('settings.about')}
         </h2>
         <p className="text-sm text-ink-soft" data-testid="app-version">
-          {t('about.version', { version: APP_VERSION })}
+          {t('about.version', { version: VERSION_LABEL })}
         </p>
       </div>
       <p className="text-sm text-ink-soft">{t('about.contact')}</p>

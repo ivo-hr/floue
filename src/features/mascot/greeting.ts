@@ -1,4 +1,4 @@
-import type { Locale, MascotLook, PhaseKey } from '../../domain/types';
+import { faceOf, neckOf, type Locale, type MascotLook, type PhaseKey } from '../../domain/types';
 import type { Translate } from '../../i18n/i18n';
 import { greetingsEn } from './greetings/en';
 import { greetingsEs } from './greetings/es';
@@ -30,10 +30,11 @@ export function seasonOf(date: Date): Season {
 
 export function outfitOf(look: MascotLook): OutfitKey[] {
   const keys: OutfitKey[] = [];
+  const face = faceOf(look);
+  const neck = neckOf(look);
   if (look.headwear) keys.push(look.headwear);
-  if (look.sunglasses) keys.push('sunglasses');
-  else if (look.glasses) keys.push('glasses');
-  if (look.scarf) keys.push('scarf');
+  if (face) keys.push(face);
+  if (neck) keys.push(neck);
   return keys;
 }
 
@@ -41,7 +42,12 @@ export interface GreetingContext {
   phase: PhaseKey;
   now: Date;
   look: MascotLook;
+  /** Favourite lines (as written in the bank, with {name}). */
+  favourites?: readonly string[];
 }
+
+/** A favourite line is this many times as likely as it would otherwise be. */
+export const FAVOURITE_BOOST = 2;
 
 interface Pool {
   lines: readonly string[];
@@ -70,10 +76,48 @@ export function greetingPools(bank: GreetingBank, ctx: GreetingContext): Pool[] 
   return pools.filter((p) => p.lines.length > 0);
 }
 
+export interface GreetingLine {
+  /** The line as written in the bank, with {name}: what favourites store. */
+  template: string;
+  /** The line as shown, with the friend's name filled in. */
+  text: string;
+}
+
 /**
- * Picks a line for the context, never repeating `previous` when another line
- * fits. `random` is injectable for tests.
+ * Picks a line for the context, never repeating `previous` (shown text) when
+ * another line fits. Each line gets its group's weight shared out evenly;
+ * favourites count FAVOURITE_BOOST times. Favourites only ever compete within
+ * groups that fit right now (outfit, time of day, phase…). `random` is
+ * injectable for tests.
  */
+export function pickGreetingLine(
+  locale: Locale,
+  ctx: GreetingContext,
+  t: Translate,
+  previous?: string,
+  random: () => number = Math.random,
+): GreetingLine {
+  const pools = greetingPools(GREETING_BANKS[locale], ctx);
+  const name = mascotName(ctx.look, t);
+  const favourites = new Set(ctx.favourites);
+  const candidates = pools.flatMap((p) =>
+    p.lines.map((template) => ({
+      template,
+      weight: (p.weight / p.lines.length) * (favourites.has(template) ? FAVOURITE_BOOST : 1),
+    })),
+  );
+  const total = candidates.reduce((sum, c) => sum + c.weight, 0);
+  const fill = (template: string): GreetingLine => ({ template, text: template.replaceAll('{name}', name) });
+  for (let attempt = 0; attempt < 8; attempt++) {
+    let r = random() * total;
+    const pick = candidates.find((c) => (r -= c.weight) < 0) ?? candidates[candidates.length - 1]!;
+    const line = fill(pick.template);
+    if (line.text !== previous) return line;
+  }
+  return fill(candidates[0]!.template);
+}
+
+/** Like pickGreetingLine, but only the text. */
 export function pickGreeting(
   locale: Locale,
   ctx: GreetingContext,
@@ -81,14 +125,5 @@ export function pickGreeting(
   previous?: string,
   random: () => number = Math.random,
 ): string {
-  const pools = greetingPools(GREETING_BANKS[locale], ctx);
-  const name = mascotName(ctx.look, t);
-  const total = pools.reduce((sum, p) => sum + p.weight, 0);
-  for (let attempt = 0; attempt < 8; attempt++) {
-    let r = random() * total;
-    const pool = pools.find((p) => (r -= p.weight) < 0) ?? pools[0]!;
-    const line = pool.lines[Math.floor(random() * pool.lines.length)]!.replaceAll('{name}', name);
-    if (line !== previous) return line;
-  }
-  return pools[0]!.lines[0]!.replaceAll('{name}', name);
+  return pickGreetingLine(locale, ctx, t, previous, random).text;
 }

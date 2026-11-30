@@ -281,6 +281,141 @@ export const greetingsEn: GreetingBank = {
       '{name} says the scarf was knitted by a spider friend 🕸️',
       '{name} is extra snug in their scarf today 🧣',
     ],
+    sunhat: [
+      '{name} is hiding from the sun under that big straw hat 👒',
+      '{name} says the brim is wide enough for two 🌞',
+      '{name} let the hat ribbon flutter in the breeze 🎀',
+    ],
+    witch: [
+      '{name} is brewing a potion of petal tea 🧪',
+      '{name} says the hat is only a little bit magic ✨',
+      '{name} waved a twig and called it a wand 🪄',
+    ],
+    tiara: [
+      '{name} is feeling extra sparkly in that tiara 💎',
+      '{name} says every day deserves a little sparkle 👑',
+      '{name} polished the tiara\'s heart gem this morning 💗',
+    ],
+    halo: [
+      '{name} has been very, very good today 😇',
+      '{name} says the halo glows brighter when you smile ✨',
+      '{name} is floating on air today ☁️',
+    ],
+    sprout: [
+      '{name} is growing a little sprout today 🌱',
+      '{name} says the sprout needs sunshine and kind words 🌿',
+      '{name} watered their head sprout with a dewdrop 💧',
+    ],
+    propeller: [
+      '{name} is ready for takeoff 🚁',
+      '{name} spins the propeller when they\'re happy 🌀',
+      '{name} says the cap is great for windy days 🌬️',
+    ],
+    heartShades: [
+      '{name} sees everything through little hearts today 💕',
+      '{name} is looking very lovey in those shades 😍',
+      '{name} says the heart glasses make the garden extra cute 💗',
+    ],
+    aviators: [
+      '{name} is cruising the garden in style 🛩️',
+      '{name} says those aviators are for very important flights 😎',
+      '{name} gave you a cool little salute ✈️',
+    ],
+    monocle: [
+      '{name} examined a petal most carefully 🧐',
+      '{name} says the monocle is for spotting tiny details 🔍',
+      '{name} looks terribly distinguished today 🎩',
+    ],
+    goggles: [
+      '{name} is ready for a splash in the dew 🏊',
+      '{name} says a puddle is just a tiny pool 💦',
+      '{name} practised a very small cannonball 🌊',
+    ],
+    masquerade: [
+      '{name} is off to a secret garden ball 🎭',
+      '{name} says the mask makes them very mysterious ✨',
+      '{name} practised a twirl for the masquerade 💃',
+    ],
+    heroMask: [
+      '{name} is on patrol to keep the garden safe 🦸',
+      '{name} says every hero needs a snack break 🍪',
+      '{name} saved a ladybug from a raindrop today 💪',
+    ],
+    sleepMask: [
+      '{name} is taking a very serious nap 😴',
+      '{name} says the sleep mask makes every hour bedtime 🌙',
+      '{name} is dreaming of fluffy dandelions 💤',
+    ],
+    moustache: [
+      '{name} twirled their moustache very elegantly 🥸',
+      '{name} says the moustache makes them look wise 🎩',
+      '{name} is trying not to sneeze on their moustache 🤧',
+    ],
+    blush: [
+      '{name} put heart stickers on to match their mood 💗',
+      '{name} says the stickers make them feel extra cute 🥰',
+      '{name} saved one heart sticker just for you 💕',
+    ],
+    bandana: [
+      '{name} is the friendliest outlaw in the garden 🤠',
+      '{name} says the bandana keeps the pollen away 🌼',
+      '{name} is on a very secret mission 🕵️',
+    ],
+    locket: [
+      '{name} keeps a tiny petal inside their locket 💛',
+      '{name} says the locket holds a happy memory 💖',
+      '{name} keeps checking the locket is still there 💛',
+    ],
+    pearls: [
+      '{name} is wearing pearls for no reason at all 🤍',
+      '{name} says pearls go with absolutely everything ✨',
+      '{name} counted their pearls twice this morning 🫧',
+    ],
+    bowtie: [
+      '{name} straightened their bow tie for you 🎀',
+      '{name} says a bow tie makes any day a party 🥳',
+      '{name} is dressed for a very fancy picnic 🧺',
+    ],
+    tie: [
+      '{name} has a very important meeting with a daisy 👔',
+      '{name} says the tie means business 💼',
+      '{name} tied their tie all by themselves today 👏',
+    ],
+    lei: [
+      '{name} is wearing a lei from a sunny island 🌺',
+      '{name} says aloha to all the flowers 🌸',
+      '{name} smells like a tropical holiday 🏝️',
+    ],
+    bell: [
+      '{name} jingles a little with every step 🔔',
+      '{name} says you\'ll always hear them coming 🎶',
+      '{name} rang the bell to say hello 🛎️',
+    ],
+    medal: [
+      '{name} won a gold medal for being lovely 🥇',
+      '{name} says the medal is for cheering you on 🏅',
+      '{name} is polishing their medal with pride ✨',
+    ],
+    daisyChain: [
+      '{name} made a daisy chain all afternoon 🌼',
+      '{name} says the daisy chain is the best necklace in the garden 💐',
+      '{name} can make you one too if you like 🌼',
+    ],
+    camera: [
+      '{name} took a photo of the prettiest petal 📸',
+      '{name} says smile for the camera 😁',
+      '{name} is making a garden photo album 📷',
+    ],
+    cape: [
+      '{name} swooshed their cape dramatically 🦸',
+      '{name} says capes are perfect for twirling 🌀',
+      '{name} is ready to fly to the rescue 💫',
+    ],
+    cowl: [
+      '{name} is snuggled into their knitted cowl 🧶',
+      '{name} says the cowl is like a tiny hug 🤗',
+      '{name} knitted the cowl one stitch at a time 🧶',
+    ],
   },
   weekend: [
     '{name} declared it an official lazy weekend 🛋️',

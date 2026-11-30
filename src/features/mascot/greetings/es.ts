@@ -282,6 +282,141 @@ export const greetingsEs: GreetingBank = {
       '{name} dice que la bufanda se la tejió una amiga araña 🕸️',
       '{name} no pasa frío con su bufanda 🧣',
     ],
+    sunhat: [
+      '{name} se esconde del sol bajo su gran sombrero de paja 👒',
+      '{name} dice que en el ala caben dos 🌞',
+      '{name} deja que la cinta del sombrero baile con la brisa 🎀',
+    ],
+    witch: [
+      '{name} prepara una poción de té de pétalos 🧪',
+      '{name} dice que el sombrero solo es un poquito mágico ✨',
+      '{name} ha agitado una ramita y dice que es una varita 🪄',
+    ],
+    tiara: [
+      '{name} brilla más que nunca con esa tiara 💎',
+      '{name} dice que todos los días merecen un poco de brillo 👑',
+      '{name} ha pulido el corazón de su tiara esta mañana 💗',
+    ],
+    halo: [
+      '{name} se ha portado muy, muy bien hoy 😇',
+      '{name} dice que su aureola brilla más cuando sonríes ✨',
+      '{name} hoy va flotando en una nube ☁️',
+    ],
+    sprout: [
+      'A {name} hoy le está saliendo un brote 🌱',
+      '{name} dice que el brote necesita sol y palabras bonitas 🌿',
+      '{name} ha regado su brote con una gota de rocío 💧',
+    ],
+    propeller: [
+      '{name} tiene todo listo para despegar 🚁',
+      '{name} hace girar la hélice cuando está feliz 🌀',
+      '{name} dice que la gorra es ideal para días de viento 🌬️',
+    ],
+    heartShades: [
+      '{name} hoy lo ve todo a través de corazones 💕',
+      '{name} lo ve todo de color de rosa con esas gafas 😍',
+      '{name} dice que con las gafas de corazón el jardín es aún más bonito 💗',
+    ],
+    aviators: [
+      '{name} pasea por el jardín con mucho estilo 🛩️',
+      '{name} dice que esas gafas son para vuelos muy importantes 😎',
+      '{name} te hace un saludo de piloto ✈️',
+    ],
+    monocle: [
+      '{name} ha examinado un pétalo con muchísima atención 🧐',
+      '{name} dice que el monóculo sirve para ver detalles diminutos 🔍',
+      '{name} hoy tiene un aire de lo más distinguido 🎩',
+    ],
+    goggles: [
+      '{name} tiene ganas de chapotear en el rocío 🏊',
+      '{name} dice que un charco es una piscina pequeñita 💦',
+      '{name} ha practicado una bomba muy pequeña 🌊',
+    ],
+    masquerade: [
+      '{name} se va a un baile secreto en el jardín 🎭',
+      '{name} dice que el antifaz le da un aire misterioso ✨',
+      '{name} ha ensayado una vuelta para el baile de máscaras 💃',
+    ],
+    heroMask: [
+      '{name} patrulla para proteger el jardín 🦸',
+      '{name} dice que hasta quien salva el mundo necesita merendar 🍪',
+      '{name} ha salvado a una mariquita de una gota de lluvia 💪',
+    ],
+    sleepMask: [
+      '{name} se está echando una siesta muy seria 😴',
+      '{name} dice que con el antifaz siempre es hora de dormir 🌙',
+      '{name} sueña con dientes de león esponjosos 💤',
+    ],
+    moustache: [
+      '{name} se retuerce el bigote con mucha elegancia 🥸',
+      '{name} dice que el bigote le da un aire sabio 🎩',
+      '{name} intenta no estornudar sobre su bigote 🤧',
+    ],
+    blush: [
+      '{name} se ha puesto pegatinas de corazón a juego con su humor 💗',
+      '{name} dice que las pegatinas le dan un toque de lo más mono 🥰',
+      '{name} ha guardado una pegatina de corazón solo para ti 💕',
+    ],
+    bandana: [
+      '{name} lleva el pañuelo más simpático del oeste 🤠',
+      '{name} dice que el pañuelo le protege del polen 🌼',
+      '{name} está en una misión supersecreta 🕵️',
+    ],
+    locket: [
+      '{name} guarda un pétalo diminuto en su guardapelo 💛',
+      '{name} dice que el guardapelo guarda un recuerdo feliz 💖',
+      '{name} comprueba a cada rato que sigue llevando el guardapelo 💛',
+    ],
+    pearls: [
+      '{name} lleva perlas porque sí 🤍',
+      '{name} dice que las perlas quedan bien con todo ✨',
+      '{name} ha contado sus perlas dos veces esta mañana 🫧',
+    ],
+    bowtie: [
+      '{name} se ha colocado la pajarita para ti 🎀',
+      '{name} dice que con pajarita cualquier día es fiesta 🥳',
+      '{name} se ha arreglado para un pícnic muy elegante 🧺',
+    ],
+    tie: [
+      '{name} tiene una reunión importantísima con una margarita 👔',
+      '{name} dice que con corbata va en serio 💼',
+      '{name} se ha hecho el nudo de la corbata sin ayuda 👏',
+    ],
+    lei: [
+      '{name} lleva un collar de flores de una isla soleada 🌺',
+      '{name} saluda a todas las flores con un aloha 🌸',
+      '{name} huele a vacaciones tropicales 🏝️',
+    ],
+    bell: [
+      '{name} tintinea un poquito a cada paso 🔔',
+      '{name} dice que así siempre sabrás que llega 🎶',
+      '{name} ha hecho sonar el cascabel para saludarte 🛎️',
+    ],
+    medal: [
+      '{name} ha ganado una medalla de oro por ser un encanto 🥇',
+      '{name} dice que la medalla es por animarte 🏅',
+      '{name} saca brillo a su medalla con orgullo ✨',
+    ],
+    daisyChain: [
+      '{name} se ha pasado la tarde haciendo una cadena de margaritas 🌼',
+      '{name} dice que es el mejor collar del jardín 💐',
+      '{name} te puede hacer una si quieres 🌼',
+    ],
+    camera: [
+      '{name} ha hecho una foto al pétalo más bonito 📸',
+      '{name} dice: ¡sonríe a la cámara! 😁',
+      '{name} está haciendo un álbum de fotos del jardín 📷',
+    ],
+    cape: [
+      '{name} ha ondeado la capa de forma muy dramática 🦸',
+      '{name} dice que las capas son perfectas para dar vueltas 🌀',
+      '{name} tiene la capa lista para volar al rescate 💫',
+    ],
+    cowl: [
+      '{name} se ha acurrucado en su cuello de punto 🧶',
+      '{name} dice que el cuello de punto es como un abracito 🤗',
+      '{name} tejió el cuello punto a punto 🧶',
+    ],
   },
   weekend: [
     '{name} ha declarado un fin de semana oficialmente perezoso 🛋️',
