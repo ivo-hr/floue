@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.webp" alt="Floue logo: a smiling rainbow flower with a ladybug, a butterfly and a caterpillar" width="200" />
+  <img src="public/logo.webp" alt="Floue logo: a smiling ladybug peeking out from glossy rainbow balloon petals" width="200" />
 </p>
 
 <h1 align="center">Floue</h1>
