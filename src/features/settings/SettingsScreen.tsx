@@ -229,8 +229,6 @@ export function SettingsScreen({ prefs }: { prefs: Preferences }) {
       </Section>
 
       <AboutSection />
-
-      <p className="px-2 text-center text-sm text-ink-soft">{t('settings.moreSoon')}</p>
     </div>
   );
 }

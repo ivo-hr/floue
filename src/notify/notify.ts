@@ -221,6 +221,37 @@ export async function syncSchedule(input: ScheduleInput, now = new Date()): Prom
 
 // ─── Notifications shown right away (on this device) ────────────────────────
 
+/*
+ * KNOWN ISSUE (reported 2026-11-30, not yet diagnosed): on desktop web (PC),
+ * notifications don't appear, including the test. Works on phones. Likely
+ * causes, most likely first, with a suggested fix for each:
+ *
+ * 1. The OS hides them. On Windows, Chrome and Edge hand notifications to the
+ *    system; if the browser is off in Settings → System → Notifications, or
+ *    Do Not Disturb / Focus is on, showNotification() still resolves and
+ *    nothing appears (macOS: System Settings → Notifications → <browser>).
+ *    We can't detect this from the page. Fix: after "Send a test
+ *    notification", show a hint like "Didn't see it? Check your system's
+ *    notification settings for this browser."
+ *
+ * 2. A repeated tag replaces silently. Every alert of a kind shares
+ *    `petalli-<kind>`, and with the same tag desktop Chrome swaps the old
+ *    notification in place without a new pop-up. Fix: pass `renotify: true`
+ *    in showNow() and in public/sw.js (not in TS's lib types yet, so spread it
+ *    in as `{ renotify: true } as NotificationOptions`), and give tests a
+ *    unique tag, e.g. `${c.tag}-test-${Date.now()}`.
+ *
+ * 3. The browser has push turned off. Brave (and some Opera/Vivaldi setups)
+ *    disable push services, so pushManager.subscribe() throws and
+ *    enableNotifications() returns a bare 'failed'. Fix: in its catch, keep the
+ *    error (AbortError / NotAllowedError → "this browser has push turned off";
+ *    Brave: brave://settings/privacy → "Use Google services for push
+ *    messaging") and console.warn it, instead of swallowing it.
+ *
+ * To diagnose: DevTools → Application → Service workers (is /sw.js active?)
+ * and Console while toggling the switch and pressing the test button.
+ */
+
 async function showNow(kind: NotifyKind, opts: { look: MascotLook; name: string; locale: Locale; days?: number }) {
   const c = notificationFor(kind, { locale: opts.locale, name: opts.name, kind: opts.look.kind, days: opts.days });
   const reg = await registration();

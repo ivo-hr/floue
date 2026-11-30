@@ -526,7 +526,8 @@ the messages really come from Petalli.
 
 ### 7.6 Start the 10-minute timer
 
-1. Open `supabase/push_cron.sql` from the Petalli folder.
+1. Copy `supabase/push_cron.example.sql` to `supabase/push_cron.sql` (git ignores
+   that copy, so your secret stays out of the repo) and open the copy.
 2. Replace the two placeholders:
    * `YOUR-PROJECT-REF` → your project ref (the function URL from 7.4);
    * `PASTE-THE-SAME-CRON_SECRET…` → the `CRON_SECRET` from 7.5.

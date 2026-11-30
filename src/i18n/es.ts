@@ -100,7 +100,6 @@ export const es: Record<MessageKey, string> = {
   'settings.motion.system': 'Según el sistema',
   'settings.motion.on': 'Reducir movimiento',
   'settings.motion.off': 'Movimiento completo',
-  'settings.moreSoon': "Las notificaciones llegarán pronto.",
   'calendar.prevMonth': 'Mes anterior',
   'calendar.nextMonth': 'Mes siguiente',
   'calendar.today': 'Hoy',

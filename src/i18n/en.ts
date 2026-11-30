@@ -97,7 +97,6 @@ export const en = {
   'settings.motion.system': 'Follow system',
   'settings.motion.on': 'Reduce motion',
   'settings.motion.off': 'Full motion',
-  'settings.moreSoon': "Notifications are coming soon.",
   'calendar.prevMonth': 'Previous month',
   'calendar.nextMonth': 'Next month',
   'calendar.today': 'Today',

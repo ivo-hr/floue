@@ -46,3 +46,6 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Filled-in copy of supabase/push_cron.example.sql (contains the cron secret)
+supabase/push_cron.sql
