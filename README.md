@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://petalli.netlify.app"><strong>Open Petalli</strong></a> ·
-  v0.1.1 · English &amp; Español
+  v0.2.9 “arròs” · English &amp; Español
 </p>
 
 ---
@@ -75,16 +75,27 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 - **They arrive in character:** winged friends fly in, the frog, hedgehog and
   shell duck hop in, the rest crawl in. Tap the title pill to send your
   friend off and back.
-- **250+ things to say in each language,** depending on the flower's mood,
+- **330+ things to say in each language,** depending on the flower's mood,
   the time of day, their species and outfit, the season and holidays. Tap
   the greeting for another.
-- **Outfits:** bow, flower clip, flower crown, tiny hat, beanie, headphones,
-  round glasses, sport sunglasses and a scarf.
+- **Favourite lines:** press and hold a greeting to favourite it (pink
+  outline and a tiny heart). Favourites come up twice as often, but only when
+  they still fit the moment. Hold again to remove it.
+- **36 accessories,** one from each group at a time, in a single
+  Accessories dropdown:
+  - **Head:** bow, flower clip, flower crown, tiny hat, beanie, headphones,
+    straw sun hat, witch hat, tiara, halo, leaf sprout and propeller cap;
+  - **Face:** round glasses, sport sunglasses, heart sunglasses, aviators,
+    monocle, swim goggles, masquerade mask, superhero mask, sleep mask,
+    curly moustache, heart stickers and bandit bandana;
+  - **Neck:** scarf, heart locket, pearl necklace, bow tie, necktie, flower
+    lei, bell collar, gold medal, daisy chain, little camera, mini cape and
+    knitted cowl.
 
 ### 🎨 Look and feel
 - **Themes:** light, dark, or follow the system.
-- **Palettes:** Petalli (from the logo), Garden, Sunset, Ocean, Meadow and High
-  contrast.
+- **Palettes:** Petalli (from the logo), Garden, Sunset, Ocean, Meadow,
+  Sakura (all pinks), Aforne (the colours of paella) and High contrast.
 - **Languages:** English and Spanish. The Spanish copy uses feminine forms.
 - **Accessible:** keyboard-navigable flower, screen-reader labels, a table
   view for charts, and reduced-motion support.
@@ -102,6 +113,9 @@ Optional, encrypted cloud sync lets you use it on more than one device.
   computers.
 - Messages are encrypted on the device, so the server only stores when to
   deliver them.
+- **Known issue:** on some desktop browsers the test notification doesn't
+  show (OS focus modes, Brave's push setting). Suggested fixes are noted in
+  `src/notify/notify.ts`.
 
 ### 💾 Your data, your choice
 - JSON backup and restore, CSV export, and one-tap "delete everything".
@@ -158,8 +172,9 @@ full beginner-friendly guide.
 
 ## Deploying
 
-Petalli is a static single-page app. Its version comes from `package.json` and
-is shown in Settings → About.
+Petalli is a static single-page app. Its version and release name
+(`version` and `releaseName` in `package.json`) are shown in Settings → About,
+for example “0.2.9 - arròs”.
 
 ```bash
 npm run build
@@ -182,8 +197,8 @@ src/
   features/     today, calendar, insights, settings, onboarding, day sheet,
                 flower, mascot (artwork, greetings, trips)
   i18n/         English and Spanish dictionaries
+  notify/       push encryption, alert schedule, messages, settings store
   sync/         encryption, merge rules, sync engine, Supabase adapter
-notify/ (src)  push encryption, alert schedule, messages, settings store
 supabase/       SQL migrations (sync + push), petalli-push Edge Function, cron SQL
 e2e/            Playwright specs
 design/         source artwork (logo)
@@ -203,6 +218,8 @@ docs/           architecture, security, cloud setup, milestone log
 |---|---|
 | M1 Foundation · M2 Flower · M3 Tracking · M4 Prediction engine · M5 Insights · M6 Cloud sync | ✅ done |
 | Design refresh, dark theme, garden friend personality | ✅ done (v0.1.1) |
+| Notifications, rename to Petalli, new logo | ✅ done (v0.2.6) |
+| 36 accessories, Sakura and Aforne palettes, favourite lines, bigger friend on the flower | ✅ done (v0.2.9 “arròs”) |
 | M7 Production: installable PWA with offline service worker, app lock, performance, accessibility and security audits, cross-browser testing | next |
 
 ## Contact and security
