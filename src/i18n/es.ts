@@ -1,7 +1,7 @@
 import type { MessageKey } from './en';
 
 export const es: Record<MessageKey, string> = {
-  'app.name': 'Floue',
+  'app.name': 'Petalli',
   'app.tagline': 'Bonita, privada y personal <3',
 
   'nav.today': 'Hoy',
@@ -27,7 +27,7 @@ export const es: Record<MessageKey, string> = {
   'mascot.butterfly': 'Mariposa',
   'mascot.beetle': 'Escarabajo',
 
-  'onboarding.welcome': 'Bienvenida a Floue',
+  'onboarding.welcome': 'Bienvenida a Petalli',
   'onboarding.intro':
     'Tu ciclo, como una pequeña flor que crece contigo. Todo se queda en este dispositivo salvo que decidas lo contrario.',
   'onboarding.start': 'Empezar',
@@ -36,7 +36,7 @@ export const es: Record<MessageKey, string> = {
   'onboarding.lastPeriod.unsure': 'No estoy segura',
   'onboarding.length.title': '¿Cuánto suelen durar tus ciclos?',
   'onboarding.length.help':
-    'Opcional. Floue aprenderá tu propio ritmo a partir de lo que registres; esto es solo un punto de partida.',
+    'Opcional. Petalli aprenderá tu propio ritmo a partir de lo que registres; esto es solo un punto de partida.',
   'onboarding.length.unknown': 'Ni idea',
   'onboarding.length.range': '{min}–{max} días',
   'onboarding.mascot.title': 'Elige un amiguito para tu jardín',
@@ -63,9 +63,9 @@ export const es: Record<MessageKey, string> = {
   'today.late.note1':
     'Tu regla lleva 1 día de retraso respecto a la estimación. Los ciclos varían de forma natural y las estimaciones son solo eso.',
   'today.estimateNote':
-    'Estimaciones basadas en {count} ciclos registrados. Floue no es un método anticonceptivo ni una herramienta de diagnóstico.',
+    'Estimaciones basadas en {count} ciclos registrados. Petalli no es un método anticonceptivo ni una herramienta de diagnóstico.',
   'today.estimateNote0':
-    'Hasta que registres algunos ciclos, las estimaciones usan tu punto de partida. Floue no es un método anticonceptivo ni una herramienta de diagnóstico.',
+    'Hasta que registres algunos ciclos, las estimaciones usan tu punto de partida. Petalli no es un método anticonceptivo ni una herramienta de diagnóstico.',
 
   'confidence.low': 'Confianza baja',
   'confidence.medium': 'Confianza media',
@@ -91,10 +91,10 @@ export const es: Record<MessageKey, string> = {
 
   'settings.language': 'Idioma',
   'settings.privacy': 'Privacidad',
-  'settings.privacyBody': "Floue funciona totalmente sin conexión. Tus datos se guardan en este dispositivo. La sincronización en la nube es opcional y está desactivada salvo que la actives.",
+  'settings.privacyBody': "Petalli funciona totalmente sin conexión. Tus datos se guardan en este dispositivo. La sincronización en la nube es opcional y está desactivada salvo que la actives.",
   'settings.deleteAll': 'Borrar todos mis datos',
   'settings.deleteConfirm':
-    'Esto borra de forma permanente todo lo que Floue guarda en este dispositivo. ¿Continuar?',
+    'Esto borra de forma permanente todo lo que Petalli guarda en este dispositivo. ¿Continuar?',
   'settings.mascot': 'Amiguito del jardín',
   'settings.motion': 'Animaciones',
   'settings.motion.system': 'Según el sistema',
@@ -211,7 +211,7 @@ export const es: Record<MessageKey, string> = {
   'settings.import': 'Restaurar copia de seguridad',
   'settings.importConfirm': 'Restaurar reemplaza todos los datos de este dispositivo por los de la copia. ¿Continuar?',
   'settings.importDone': 'Copia restaurada.',
-  'settings.importError': 'Ese archivo no parece una copia de seguridad de Floue.',
+  'settings.importError': 'Ese archivo no parece una copia de seguridad de Petalli.',
   'evidence.lh': 'Estimación respaldada por tu test de LH positivo del {date}.',
   'evidence.bbt': 'Estimación respaldada por tu subida de temperatura desde el {date}.',
   'evidence.both': 'Estimación respaldada por tu test de LH ({lh}) y tu subida de temperatura ({bbt}).',
@@ -236,7 +236,7 @@ export const es: Record<MessageKey, string> = {
   'insights.period': 'Duración de la regla',
   'insights.variability.consistent': 'Tus ciclos son bastante regulares.',
   'insights.variability.some': 'Tus ciclos varían un poco de uno a otro.',
-  'insights.variability.variable': 'Tus ciclos varían bastante. Es algo común, y Floue amplía sus estimaciones para reflejarlo.',
+  'insights.variability.variable': 'Tus ciclos varían bastante. Es algo común, y Petalli amplía sus estimaciones para reflejarlo.',
   'insights.basedOn': 'Basado en {count} ciclos completos.',
   'insights.history': 'Historial de duración',
   'insights.historySub': 'Línea discontinua: tu duración habitual ({n} días)',
@@ -279,7 +279,7 @@ export const es: Record<MessageKey, string> = {
   'cloud.turnOn': "Activar la sincronización",
   'cloud.consentTitle': "Antes de activarla",
   'cloud.consent1': "Tus registros se cifran en este dispositivo antes de subirse y se guardan en la UE.",
-  'cloud.consent2': "La clave que los abre se guarda en tu cuenta de Floue en la nube y la protege tu inicio de sesión de Google. No es cifrado de extremo a extremo: quien opera Floue podría acceder técnicamente a ella.",
+  'cloud.consent2': "La clave que los abre se guarda en tu cuenta de Petalli en la nube y la protege tu inicio de sesión de Google. No es cifrado de extremo a extremo: quien opera Petalli podría acceder técnicamente a ella.",
   'cloud.consent3': "Mantén activada la verificación en dos pasos de tu cuenta de Google.",
   'cloud.consent4': "Puedes desactivar la sincronización y borrar la copia en la nube cuando quieras.",
   'cloud.agree': "Lo entiendo y acepto",
@@ -293,16 +293,16 @@ export const es: Record<MessageKey, string> = {
   'cloud.justNow': "ahora mismo",
   'cloud.pending': "{n} cambios pendientes de subir",
   'cloud.err.offline': "No tienes conexión. Los cambios se sincronizarán cuando vuelvas a estar en línea.",
-  'cloud.err.failed': "No se pudo sincronizar. Floue lo volverá a intentar en breve.",
+  'cloud.err.failed': "No se pudo sincronizar. Petalli lo volverá a intentar en breve.",
   'cloud.err.signin': "El inicio de sesión no se completó. Inténtalo de nuevo.",
   'cloud.err.mismatch': "Este dispositivo ya tiene datos de otra cuenta en la nube. Cierra sesión y usa esa cuenta, o borra antes todos los datos de este dispositivo.",
   'cloud.syncNow': "Sincronizar ahora",
   'cloud.signOut': "Cerrar sesión",
   'cloud.signOutHint': "Al cerrar sesión, tus datos se quedan en este dispositivo y en la nube.",
   'cloud.deleteCloud': "Borrar la copia en la nube",
-  'cloud.deleteCloudConfirm': "¿Borrar todo lo que Floue guardó en la nube? Tus datos en este dispositivo se mantienen. Se cerrará tu sesión.",
+  'cloud.deleteCloudConfirm': "¿Borrar todo lo que Petalli guardó en la nube? Tus datos en este dispositivo se mantienen. Se cerrará tu sesión.",
   'cloud.deleteAccount': "Borrar la cuenta en la nube",
-  'cloud.deleteAccountConfirm': "¿Borrar para siempre tu cuenta de Floue en la nube y todo su contenido? Tus datos en este dispositivo se mantienen. No se puede deshacer.",
+  'cloud.deleteAccountConfirm': "¿Borrar para siempre tu cuenta de Petalli en la nube y todo su contenido? Tus datos en este dispositivo se mantienen. No se puede deshacer.",
   'cloud.deleteFailed': "No funcionó. Revisa tu conexión e inténtalo de nuevo.",
 
   // Logo refresh: new friends, accessories, onboarding sync
@@ -320,9 +320,9 @@ export const es: Record<MessageKey, string> = {
   'eyewear.sunglasses': "Gafas de sol deportivas",
   'settings.scarf': "Bufanda",
   'settings.extras': "Extras",
-  'palette.floue': "Floue",
+  'palette.floue': "Petalli",
   'onboarding.sync.title': "¿Sincronizar tu jardín?",
-  'onboarding.sync.body': "Guarda una copia de tus registros y usa Floue en más de un dispositivo. ¿Ya usas Floue en otro sitio? Inicia sesión para traer aquí tus datos.",
+  'onboarding.sync.body': "Guarda una copia de tus registros y usa Petalli en más de un dispositivo. ¿Ya usas Petalli en otro sitio? Inicia sesión para traer aquí tus datos.",
   'onboarding.sync.skip': "Ahora no, solo en este dispositivo",
   'onboarding.sync.later': "Puedes activarlo cuando quieras en Ajustes.",
 
@@ -333,16 +333,16 @@ export const es: Record<MessageKey, string> = {
   'settings.theme.dark': "Oscuro",
 
   // Sign in from the welcome screen
-  'onboarding.haveAccount': "¿Ya usas Floue en otro dispositivo?",
+  'onboarding.haveAccount': "¿Ya usas Petalli en otro dispositivo?",
   'onboarding.signInGoogle': "Iniciar sesión con Google",
   'onboarding.restoring': "Buscando tu jardín…",
   'onboarding.signedInNew': "Sesión iniciada como {email}. Esta cuenta aún no tiene jardín, ¡vamos a plantar uno!",
 
   // About
-  'settings.about': "Acerca de Floue",
+  'settings.about': "Acerca de Petalli",
   'about.version': "Versión {version}",
   'about.contact': "¿Preguntas, ideas o algo que no funciona? Escríbeme en GitHub.",
-  'about.repo': "Floue en GitHub",
+  'about.repo': "Petalli en GitHub",
   'about.madeBy': "Hecho con cariño por {name}",
   'today.greetingMore': "Toca para otra frase",
   'app.pillHint': " (toca para saludar a tu amiguito del jardín)",
@@ -362,9 +362,9 @@ export const es: Record<MessageKey, string> = {
   'notify.type.streak': "Rachas",
   'notify.hint.streak': "Celebra cuando registras varios días seguidos",
   'notify.test': "Enviar una notificación de prueba",
-  'notify.privacy': "Para avisarte con Floue cerrada, las horas de los avisos de este dispositivo y sus mensajes cifrados se guardan en el servidor de Floue, sin vincularse a tu cuenta de Google. Solo este dispositivo puede leer los mensajes, pero las horas podrían dar pistas sobre las fechas de tu ciclo.",
-  'notify.iosInstall': "En iPhone y iPad, las notificaciones funcionan cuando Floue está en tu pantalla de inicio: toca Compartir, luego «Añadir a pantalla de inicio», y abre Floue desde el nuevo icono.",
+  'notify.privacy': "Para avisarte con Petalli cerrada, las horas de los avisos de este dispositivo y sus mensajes cifrados se guardan en el servidor de Petalli, sin vincularse a tu cuenta de Google. Solo este dispositivo puede leer los mensajes, pero las horas podrían dar pistas sobre las fechas de tu ciclo.",
+  'notify.iosInstall': "En iPhone y iPad, las notificaciones funcionan cuando Petalli está en tu pantalla de inicio: toca Compartir, luego «Añadir a pantalla de inicio», y abre Petalli desde el nuevo icono.",
   'notify.unsupported': "Este navegador no admite notificaciones. Prueba con Chrome, Edge, Firefox o Safari.",
-  'notify.denied': "Las notificaciones de Floue están bloqueadas. Permítelas en los ajustes del navegador o del sistema y vuelve a intentarlo.",
+  'notify.denied': "Las notificaciones de Petalli están bloqueadas. Permítelas en los ajustes del navegador o del sistema y vuelve a intentarlo.",
   'notify.failed': "No se pudieron activar las notificaciones. Revisa tu conexión y vuelve a intentarlo.",
 };

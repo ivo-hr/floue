@@ -1,4 +1,4 @@
--- Floue cloud schema v1
+-- Petalli cloud schema v1
 -- Run once in Supabase → SQL Editor (or `supabase db push`).
 --
 -- Design (see docs/SECURITY.md):

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { FloueDB } from '../db/db';
+import { PetalliDB } from '../db/db';
 import { createRepositories } from '../db/repositories';
 import { createBackup } from '../db/backup';
 import { aadFor, decryptJson, deriveKeys, encryptJson, generateDataKey, recordIdFor } from './crypto';
@@ -61,9 +61,9 @@ describe('merge rules', () => {
 });
 
 let n = 0;
-const dbs: FloueDB[] = [];
+const dbs: PetalliDB[] = [];
 function device(remote: MemoryRemote) {
-  const db = new FloueDB(`sync-test-${++n}`);
+  const db = new PetalliDB(`sync-test-${++n}`);
   dbs.push(db);
   return { db, repo: createRepositories(db), engine: createSyncEngine(db, remote) };
 }
@@ -185,7 +185,7 @@ describe('sync engine', () => {
 
   it('refuses to mix data from two accounts', async () => {
     const one = new MemoryRemote('user-1');
-    const db = new FloueDB(`sync-test-${++n}`);
+    const db = new PetalliDB(`sync-test-${++n}`);
     dbs.push(db);
     await createSyncEngine(db, one).sync();
     await expect(createSyncEngine(db, new MemoryRemote('user-2')).sync()).rejects.toBeInstanceOf(

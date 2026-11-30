@@ -1,4 +1,4 @@
-# Floue: security and privacy
+# Petalli: security and privacy
 
 Status: **v0.1.1**. Live on Netlify; optional cloud sync through Supabase and
 Google sign-in. Update this document whenever sync, auth, storage or hosting
@@ -8,7 +8,7 @@ changes.
 
 Please **don't open a public issue** for security problems. Report them
 privately through GitHub:
-<https://github.com/ivo-hr/floue/security/advisories/new>. Include steps to
+<https://github.com/ivo-hr/petalli/security/advisories/new>. Include steps to
 reproduce. You'll get a reply as soon as possible.
 
 ## What we protect
@@ -45,7 +45,7 @@ Device: works out when alerts are due, writes the message, encrypts it for
   │  push_register / push_set_schedule (random device id + secret, no account)
   ▼
 Supabase: push_devices (endpoint) + push_queue (send time, opaque bytes)
-  │  pg_cron every 10 min → floue-push Edge Function (signs VAPID, forwards bytes)
+  │  pg_cron every 10 min → petalli-push Edge Function (signs VAPID, forwards bytes)
   ▼
 Push service (Google / Apple / Mozilla / Microsoft) → the device decrypts and shows it
 ```

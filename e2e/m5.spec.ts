@@ -18,7 +18,7 @@ test('insights: summary, petal-bar history, patterns, changes', async ({ page },
   });
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome to Floue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Petalli' })).toBeVisible();
   await page.evaluate(async (logs) => {
     const db = await new Promise<IDBDatabase>((res) => {
       const r = indexedDB.open('floue');

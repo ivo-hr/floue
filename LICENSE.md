@@ -1,4 +1,4 @@
-Required Notice: Copyright (c) 2026 Enrique Juan Gamboa (Floue)
+Required Notice: Copyright (c) 2026 Enrique Juan Gamboa (Petalli)
 
 # PolyForm Noncommercial License 1.0.0
 

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/logo.webp" alt="Floue logo: a smiling ladybug peeking out from glossy rainbow balloon petals" width="200" />
+  <img src="public/logo.webp" alt="Petalli logo: a smiling ladybug peeking out from glossy rainbow balloon petals" width="200" />
 </p>
 
-<h1 align="center">Floue</h1>
+<h1 align="center">Petalli</h1>
 
 <p align="center"><em>Pretty, private and personal &lt;3</em></p>
 
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://floue-garden.netlify.app"><strong>Open Floue</strong></a> ·
+  <a href="https://petalli-garden.netlify.app"><strong>Open Petalli</strong></a> ·
   v0.1.1 · English &amp; Español
 </p>
 
@@ -19,7 +19,7 @@
 
 ## What it is
 
-Floue draws your cycle as a flower: **one petal per day**, coloured by phase,
+Petalli draws your cycle as a flower: **one petal per day**, coloured by phase,
 with a little garden friend sitting on today's petal.
 
 - **Filled petals:** any day you logged something is filled with colour.
@@ -30,7 +30,7 @@ At a glance you can tell what you've recorded from what is predicted.
 It works **fully offline**, with no account, no ads and no tracking.
 Optional, encrypted cloud sync lets you use it on more than one device.
 
-> **Floue is not a contraceptive or diagnostic tool.** Predictions are
+> **Petalli is not a contraceptive or diagnostic tool.** Predictions are
 > estimates with honest uncertainty, never medical advice.
 
 ## Features
@@ -83,7 +83,7 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 
 ### 🎨 Look and feel
 - **Themes:** light, dark, or follow the system.
-- **Palettes:** Floue (from the logo), Garden, Sunset, Ocean, Meadow and High
+- **Palettes:** Petalli (from the logo), Garden, Sunset, Ocean, Meadow and High
   contrast.
 - **Languages:** English and Spanish. The Spanish copy uses feminine forms.
 - **Accessible:** keyboard-navigable flower, screen-reader labels, a table
@@ -158,7 +158,7 @@ full beginner-friendly guide.
 
 ## Deploying
 
-Floue is a static single-page app. Its version comes from `package.json` and
+Petalli is a static single-page app. Its version comes from `package.json` and
 is shown in Settings → About.
 
 ```bash
@@ -184,7 +184,7 @@ src/
   i18n/         English and Spanish dictionaries
   sync/         encryption, merge rules, sync engine, Supabase adapter
 notify/ (src)  push encryption, alert schedule, messages, settings store
-supabase/       SQL migrations (sync + push), floue-push Edge Function, cron SQL
+supabase/       SQL migrations (sync + push), petalli-push Edge Function, cron SQL
 e2e/            Playwright specs
 design/         source artwork (logo)
 docs/           architecture, security, cloud setup, milestone log
@@ -208,25 +208,25 @@ docs/           architecture, security, cloud setup, milestone log
 ## Contact and security
 
 - **Questions, ideas or bugs:** open an issue at
-  <https://github.com/ivo-hr/floue/issues>.
+  <https://github.com/ivo-hr/petalli/issues>.
 - **Security problems:** please report them privately at
-  <https://github.com/ivo-hr/floue/security/advisories/new>, not in a public
+  <https://github.com/ivo-hr/petalli/security/advisories/new>, not in a public
   issue.
 
 ## License
 
-Copyright © 2026 Enrique Juan Gamboa (Floue).
+Copyright © 2026 Enrique Juan Gamboa (Petalli).
 
-Floue is licensed under the
+Petalli is licensed under the
 [PolyForm Noncommercial License 1.0.0](LICENSE.md). In short (the license
 text is what counts):
 
-- ✅ You may use, study and modify Floue, and build your own projects on it,
+- ✅ You may use, study and modify Petalli, and build your own projects on it,
   for **non-commercial** purposes: personal, hobby, research, education,
   charities and public institutions.
 - ✅ You may share it or your changes **free of charge**, as long as you keep
   the license and the credit line:
-  `Required Notice: Copyright (c) 2026 Enrique Juan Gamboa (Floue)`.
+  `Required Notice: Copyright (c) 2026 Enrique Juan Gamboa (Petalli)`.
 - ❌ You may **not** sell it or use it, or anything based on it, for
   commercial purposes.
 - ❌ You may not remove or change the author credit.

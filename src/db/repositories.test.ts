@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FloueDB } from './db';
+import { PetalliDB } from './db';
 import { createRepositories, detectLocale, toggleInList } from './repositories';
 
 let repo: ReturnType<typeof createRepositories>;
 
 beforeEach(async () => {
-  const db = new FloueDB(`test-${crypto.randomUUID()}`);
+  const db = new PetalliDB(`test-${crypto.randomUUID()}`);
   repo = createRepositories(db);
 });
 

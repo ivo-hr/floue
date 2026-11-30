@@ -114,7 +114,7 @@ export function notificationFor(
   return {
     title: `${opts.name} ${EMOJI[opts.kind] ?? '🌸'}`,
     body: line.replaceAll('{name}', opts.name).replaceAll('{days}', String(opts.days ?? 0)),
-    tag: `floue-${kind}`,
+    tag: `petalli-${kind}`,
     url: '/',
   };
 }

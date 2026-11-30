@@ -1,7 +1,7 @@
 /**
  * Timezone-safe calendar date helpers.
  *
- * Floue stores calendar days as ISO strings ("YYYY-MM-DD") interpreted in the
+ * Petalli stores calendar days as ISO strings ("YYYY-MM-DD") interpreted in the
  * user's local calendar. Arithmetic is done on UTC day numbers so DST shifts
  * can never produce off-by-one errors.
  */

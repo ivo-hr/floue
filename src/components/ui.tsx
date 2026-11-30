@@ -87,7 +87,7 @@ export function Chip({
   );
 }
 
-/** The Floue logo (from design/logo.png, exported to public/logo.webp). */
+/** The Petalli logo (from design/logo.png, exported to public/logo.webp). */
 export function Logo({ className }: { className?: string }) {
   return <img src="/logo.webp" alt="" aria-hidden="true" width={320} height={320} className={className} draggable={false} />;
 }

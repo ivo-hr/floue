@@ -1,6 +1,7 @@
 import { isIsoDate } from '../domain/dates';
 import type { CustomSymptom, CycleEvent, DailyLog, Preferences } from '../domain/types';
 
+// Stored identifier from when the app was called Floue: kept so existing backups still import.
 export const BACKUP_FORMAT = 'floue-backup';
 export const BACKUP_VERSION = 1;
 

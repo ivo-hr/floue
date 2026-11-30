@@ -42,6 +42,8 @@ export async function deriveKeys(dataKeyB64: string, version: number): Promise<S
   const raw = fromBase64(dataKeyB64);
   if (raw.length !== 32) throw new Error('Invalid data key');
   const base = await crypto.subtle.importKey('raw', raw, 'HKDF', false, ['deriveKey']);
+  // HKDF labels use the app's former name (Floue). Never change them: existing
+  // cloud data was encrypted with keys derived from these exact strings.
   const params = (info: string): HkdfParams => ({
     name: 'HKDF',
     hash: 'SHA-256',

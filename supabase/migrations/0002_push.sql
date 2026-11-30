@@ -1,4 +1,4 @@
--- Floue push notifications (Web Push)
+-- Petalli push notifications (Web Push)
 -- Run once in Supabase → SQL Editor, after 0001_init.sql.
 --
 -- Privacy design (see docs/SECURITY.md):

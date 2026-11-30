@@ -22,6 +22,7 @@ import { b64url, encryptPushPayload, fromB64url } from './webpush';
 const VAPID_PUBLIC = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 export const notifyConfigured = cloudConfigured && Boolean(VAPID_PUBLIC);
 
+// localStorage keys keep the app's former name (Floue) so existing devices keep their settings.
 const SETTINGS_KEY = 'floue.notify';
 const DEVICE_KEY = 'floue.pushDevice';
 const SCHEDULE_KEY = 'floue.pushScheduleHash';
@@ -94,7 +95,7 @@ function isStandalone(): boolean {
 
 /**
  * - Android and desktop browsers: supported in the browser.
- * - iPhone/iPad (iOS 16.4+): only once Floue is added to the Home Screen.
+ * - iPhone/iPad (iOS 16.4+): only once Petalli is added to the Home Screen.
  */
 export function notifySupport(): Support {
   const hasApis = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;

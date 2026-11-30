@@ -139,12 +139,12 @@ describe('export and restore', () => {
     const input = (await screen.findByTestId('restore-input')) as HTMLInputElement;
 
     fireEvent.change(input, { target: { files: [new File(['nope'], 'x.json')] } });
-    expect(await screen.findByRole('status')).toHaveTextContent('does not look like a Floue backup');
+    expect(await screen.findByRole('status')).toHaveTextContent('does not look like a Petalli backup');
 
     const confirm = window.confirm;
     window.confirm = () => true;
     fireEvent.change(input, {
-      target: { files: [new File([JSON.stringify(backup)], 'floue.json', { type: 'application/json' })] },
+      target: { files: [new File([JSON.stringify(backup)], 'petalli.json', { type: 'application/json' })] },
     });
     await waitFor(async () => expect((await repo.getLog('2026-10-01'))?.flow).toBe('heavy'));
     window.confirm = confirm;

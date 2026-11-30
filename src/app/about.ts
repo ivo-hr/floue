@@ -1,5 +1,5 @@
 /** Project facts shown in Settings → About. */
-export const REPO_URL = 'https://github.com/ivo-hr/floue';
+export const REPO_URL = 'https://github.com/ivo-hr/petalli';
 
 /** From package.json at build time (see vite.config.ts). */
 export const APP_VERSION: string = __APP_VERSION__;

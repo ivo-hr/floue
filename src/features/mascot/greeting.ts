@@ -19,7 +19,7 @@ export function timeOfDay(date: Date): TimeOfDay {
   return 'night';
 }
 
-/** Meteorological seasons, northern hemisphere (Floue's audience is in Europe for now). */
+/** Meteorological seasons, northern hemisphere (Petalli's audience is in Europe for now). */
 export function seasonOf(date: Date): Season {
   const m = date.getMonth();
   if (m >= 2 && m <= 4) return 'spring';

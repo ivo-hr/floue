@@ -158,10 +158,10 @@ describe('App', () => {
     await repo.savePrefs({ onboarded: true, locale: 'es' });
     window.history.replaceState(null, '', '/settings');
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Acerca de Floue' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Acerca de Petalli' })).toBeInTheDocument();
     expect(screen.getByTestId('app-version')).toHaveTextContent(/^Versión \d+\.\d+\.\d+$/);
-    const link = screen.getByRole('link', { name: 'Floue en GitHub' });
-    expect(link).toHaveAttribute('href', 'https://github.com/ivo-hr/floue');
+    const link = screen.getByRole('link', { name: 'Petalli en GitHub' });
+    expect(link).toHaveAttribute('href', 'https://github.com/ivo-hr/petalli');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByTestId('dedication')).toHaveTextContent('Para tí, R 💕');
     expect(screen.getByText('Hecho con cariño por ivo-hr 🐻')).toBeInTheDocument();

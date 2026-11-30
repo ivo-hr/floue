@@ -1,7 +1,7 @@
 /**
  * Web Push message encryption (RFC 8291, "aes128gcm"), done on the device.
  *
- * Floue encrypts each reminder for this browser's push subscription before it
+ * Petalli encrypts each reminder for this browser's push subscription before it
  * leaves the device, so the server only ever stores opaque bytes and a time.
  */
 

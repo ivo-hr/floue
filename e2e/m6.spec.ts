@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
  */
 test('cloud: consent, then Google sign-in starts with PKCE', async ({ page }, info) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome to Floue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Petalli' })).toBeVisible();
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((res) => {
       const r = indexedDB.open('floue');

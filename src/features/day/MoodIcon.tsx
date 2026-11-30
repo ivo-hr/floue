@@ -1,6 +1,6 @@
 import type { Mood } from '../../domain/types';
 
-/** Hand-drawn mood faces in Floue's pastel style. Decorative: always paired with a text label. */
+/** Hand-drawn mood faces in Petalli's pastel style. Decorative: always paired with a text label. */
 const FACE: Record<Mood, string> = {
   happy: '#ffe08a',
   calm: '#bfe8cf',

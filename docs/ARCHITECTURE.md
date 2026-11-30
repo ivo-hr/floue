@@ -1,8 +1,8 @@
-# Floue — Architecture
+# Petalli — Architecture
 
 > Pretty, private and personal <3
 
-This document is the technical foundation for Floue. It covers the architecture,
+This document is the technical foundation for Petalli. It covers the architecture,
 folder structure, data model, prediction-engine interface, privacy/security
 strategy and roadmap. It is kept up to date at the end of every milestone.
 
@@ -57,7 +57,7 @@ Key properties:
 ## 2. Directory structure
 
 ```
-floue/
+petalli/
 ├─ docs/                      ARCHITECTURE.md, SECURITY.md (threat model), milestone notes
 ├─ public/                    favicon, icons, manifest (M7)
 ├─ e2e/                       Playwright tests
@@ -97,7 +97,7 @@ All calendar dates are **local ISO date strings** (`"2026-11-27"`), never `Date`
 objects or UTC timestamps. This prevents the classic off-by-one bug when a
 timezone or DST changes. Timestamps (`updatedAt`) are epoch ms.
 
-### 3.2 Local schema (Dexie, IndexedDB `floue`)
+### 3.2 Local schema (Dexie, IndexedDB `floue`, the app's former name, kept for existing data)
 
 ```ts
 type Flow = 'none' | 'spotting' | 'light' | 'medium' | 'heavy';
@@ -305,7 +305,7 @@ Full threat model: [`docs/SECURITY.md`](SECURITY.md). Summary:
   technically read the key. Merge rules: per field for daily logs, latest
   wins for everything else. Code lives in `src/sync/` (crypto, merge, engine,
   Supabase adapter, manager); details in SECURITY.md and MILESTONES.md.
-* IndexedDB is **not** encrypted by Floue at rest in M1–M5. It relies on OS
+* IndexedDB is **not** encrypted by Petalli at rest in M1–M5. It relies on OS
   disk encryption and the browser profile's isolation. An optional app lock
   (passcode → WebAuthn/PRF where available) is considered for M7 and
   documented as a limitation until then.

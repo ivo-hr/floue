@@ -74,11 +74,11 @@ export function DataSection() {
 
   const exportJson = async () => {
     const backup = await repo.exportBackup();
-    downloadFile(`floue-backup-${stamp}.json`, JSON.stringify(backup, null, 2), 'application/json');
+    downloadFile(`petalli-backup-${stamp}.json`, JSON.stringify(backup, null, 2), 'application/json');
   };
   const exportCsv = async () => {
     // BOM so spreadsheet apps detect UTF-8 (accents, emoji).
-    downloadFile(`floue-${stamp}.csv`, '﻿' + (await repo.exportCsv()), 'text/csv;charset=utf-8');
+    downloadFile(`petalli-${stamp}.csv`, '﻿' + (await repo.exportCsv()), 'text/csv;charset=utf-8');
   };
   const onFile = async (file: File) => {
     setStatus(null);

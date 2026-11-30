@@ -6,7 +6,7 @@ import { CHARACTERS, FLYING, MascotDefs, type FaceMood } from './characters';
 /** happy = ^‿^ eyes (after logging, when tapped, while walking). */
 export type MascotMood = 'idle' | 'sleeping' | 'crawling' | 'happy';
 
-/** Floue's mascot is decorative only and never conveys medical information. */
+/** Petalli's mascot is decorative only and never conveys medical information. */
 export function isSleepyHour(date: Date = new Date()): boolean {
   const h = date.getHours();
   return h >= 22 || h < 7;

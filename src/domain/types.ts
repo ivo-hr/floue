@@ -106,6 +106,7 @@ export interface MascotLook {
   name?: string;
 }
 
+// 'floue' is the stored id of the default palette (shown as "Petalli"); kept for saved preferences.
 export const PALETTE_IDS = ['floue', 'garden', 'sunset', 'ocean', 'meadow', 'contrast'] as const;
 export type PaletteId = (typeof PALETTE_IDS)[number];
 

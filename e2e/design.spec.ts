@@ -9,7 +9,7 @@ function iso(daysAgo: number): string {
 /** Two past cycles with flow, plus non-flow entries on days whose phase is estimated. */
 async function seed(page: Page, theme?: 'dark') {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome to Floue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Petalli' })).toBeVisible();
   await page.evaluate(
     async ({ days, theme }) => {
       const db = await new Promise<IDBDatabase>((res) => {
@@ -69,7 +69,7 @@ test('dark theme across the app', async ({ page }, info) => {
 test('welcome screen offers Google sign-in (system dark)', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome to Floue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Petalli' })).toBeVisible();
   const signIn = page.getByRole('button', { name: 'Sign in with Google' });
   if (!(await signIn.isVisible())) test.skip(true, 'build without a cloud project');
   await page.screenshot({ path: info.outputPath('66-welcome-dark.png'), fullPage: true });

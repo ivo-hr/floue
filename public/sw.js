@@ -1,4 +1,4 @@
-/* Floue service worker: shows push notifications from your garden friend.
+/* Petalli service worker: shows push notifications from your garden friend.
  * Messages arrive end-to-end encrypted for this browser; the browser decrypts
  * them before this handler runs. No caching here (offline support is M7). */
 
@@ -12,11 +12,11 @@ self.addEventListener('push', (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : '' };
   }
-  const title = data.title || 'Floue 🌸';
+  const title = data.title || 'Petalli 🌸';
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || '',
-      tag: data.tag || 'floue',
+      tag: data.tag || 'petalli',
       icon: '/icon-192.png',
       data: { url: data.url || '/' },
     }),

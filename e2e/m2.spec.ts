@@ -9,7 +9,7 @@ function iso(daysAgo: number): string {
 /** Seeds IndexedDB directly (after the app has created the schema). */
 async function seed(page: Page, prefs: object, logs: object[]) {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome to Floue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Petalli' })).toBeVisible();
   await page.evaluate(
     async ({ prefs, logs }) => {
       const db = await new Promise<IDBDatabase>((res, rej) => {

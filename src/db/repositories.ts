@@ -17,7 +17,7 @@ import {
   type EngineInput,
 } from '../domain/engine';
 import { createBackup, toCsv, type Backup } from './backup';
-import { db as defaultDb, type FloueDB, type SyncKind } from './db';
+import { db as defaultDb, type PetalliDB, type SyncKind } from './db';
 
 export type LogPatch = Partial<Omit<DailyLog, 'date' | 'updatedAt' | 'rev'>>;
 
@@ -51,7 +51,7 @@ export function newId(): string {
 
 /** Records a local change for the next upload (call inside the write transaction). */
 export async function markPending(
-  db: FloueDB,
+  db: PetalliDB,
   kind: SyncKind,
   localId: string,
   deletedAt?: number,
@@ -68,7 +68,7 @@ export async function markPending(
 
 /** Stamps the edit time of the given log fields (call inside the write transaction). */
 export async function touchLogFields(
-  db: FloueDB,
+  db: PetalliDB,
   date: string,
   fields: readonly string[],
   at: number,
@@ -80,7 +80,7 @@ export async function touchLogFields(
 }
 
 /** Every table, for whole-database operations. */
-export function allTables(db: FloueDB) {
+export function allTables(db: PetalliDB) {
   return [
     db.dailyLogs,
     db.cycleEvents,
@@ -95,7 +95,7 @@ export function allTables(db: FloueDB) {
 }
 
 /** Deletes the period starts on a date, leaving tombstones for sync (inside a transaction). */
-async function deleteEventsOn(db: FloueDB, date: string): Promise<void> {
+async function deleteEventsOn(db: PetalliDB, date: string): Promise<void> {
   const events = await db.cycleEvents.where('date').equals(date).toArray();
   const now = Date.now();
   for (const e of events) {
@@ -122,7 +122,7 @@ export function defaultPreferences(locale: Locale = 'en'): Preferences {
   };
 }
 
-export function createRepositories(db: FloueDB = defaultDb) {
+export function createRepositories(db: PetalliDB = defaultDb) {
   return {
     db,
 

@@ -56,7 +56,7 @@ export interface SyncState {
   consentAt?: number;
 }
 
-export class FloueDB extends Dexie {
+export class PetalliDB extends Dexie {
   dailyLogs!: EntityTable<DailyLog, 'date'>;
   cycleEvents!: EntityTable<CycleEvent, 'id'>;
   customSymptoms!: EntityTable<CustomSymptom, 'id'>;
@@ -67,6 +67,7 @@ export class FloueDB extends Dexie {
   syncRecords!: EntityTable<SyncRecord, 'key'>;
   syncState!: EntityTable<SyncState, 'id'>;
 
+  // 'floue' is the app's former name; renaming the database would orphan everyone's local data.
   constructor(name = 'floue') {
     super(name);
     this.version(1).stores({
@@ -87,4 +88,4 @@ export class FloueDB extends Dexie {
   }
 }
 
-export const db = new FloueDB();
+export const db = new PetalliDB();

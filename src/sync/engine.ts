@@ -1,5 +1,5 @@
 import type { CustomSymptom, CycleEvent, DailyLog, Preferences } from '../domain/types';
-import type { FloueDB, PendingChange, SyncKey, SyncKind, SyncState } from '../db/db';
+import type { PetalliDB, PendingChange, SyncKey, SyncKind, SyncState } from '../db/db';
 import { markPending, newId } from '../db/repositories';
 import {
   aadFor,
@@ -50,7 +50,7 @@ const INSERT_CHUNK = 100;
 const OVERLAP = 200;
 const MAX_ROUNDS = 4;
 
-export function createSyncEngine(db: FloueDB, remote: RemoteStore) {
+export function createSyncEngine(db: PetalliDB, remote: RemoteStore) {
   let keys: SyncKeys | null = null;
 
   async function getState(): Promise<SyncState> {

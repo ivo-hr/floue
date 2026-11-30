@@ -1,4 +1,4 @@
-// Floue push sender (Supabase Edge Function, Deno).
+// Petalli push sender (Supabase Edge Function, Deno).
 //
 // Called every ~10 minutes by pg_cron. Takes due reminders from the queue and
 // hands them to the browser vendors' push services. Messages are already
@@ -8,7 +8,7 @@
 // Secrets (Supabase → Edge Functions → Secrets):
 //   VAPID_PUBLIC_KEY   base64url, from `npx web-push generate-vapid-keys`
 //   VAPID_PRIVATE_KEY  base64url (the private one: never in the app or repo)
-//   VAPID_SUBJECT      e.g. https://flowe-garden.netlify.app
+//   VAPID_SUBJECT      e.g. https://petalli-garden.netlify.app
 //   CRON_SECRET        random string; the cron job sends it as x-cron-secret
 // Provided automatically: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 //
@@ -91,7 +91,7 @@ async function handle(req: Request): Promise<Response> {
   const vapid = {
     publicKey: env('VAPID_PUBLIC_KEY'),
     privateKey: env('VAPID_PRIVATE_KEY'),
-    subject: env('VAPID_SUBJECT') || 'https://github.com/ivo-hr/floue',
+    subject: env('VAPID_SUBJECT') || 'https://github.com/ivo-hr/petalli',
   };
   const due = (await rpc('push_take_due', { p_limit: 200 })) as Due[];
   let sent = 0;

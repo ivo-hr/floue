@@ -1,33 +1,33 @@
-# Setting up Floue online (Netlify + Supabase + Google sign-in)
+# Setting up Petalli online (Netlify + Supabase + Google sign-in)
 
 This guide assumes you have **never used Netlify, Supabase or Google Cloud**.
 Follow the parts in order. Each one builds on the previous. Plan for about
 **45–60 minutes** the first time.
 
 Nothing here costs money. All three services have a free tier, and none of
-them asks for a card for what Floue needs.
+them asks for a card for what Petalli needs.
 
 ---
 
 ## What each service does (30-second version)
 
-| Service | What it is | What Floue uses it for |
+| Service | What it is | What Petalli uses it for |
 |---|---|---|
-| **Netlify** | A host for websites | Puts Floue online at an address like `https://floue-yourname.netlify.app`, so it opens on any phone or computer. |
+| **Netlify** | A host for websites | Puts Petalli online at an address like `https://petalli-yourname.netlify.app`, so it opens on any phone or computer. |
 | **Supabase** | A database plus login system | Stores the **encrypted** cloud copy of your data so it can sync between devices. |
-| **Google Cloud** | Google's developer console | Lets people use **"Sign in with Google"**. Supabase does the sign-in; Google just has to know Floue exists. |
+| **Google Cloud** | Google's developer console | Lets people use **"Sign in with Google"**. Supabase does the sign-in; Google just has to know Petalli exists. |
 
 How they connect:
 
 ```
- Phone / laptop ──opens──▶ Netlify (the Floue app)
+ Phone / laptop ──opens──▶ Netlify (the Petalli app)
        │
-       └─ "Sign in with Google" ─▶ Google ─▶ Supabase ─▶ back to the Floue app
+       └─ "Sign in with Google" ─▶ Google ─▶ Supabase ─▶ back to the Petalli app
                                                   │
                                        encrypted records live here
 ```
 
-Floue still works **fully offline without any of this**. Cloud sync is
+Petalli still works **fully offline without any of this**. Cloud sync is
 optional, for each person who uses the app.
 
 ---
@@ -35,13 +35,13 @@ optional, for each person who uses the app.
 ## Words you'll see
 
 * **Dashboard / console:** the website where you manage a service.
-* **Project:** one "thing" inside a service. You'll create one Floue project
+* **Project:** one "thing" inside a service. You'll create one Petalli project
   in each of Netlify, Supabase and Google Cloud.
 * **Terminal:** the command window. On Windows, open **PowerShell**: press
-  Start, type `PowerShell`, press Enter. Then go to the Floue folder:
+  Start, type `PowerShell`, press Enter. Then go to the Petalli folder:
 
   ```powershell
-  cd C:\Users\EnriqueJuanGamboa\Documents\Floue
+  cd C:\Users\EnriqueJuanGamboa\Documents\Petalli
   ```
 
 * **Keys:** long strings of characters that identify your project. Some are
@@ -60,7 +60,7 @@ optional, for each person who uses the app.
 
 ## Before you start: write down your values
 
-Keep a note open (a plain text file outside the Floue folder, or your
+Keep a note open (a plain text file outside the Petalli folder, or your
 password manager) and fill it in as you go:
 
 ```
@@ -76,7 +76,7 @@ Database password:      (store in password manager only)
 
 ---
 
-# Part 1 — Put Floue online with Netlify (≈15 min)
+# Part 1 — Put Petalli online with Netlify (≈15 min)
 
 We do this first because Google and Supabase both need to know the app's web
 address.
@@ -90,7 +90,7 @@ option for later.)
 1. Go to <https://app.netlify.com/signup>.
 2. Sign up with **email** (or with Google, either is fine).
 3. If it asks questions about your team or what you're building, answer
-   anything. It asks for a **team name**: use something like `Floue`.
+   anything. It asks for a **team name**: use something like `Petalli`.
 4. If it pushes you to "import from Git" or try a template, **skip / close
    it**. We'll create the site from the terminal.
 
@@ -99,7 +99,7 @@ option for later.)
 
 ### 1.2 Log the terminal in to Netlify
 
-In PowerShell, in the Floue folder:
+In PowerShell, in the Petalli folder:
 
 ```powershell
 npx netlify-cli login
@@ -131,10 +131,10 @@ It asks a few questions the first time. Answer them like this:
 |---|---|
 | *This folder isn't linked to a project yet. What would you like to do?* | **Create & configure a new project** (use the arrow keys, then Enter) |
 | *Team* | your team |
-| *Project name* (or *Site name*) | something unique, e.g. `floue-yourname`. This becomes `https://floue-yourname.netlify.app`. Lower-case letters, numbers and dashes only. |
+| *Project name* (or *Site name*) | something unique, e.g. `petalli-yourname`. This becomes `https://petalli-yourname.netlify.app`. Lower-case letters, numbers and dashes only. |
 | *Publish directory* (only if it asks) | `dist` |
 
-At the end it prints **Production URL: https://floue-yourname.netlify.app**.
+At the end it prints **Production URL: https://petalli-yourname.netlify.app**.
 ➜ Write it in your note as **Netlify site address**.
 
 It also creates a hidden `.netlify` folder that remembers which site this
@@ -142,7 +142,7 @@ folder belongs to. It is git-ignored, so leave it alone.
 
 ### 1.5 Check it
 
-Open the Production URL on your phone and computer. You should see Floue's
+Open the Production URL on your phone and computer. You should see Petalli's
 onboarding. Data you enter there lives only in that browser, as it does
 locally.
 
@@ -161,20 +161,20 @@ npx netlify-cli deploy --prod
 
 1. Go to <https://supabase.com/dashboard/sign-up>.
 2. Sign up with **email** (or GitHub). Confirm your email if asked.
-3. It asks you to create an **organization**: name `Floue`, type
+3. It asks you to create an **organization**: name `Petalli`, type
    **Personal**, plan **Free**.
 
 ### 2.2 Create the project
 
 1. Click **New project**.
 2. Fill in:
-   * **Organization:** Floue
-   * **Project name:** `floue`
+   * **Organization:** Petalli
+   * **Project name:** `petalli`
    * **Database password:** click **Generate a password**, then **copy it into
      your password manager**. You won't need it for the app, but you can't see
      it again.
    * **Region:** choose an **EU** region, e.g. **Central EU (Frankfurt)** or
-     **West EU (Ireland)**. This matters for privacy law (GDPR): Floue stores
+     **West EU (Ireland)**. This matters for privacy law (GDPR): Petalli stores
      health data, so it should stay in the EU.
    * If you see options like *Enable Data API* or *Enable automatic RLS*,
      leave them at their defaults (Data API **on**).
@@ -183,7 +183,7 @@ npx netlify-cli deploy --prod
 
 ### 2.3 Create the tables (copy-paste the migration)
 
-The file `supabase/migrations/0001_init.sql` in the Floue folder contains
+The file `supabase/migrations/0001_init.sql` in the Petalli folder contains
 everything the database needs: three tables, the privacy rules (only you can
 see your own rows) and the delete-my-data functions.
 
@@ -237,9 +237,9 @@ Supabase, so you can double-check it there.)
 
 ---
 
-# Part 3 — Tell Google about Floue (≈15 min)
+# Part 3 — Tell Google about Petalli (≈15 min)
 
-Google needs to register Floue as an app before it shows the "Sign in with
+Google needs to register Petalli as an app before it shows the "Sign in with
 Google" window. You'll get a **Client ID** (public) and a **Client secret**
 (private).
 
@@ -250,15 +250,15 @@ Google" window. You'll get a **Client ID** (public) and a **Client secret**
 ### 3.1 Open Google Cloud and create a project
 
 1. Go to <https://console.cloud.google.com/> and sign in with the Google
-   account you want to **own** Floue. A personal account is fine.
+   account you want to **own** Petalli. A personal account is fine.
 2. If it's your first time, accept the terms (country and agreement). No
    billing account or card is needed for sign-in.
 3. Top bar: click the **project picker** (it might say *Select a project*) →
    **New project**.
-   * **Project name:** `Floue`
+   * **Project name:** `Petalli`
    * **Location / Organization:** leave as is (*No organization* is fine).
-   * Click **Create**, wait a few seconds, then select the new **Floue**
-     project in the picker. Make sure the top bar says **Floue**.
+   * Click **Create**, wait a few seconds, then select the new **Petalli**
+     project in the picker. Make sure the top bar says **Petalli**.
 
 ### 3.2 Set up the consent screen (what people see when they sign in)
 
@@ -266,7 +266,7 @@ Google" window. You'll get a **Client ID** (public) and a **Client secret**
    consoles take you to **Google Auth Platform**.
 2. If you see **Get started**, click it and fill the wizard:
    1. **App information:**
-      * **App name:** `Floue`
+      * **App name:** `Petalli`
       * **User support email:** pick your email
       * → **Next**
    2. **Audience:** choose **External**. (Internal only exists for company
@@ -279,11 +279,11 @@ Google" window. You'll get a **Client ID** (public) and a **Client secret**
      days. We can add one at launch.
    * **Authorized domains** → **Add domain**:
      * `abcdefghijklmnop.supabase.co` (your project ref + `.supabase.co`)
-     * `floue-yourname.netlify.app` (your Netlify address, without `https://`)
+     * `petalli-yourname.netlify.app` (your Netlify address, without `https://`)
    * Leave the home page and privacy policy links empty for now. They're
      needed for the public launch (Milestone 7).
    * **Save**
-4. **Data Access** (left menu): you don't need to add anything. Floue only
+4. **Data Access** (left menu): you don't need to add anything. Petalli only
    uses the basic `openid`, `email` and `profile` permissions, which Google
    includes automatically. **Don't add other scopes.**
 5. **Audience** (left menu):
@@ -293,7 +293,7 @@ Google" window. You'll get a **Client ID** (public) and a **Client secret**
      these people can sign in** (up to 100).
    * **Save**
 
-> When Floue goes public (M7) you'll click **Publish app** here. With only
+> When Petalli goes public (M7) you'll click **Publish app** here. With only
 > the basic scopes and no logo, Google normally doesn't require a review.
 
 ### 3.3 Create the OAuth client (this produces the Client ID and secret)
@@ -302,10 +302,10 @@ Google" window. You'll get a **Client ID** (public) and a **Client secret**
    credentials → OAuth client ID**).
 2. Click **+ Create client**.
 3. **Application type:** **Web application**.
-4. **Name:** `Floue web`.
+4. **Name:** `Petalli web`.
 5. **Authorized JavaScript origins** → **+ Add URI**, then add both
    (exactly, with no slash at the end):
-   * `https://floue-yourname.netlify.app`
+   * `https://petalli-yourname.netlify.app`
    * `http://localhost:5173` (for testing on your computer; note it's
      `http`, not `https`)
 6. **Authorized redirect URIs** → **+ Add URI**, then add **only** your
@@ -321,7 +321,7 @@ Google" window. You'll get a **Client ID** (public) and a **Client secret**
    * **Client secret** (starts with `GOCSPX-`). ➜ Copy it **straight into
      your password manager**. Google may only show it **once**. You can
      click **Download JSON** as a backup, but keep that file **outside** the
-     Floue folder.
+     Petalli folder.
    * If you lose the secret, open the client → **Add secret** to create a
      new one.
 
@@ -348,17 +348,17 @@ fails right after setup, wait and try again before changing things.
 ### 4.2 Tell Supabase where to send people back
 
 1. **Authentication** → **URL Configuration**.
-2. **Site URL:** `https://floue-yourname.netlify.app` → **Save**.
+2. **Site URL:** `https://petalli-yourname.netlify.app` → **Save**.
 3. **Redirect URLs** → **Add URL**. Add both, one at a time, including the
    `/**` at the end:
-   * `https://floue-yourname.netlify.app/**`
+   * `https://petalli-yourname.netlify.app/**`
    * `http://localhost:5173/**`
 4. Save.
 
 ### 4.3 Tidy up (optional, recommended)
 
 * **Authentication → Sign In / Providers → Email:** switch **off** *Enable
-  Email provider* (and phone, if on). Floue only uses Google, so fewer ways
+  Email provider* (and phone, if on). Petalli only uses Google, so fewer ways
   in means fewer ways to attack.
 * **Authentication → Sign In / Providers**, under *User Signups*: keep
   **Allow new users to sign up** **on**. Otherwise nobody can create a cloud
@@ -366,13 +366,13 @@ fails right after setup, wait and try again before changing things.
 
 ---
 
-# Part 5 — Give Floue the two public values (≈2 min)
+# Part 5 — Give Petalli the two public values (≈2 min)
 
 The app needs only the **Project URL** and the **publishable key**.
 
 ### 5.1 On your computer
 
-1. In the Floue folder, make a copy of `.env.example` and name it
+1. In the Petalli folder, make a copy of `.env.example` and name it
    **`.env.local`**. In PowerShell:
 
    ```powershell
@@ -447,14 +447,14 @@ removes the account too. None of these touch the data on the device.
 
 # Part 7 — Notifications (≈25 min)
 
-Notifications reach phones and computers even when Floue is closed. Floue
+Notifications reach phones and computers even when Petalli is closed. Petalli
 uses **Web Push**, the standard behind notifications on every platform:
 
 | Platform | Works? | Notes |
 |---|---|---|
-| Android (Chrome, Edge, Firefox, Samsung Internet) | ✅ | In the browser. Installing Floue to the home screen is optional. |
+| Android (Chrome, Edge, Firefox, Samsung Internet) | ✅ | In the browser. Installing Petalli to the home screen is optional. |
 | Windows, macOS, Linux (Chrome, Edge, Firefox, Safari) | ✅ | In the browser. |
-| iPhone and iPad (iOS/iPadOS 16.4 or newer) | ✅ | **Only after "Add to Home Screen"**, opening Floue from that icon. Settings explains this to people. |
+| iPhone and iPad (iOS/iPadOS 16.4 or newer) | ✅ | **Only after "Add to Home Screen"**, opening Petalli from that icon. Settings explains this to people. |
 
 How it works:
 1. The device decides when each alert is due and writes the message.
@@ -467,9 +467,9 @@ How it works:
 ### 7.1 Make the push keys (VAPID)
 
 The app and the server need a key pair to prove to the push services that
-the messages really come from Floue.
+the messages really come from Petalli.
 
-1. In PowerShell, in the Floue folder:
+1. In PowerShell, in the Petalli folder:
 
    ```powershell
    npx web-push generate-vapid-keys
@@ -477,7 +477,7 @@ the messages really come from Floue.
 
    It prints a **Public Key** and a **Private Key**.
 2. Save the **Private Key** in your password manager. **It's a secret:** never
-   put it in the Floue folder or send it in a chat.
+   put it in the Petalli folder or send it in a chat.
 3. Open `.env.local` and add the **Public Key** (it's public by design):
 
    ```
@@ -500,15 +500,15 @@ the messages really come from Floue.
 ### 7.4 Create the sender function
 
 1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
-2. **Function name:** `floue-push` (exactly).
+2. **Function name:** `petalli-push` (exactly).
 3. Delete the example code. Paste the whole of
-   `supabase/functions/floue-push/index.ts`.
+   `supabase/functions/petalli-push/index.ts`.
 4. Click **Deploy function**.
 5. Open the function's **Details / Settings** and turn **"Verify JWT"** (also
    called "Enforce JWT verification") **off**. A secret checked inside the
    function protects it instead (next step).
 6. Copy the function URL shown there. It looks like
-   `https://abcdefghijklmnop.supabase.co/functions/v1/floue-push`.
+   `https://abcdefghijklmnop.supabase.co/functions/v1/petalli-push`.
 
 ### 7.5 Give the function its secrets
 
@@ -519,14 +519,14 @@ the messages really come from Floue.
    |---|---|
    | `VAPID_PUBLIC_KEY` | the Public Key from 7.1 |
    | `VAPID_PRIVATE_KEY` | the Private Key from 7.1 |
-   | `VAPID_SUBJECT` | `https://flowe-garden.netlify.app` (your site address) |
+   | `VAPID_SUBJECT` | `https://petalli-garden.netlify.app` (your site address) |
    | `CRON_SECRET` | a long random password, e.g. 40 characters from your password manager. Save it: you'll paste it once more in 7.6 |
 
 2. Save.
 
 ### 7.6 Start the 10-minute timer
 
-1. Open `supabase/push_cron.sql` from the Floue folder.
+1. Open `supabase/push_cron.sql` from the Petalli folder.
 2. Replace the two placeholders:
    * `YOUR-PROJECT-REF` → your project ref (the function URL from 7.4);
    * `PASTE-THE-SAME-CRON_SECRET…` → the `CRON_SECRET` from 7.5.
@@ -538,17 +538,17 @@ the messages really come from Floue.
    from cron.job_run_details order by start_time desc limit 5;
    ```
 
-   You want `succeeded`. In **Edge Functions → floue-push → Logs**, each run
+   You want `succeeded`. In **Edge Functions → petalli-push → Logs**, each run
    returns something like `{"due":0,"sent":0,...}`.
 
 ### 7.7 Publish and try it
 
 1. Build and publish (Part 1.5).
-2. **On Android or a computer:** open Floue → **Settings → Notifications** →
+2. **On Android or a computer:** open Petalli → **Settings → Notifications** →
    switch on **Turn on notifications**. Allow when the browser asks. Then tap
    **Send a test notification**.
-3. **On iPhone/iPad:** open Floue in Safari → **Share** → **Add to Home
-   Screen** → open Floue from the new icon. Then go to Settings →
+3. **On iPhone/iPad:** open Petalli in Safari → **Share** → **Add to Home
+   Screen** → open Petalli from the new icon. Then go to Settings →
    Notifications as above.
 4. Real alerts arrive from 9:00 on their day: 3 days before the estimated
    period, on the day, 3 days late, when the fertile window opens, and on the
@@ -559,10 +559,10 @@ the messages really come from Floue.
 | What you see | Fix |
 |---|---|
 | The **Notifications** card doesn't appear in Settings | `VITE_VAPID_PUBLIC_KEY` is missing from `.env.local`. Add it, rebuild and republish. |
-| "Notifications are blocked" | The permission was denied. Allow it in the browser's site settings (or iOS Settings → Notifications → Floue), then switch it on again. |
+| "Notifications are blocked" | The permission was denied. Allow it in the browser's site settings (or iOS Settings → Notifications → Petalli), then switch it on again. |
 | The test notification works, but scheduled ones never come | Check 7.6 (`cron.job_run_details`) and the function logs. A `401` means `CRON_SECRET` differs between 7.5 and 7.6. |
 | Function logs show `403` from a push service | `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` don't match the key in `.env.local`. They must all come from the same 7.1 run. |
-| iPhone: no switch, only the "Add to Home Screen" note | Expected in Safari tabs. Open Floue from the Home Screen icon (iOS 16.4+). |
+| iPhone: no switch, only the "Add to Home Screen" note | Expected in Safari tabs. Open Petalli from the Home Screen icon (iOS 16.4+). |
 | Nothing at night | By design: alerts are delivered from 9:00 local time. |
 
 ---
@@ -582,21 +582,21 @@ the messages really come from Floue.
 - [ ] Redirect URLs include `https://….netlify.app/**` and `http://localhost:5173/**`
 
 **Google**
-- [ ] Project `Floue` selected
-- [ ] Consent screen: External, app name Floue, **no logo**
+- [ ] Project `Petalli` selected
+- [ ] Consent screen: External, app name Petalli, **no logo**
 - [ ] Authorized domains: `….supabase.co` and `….netlify.app`
 - [ ] You (and testers) added as **Test users**
 - [ ] Web client: JavaScript origins = Netlify address + `http://localhost:5173`
 - [ ] Web client: redirect URI = the Supabase **callback URL** (and nothing else)
 - [ ] Client secret stored in a password manager only
 
-**Floue**
+**Petalli**
 - [ ] `.env.local` contains the Project URL and the **publishable/anon** key (not secret/service_role)
 
 **Notifications (Part 7)**
 - [ ] `.env.local` has `VITE_VAPID_PUBLIC_KEY`; the private key is only in Supabase secrets and your password manager
 - [ ] `0002_push.sql` ran; pg_cron and pg_net are on
-- [ ] `floue-push` function deployed with "Verify JWT" off and the four secrets set
+- [ ] `petalli-push` function deployed with "Verify JWT" off and the four secrets set
 - [ ] `push_cron.sql` ran; `cron.job_run_details` shows `succeeded`
 
 ---
@@ -606,9 +606,9 @@ the messages really come from Floue.
 | What you see | Most likely cause | Fix |
 |---|---|---|
 | `npx netlify` does something odd or says "command not found" | Wrong package name | Use `npx netlify-cli …` |
-| Netlify site shows **"Page not found"** when you reload on `/calendar` | The redirect rule wasn't applied | Make sure you ran the deploy from the Floue folder (where `netlify.toml` is) |
+| Netlify site shows **"Page not found"** when you reload on `/calendar` | The redirect rule wasn't applied | Make sure you ran the deploy from the Petalli folder (where `netlify.toml` is) |
 | Google: **"Error 400: redirect_uri_mismatch"** | The Google redirect URI doesn't match Supabase's callback URL exactly | Copy the Callback URL from Supabase → Google provider into Google → Client → Authorized redirect URIs. Check `https`, and no trailing slash or space. |
-| Google: **"Access blocked: Floue has not completed the Google verification process"** or *"…can only be used by test users"* | Your account isn't a test user | Google Auth Platform → Audience → Test users → add your Gmail |
+| Google: **"Access blocked: Petalli has not completed the Google verification process"** or *"…can only be used by test users"* | Your account isn't a test user | Google Auth Platform → Audience → Test users → add your Gmail |
 | Google: **"This app isn't verified"** warning | Normal while in Testing | Click **Continue**. It goes away after publishing (M7). |
 | After signing in you land on **localhost** while using the Netlify site (or the reverse) | That address isn't in Supabase's Redirect URLs | Part 4.2: add it with `/**` |
 | Sign-in loops or fails right after setup | Google changes are still applying | Wait 5–30 minutes |

@@ -15,7 +15,7 @@ test('evidence-backed ovulation estimate and prediction transparency', async ({ 
   logs.push({ date: iso(1), lhTest: 'positive', updatedAt: 0, rev: 1 }); // this cycle's surge (day 17)
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome to Floue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Petalli' })).toBeVisible();
   await page.evaluate(async (logs) => {
     const db = await new Promise<IDBDatabase>((res) => {
       const r = indexedDB.open('floue');

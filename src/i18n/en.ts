@@ -1,5 +1,5 @@
 export const en = {
-  'app.name': 'Floue',
+  'app.name': 'Petalli',
   'app.tagline': 'Pretty, private and personal <3',
 
   'nav.today': 'Today',
@@ -25,7 +25,7 @@ export const en = {
   'mascot.butterfly': 'Butterfly',
   'mascot.beetle': 'Beetle',
 
-  'onboarding.welcome': 'Welcome to Floue',
+  'onboarding.welcome': 'Welcome to Petalli',
   'onboarding.intro':
     'Your cycle, as a little flower that grows with you. Everything stays on this device unless you choose otherwise.',
   'onboarding.start': "Let's begin",
@@ -34,7 +34,7 @@ export const en = {
   'onboarding.lastPeriod.unsure': "I'm not sure",
   'onboarding.length.title': 'About how long are your cycles?',
   'onboarding.length.help':
-    'Optional. Floue will learn your own rhythm from what you log; this is just a starting guess.',
+    'Optional. Petalli will learn your own rhythm from what you log; this is just a starting guess.',
   'onboarding.length.unknown': 'No idea',
   'onboarding.length.range': '{min}–{max} days',
   'onboarding.mascot.title': 'Pick a little garden friend',
@@ -60,9 +60,9 @@ export const en = {
   'today.late.note1':
     'Your period is 1 day later than estimated. Cycles naturally vary, and estimates are only estimates.',
   'today.estimateNote':
-    'Estimates are based on {count} logged cycles. Floue is not a contraceptive or diagnostic tool.',
+    'Estimates are based on {count} logged cycles. Petalli is not a contraceptive or diagnostic tool.',
   'today.estimateNote0':
-    'Estimates use your starting guess until you log a few cycles. Floue is not a contraceptive or diagnostic tool.',
+    'Estimates use your starting guess until you log a few cycles. Petalli is not a contraceptive or diagnostic tool.',
 
   'confidence.low': 'Low confidence',
   'confidence.medium': 'Medium confidence',
@@ -88,10 +88,10 @@ export const en = {
 
   'settings.language': 'Language',
   'settings.privacy': 'Privacy',
-  'settings.privacyBody': "Floue works fully offline. Your data is stored on this device. Cloud sync is optional and off unless you turn it on.",
+  'settings.privacyBody': "Petalli works fully offline. Your data is stored on this device. Cloud sync is optional and off unless you turn it on.",
   'settings.deleteAll': 'Delete all my data',
   'settings.deleteConfirm':
-    'This permanently deletes everything stored by Floue on this device. Continue?',
+    'This permanently deletes everything stored by Petalli on this device. Continue?',
   'settings.mascot': 'Garden friend',
   'settings.motion': 'Animations',
   'settings.motion.system': 'Follow system',
@@ -208,7 +208,7 @@ export const en = {
   'settings.import': 'Restore from backup',
   'settings.importConfirm': 'Restoring replaces all data currently on this device with the backup. Continue?',
   'settings.importDone': 'Backup restored.',
-  'settings.importError': 'That file does not look like a Floue backup.',
+  'settings.importError': 'That file does not look like a Petalli backup.',
   'evidence.lh': 'Estimate supported by your positive LH test on {date}.',
   'evidence.bbt': 'Estimate supported by your temperature rise from {date}.',
   'evidence.both': 'Estimate supported by your LH test ({lh}) and temperature rise ({bbt}).',
@@ -233,7 +233,7 @@ export const en = {
   'insights.period': 'Period length',
   'insights.variability.consistent': 'Your cycles are quite consistent.',
   'insights.variability.some': 'Your cycles vary a little from one to the next.',
-  'insights.variability.variable': 'Your cycles vary quite a bit. That is common, and Floue widens its estimates to match.',
+  'insights.variability.variable': 'Your cycles vary quite a bit. That is common, and Petalli widens its estimates to match.',
   'insights.basedOn': 'Based on {count} complete cycles.',
   'insights.history': 'Cycle length history',
   'insights.historySub': 'Dashed line: your typical length ({n} days)',
@@ -276,7 +276,7 @@ export const en = {
   'cloud.turnOn': "Turn on cloud sync",
   'cloud.consentTitle': "Before you turn it on",
   'cloud.consent1': "Your entries are encrypted on this device before they are uploaded, and stored in the EU.",
-  'cloud.consent2': "The key that unlocks them is kept in your Floue cloud account and protected by your Google sign-in. This is not end-to-end encryption: the Floue operator could technically access it.",
+  'cloud.consent2': "The key that unlocks them is kept in your Petalli cloud account and protected by your Google sign-in. This is not end-to-end encryption: the Petalli operator could technically access it.",
   'cloud.consent3': "Keep 2-step verification on for your Google account.",
   'cloud.consent4': "You can switch sync off and delete the cloud copy at any time.",
   'cloud.agree': "I understand and agree",
@@ -290,16 +290,16 @@ export const en = {
   'cloud.justNow': "just now",
   'cloud.pending': "{n} changes waiting to upload",
   'cloud.err.offline': "You are offline. Changes will sync when you are back online.",
-  'cloud.err.failed': "Couldn't sync. Floue will try again shortly.",
+  'cloud.err.failed': "Couldn't sync. Petalli will try again shortly.",
   'cloud.err.signin': "Sign-in didn't finish. Please try again.",
   'cloud.err.mismatch': "This device already holds data from a different cloud account. Sign out and use that account, or delete all data on this device first.",
   'cloud.syncNow': "Sync now",
   'cloud.signOut': "Sign out",
   'cloud.signOutHint': "Signing out keeps your data on this device and in the cloud.",
   'cloud.deleteCloud': "Delete cloud copy",
-  'cloud.deleteCloudConfirm': "Delete everything Floue stored in the cloud? Your data on this device stays. You will be signed out.",
+  'cloud.deleteCloudConfirm': "Delete everything Petalli stored in the cloud? Your data on this device stays. You will be signed out.",
   'cloud.deleteAccount': "Delete cloud account",
-  'cloud.deleteAccountConfirm': "Permanently delete your Floue cloud account and everything in it? Your data on this device stays. This cannot be undone.",
+  'cloud.deleteAccountConfirm': "Permanently delete your Petalli cloud account and everything in it? Your data on this device stays. This cannot be undone.",
   'cloud.deleteFailed': "That didn't work. Check your connection and try again.",
 
   // Logo refresh: new friends, accessories, onboarding sync
@@ -317,9 +317,9 @@ export const en = {
   'eyewear.sunglasses': "Sport sunglasses",
   'settings.scarf': "Scarf",
   'settings.extras': "Extras",
-  'palette.floue': "Floue",
+  'palette.floue': "Petalli",
   'onboarding.sync.title': "Keep your garden in sync?",
-  'onboarding.sync.body': "Back up your entries and use Floue on more than one device. Already use Floue somewhere else? Sign in to bring your data here.",
+  'onboarding.sync.body': "Back up your entries and use Petalli on more than one device. Already use Petalli somewhere else? Sign in to bring your data here.",
   'onboarding.sync.skip': "Not now, keep it on this device",
   'onboarding.sync.later': "You can turn this on any time in Settings.",
 
@@ -330,16 +330,16 @@ export const en = {
   'settings.theme.dark': "Dark",
 
   // Sign in from the welcome screen
-  'onboarding.haveAccount': "Already use Floue on another device?",
+  'onboarding.haveAccount': "Already use Petalli on another device?",
   'onboarding.signInGoogle': "Sign in with Google",
   'onboarding.restoring': "Looking for your garden…",
   'onboarding.signedInNew': "Signed in as {email}. There's no garden in this account yet, so let's plant one!",
 
   // About
-  'settings.about': "About Floue",
+  'settings.about': "About Petalli",
   'about.version': "Version {version}",
   'about.contact': "Questions, ideas, or something not working? Reach me on GitHub.",
-  'about.repo': "Floue on GitHub",
+  'about.repo': "Petalli on GitHub",
   'about.madeBy': "Made with love by {name}",
   'today.greetingMore': "Tap for another line",
   'app.pillHint': " (tap to say hi to your garden friend)",
@@ -359,10 +359,10 @@ export const en = {
   'notify.type.streak': "Streaks",
   'notify.hint.streak': "Celebrates logging several days in a row",
   'notify.test': "Send a test notification",
-  'notify.privacy': "To reach you while Floue is closed, this device's reminder times and its encrypted messages are stored on Floue's server, not linked to your Google account. Only this device can read the messages, but the times could hint at your cycle dates.",
-  'notify.iosInstall': "On iPhone and iPad, notifications work once Floue is on your Home Screen: tap Share, then “Add to Home Screen”, and open Floue from the new icon.",
+  'notify.privacy': "To reach you while Petalli is closed, this device's reminder times and its encrypted messages are stored on Petalli's server, not linked to your Google account. Only this device can read the messages, but the times could hint at your cycle dates.",
+  'notify.iosInstall': "On iPhone and iPad, notifications work once Petalli is on your Home Screen: tap Share, then “Add to Home Screen”, and open Petalli from the new icon.",
   'notify.unsupported': "This browser doesn't support notifications. Try Chrome, Edge, Firefox or Safari.",
-  'notify.denied': "Notifications are blocked for Floue. Allow them in your browser or system settings, then try again.",
+  'notify.denied': "Notifications are blocked for Petalli. Allow them in your browser or system settings, then try again.",
   'notify.failed': "Couldn't turn on notifications. Check your connection and try again.",
 } as const;
 

@@ -16,6 +16,7 @@ const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 export const cloudConfigured = Boolean(URL_ && KEY);
 
 /** Remembers that sync is on, so the next app start reconnects. */
+// Keys keep the app's former name (Floue) so existing devices stay signed in and syncing.
 const ENABLED_FLAG = 'floue.cloud';
 const AUTO_DELAY = 4000;
 const STALE_AFTER = 5 * 60_000;

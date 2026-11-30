@@ -24,7 +24,7 @@
   - devices use a random id and secret, not the Google account.
 * **Server:**
   - `0002_push.sql`: closed tables, five functions, push-host allow-list;
-  - `floue-push` Edge Function: signs VAPID (ES256, tested) and forwards;
+  - `petalli-push` Edge Function: signs VAPID (ES256, tested) and forwards;
   - pg_cron calls it every 10 min, with its URL and secret in Vault.
 * **App side:**
   - the schedule covers two cycles ahead and re-uploads whenever the model
@@ -44,7 +44,7 @@
   - Tests enforce the copy rules: every line names the friend, no
     duplicates, never names a phase or sounds medical, no "o/a" in Spanish.
     Spanish lines keep the garden friend gender-neutral.
-* **Title pill:** centred "Floue + tagline" pill without the logo. Tapping it
+* **Title pill:** centred "Petalli + tagline" pill without the logo. Tapping it
   makes the friend leave and come back (on other screens it first goes to
   Today).
 * **Entrances:** the friend arrives whenever the flower appears. Winged
@@ -85,7 +85,7 @@
 * Mascot eyes: **open, glossy and blinking**; ^‿^ when happy (after logging
   today, when tapped, while walking to a petal); closed when sleepy.
 * New friends: snail, frog, dragonfly, hedgehog, and an original "shell duck"
-  (a duck with a turtle shell, drawn in Floue's own style).
+  (a duck with a turtle shell, drawn in Petalli's own style).
 * New accessories: flower clip, beanie, headphones (head items), sport
   sunglasses (replaces round glasses when chosen), scarf (worn with any head
   item).
@@ -99,7 +99,7 @@
   with a specular highlight. Estimated petals stay soft, with a **round-dot
   outline** (calendar markers and legend too). Near-greys ("late") are never
   boosted.
-* New default palette "Floue", taken from the logo (existing installs keep
+* New default palette "Petalli", taken from the logo (existing installs keep
   theirs).
 * Logo assets: `public/logo.webp` (header, onboarding), favicon and
   apple-touch icon, plus 192/512 icons for the PWA work in M7.

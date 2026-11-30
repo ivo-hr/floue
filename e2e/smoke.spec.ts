@@ -9,7 +9,7 @@ function isoDaysAgo(n: number): string {
 
 test('onboarding → flower → log today, persisted offline in IndexedDB', async ({ page }, info) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome to Floue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Petalli' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('01-welcome.png') });
 
   await page.getByRole('button', { name: "Let's begin" }).click();
