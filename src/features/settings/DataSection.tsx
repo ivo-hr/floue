@@ -2,11 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState } from 'react';
 import { todayIso } from '../../domain/dates';
 import { defaultTempUnit } from '../../domain/recent';
-import type { Preferences, TempUnit } from '../../domain/types';
+import type { CustomSymptom, Preferences, TempUnit } from '../../domain/types';
 import { BackupError, parseBackup } from '../../db/backup';
 import { repo } from '../../db/repositories';
 import { useI18n } from '../../i18n/i18n';
 import { Chip, GlassCard } from '../../components/ui';
+import { MoodIcon } from '../day/MoodIcon';
+import { MoodFacePicker } from '../day/MoodFacePicker';
 
 /** Saves a file locally via an object URL; nothing leaves the device. */
 export function downloadFile(name: string, content: string, type: string) {
@@ -23,6 +25,8 @@ export function downloadFile(name: string, content: string, type: string) {
 export function TrackingSection({ prefs }: { prefs: Preferences }) {
   const { t } = useI18n();
   const customs = useLiveQuery(() => repo.db.customSymptoms.toArray(), []) ?? [];
+  // Deleted ones are kept only for the days that logged them.
+  const active = customs.filter((c) => !c.archived);
   const unit: TempUnit = prefs.tempUnit ?? defaultTempUnit(navigator.languages ?? []);
   const sectionKey = { physical: 'section.physical', intimate: 'section.intimate', mood: 'section.mood' } as const;
 
@@ -38,31 +42,71 @@ export function TrackingSection({ prefs }: { prefs: Preferences }) {
       </div>
 
       <h2 className="mb-2 mt-5 font-bold">{t('settings.customSymptoms')}</h2>
-      {customs.length === 0 ? (
+      {active.length === 0 ? (
         <p className="text-sm text-ink-soft">{t('settings.customEmpty')}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
-          {customs
+          {active
             .sort((a, b) => a.category.localeCompare(b.category) || a.label.localeCompare(b.label))
             .map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-2 rounded-2xl bg-white/60 px-3 py-2">
-                <span className={c.archived ? 'text-ink-soft line-through' : 'font-semibold'}>
-                  {c.label}
-                  <span className="ml-2 text-xs font-normal text-ink-soft">{t(sectionKey[c.category])}</span>
-                </span>
-                <button
-                  type="button"
-                  className="rounded-full px-3 py-1 text-sm font-semibold text-leaf-deep hover:bg-white"
-                  onClick={() => repo.setCustomArchived(c.id, !c.archived)}
-                  aria-label={`${t(c.archived ? 'settings.show' : 'settings.hide')} ${c.label}`}
-                >
-                  {t(c.archived ? 'settings.show' : 'settings.hide')}
-                </button>
-              </li>
+              <CustomRow key={c.id} custom={c} category={t(sectionKey[c.category])} />
             ))}
         </ul>
       )}
     </GlassCard>
+  );
+}
+
+/** One custom symptom: delete it, and for moods, change its face. */
+function CustomRow({ custom: c, category }: { custom: CustomSymptom; category: string }) {
+  const { t } = useI18n();
+  const [picking, setPicking] = useState(false);
+  const isMood = c.category === 'mood';
+  const remove = () => {
+    if (window.confirm(t('settings.deleteCustomConfirm', { name: c.label }))) void repo.deleteCustomSymptom(c.id);
+  };
+  return (
+    <li className="rounded-2xl bg-white/60 px-3 py-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2">
+          {isMood && (
+            <button
+              type="button"
+              onClick={() => setPicking((p) => !p)}
+              aria-expanded={picking}
+              aria-label={t('settings.changeFace', { name: c.label })}
+              className={`shrink-0 rounded-full ${c.icon ? '' : 'flex size-7 items-center justify-center border border-dashed border-ink/30 text-ink-soft'}`}
+            >
+              {c.icon ? <MoodIcon mood={c.icon} size={28} /> : '+'}
+            </button>
+          )}
+          <span className="min-w-0 font-semibold">
+            {c.label}
+            <span className="ml-2 text-xs font-normal text-ink-soft">{category}</span>
+          </span>
+        </span>
+        <button
+          type="button"
+          className="shrink-0 rounded-full px-3 py-1 text-sm font-semibold text-danger hover:bg-white"
+          onClick={remove}
+          aria-label={`${t('settings.delete')} ${c.label}`}
+        >
+          {t('settings.delete')}
+        </button>
+      </div>
+      {isMood && picking && (
+        <div className="mt-2">
+          <MoodFacePicker
+            value={c.icon}
+            size={28}
+            onChange={(icon) => {
+              void repo.setCustomIcon(c.id, icon);
+              setPicking(false);
+            }}
+          />
+        </div>
+      )}
+    </li>
   );
 }
 

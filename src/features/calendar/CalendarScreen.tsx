@@ -1,7 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { formatDate, toLocalDate, type IsoDate } from '../../domain/dates';
 import { pastCycleDays, type CalendarDay } from '../../domain/engine';
+import { moodTint } from '../../domain/moodTint';
 import type { PhaseKey, Preferences } from '../../domain/types';
+import { repo } from '../../db/repositories';
 import { resolveWeekStart } from '../../domain/weekStart';
 import type { CycleData } from '../../hooks/data';
 import { useI18n } from '../../i18n/i18n';
@@ -24,6 +27,17 @@ export function CalendarScreen({ data, prefs, today }: Props) {
   const weekStart = resolveWeekStart(prefs.weekStart, locale);
   const cells = useMemo(() => monthGrid(ym, weekStart), [ym, weekStart]);
   const loggedDates = useMemo(() => new Set(data.input.logs.map((l) => l.date)), [data.input.logs]);
+  const customs = useLiveQuery(() => repo.db.customSymptoms.toArray(), []);
+  // Days with a mood logged take a very soft tint of that mood's colour (blended if several).
+  const tints = useMemo(() => {
+    const byId = new Map((customs ?? []).map((c) => [c.id, c]));
+    const out = new Map<IsoDate, string>();
+    for (const l of data.input.logs) {
+      const tint = moodTint(l, byId);
+      if (tint) out.set(l.date, tint);
+    }
+    return out;
+  }, [data.input.logs, customs]);
   const past = useMemo(() => pastCycleDays(data.calendar, data.model), [data]);
 
   const monthLabel = new Intl.DateTimeFormat(intlLocale, { month: 'long', year: 'numeric' }).format(
@@ -67,6 +81,7 @@ export function CalendarScreen({ data, prefs, today }: Props) {
                     date={date}
                     info={data.calendar.get(date)}
                     logged={loggedDates.has(date)}
+                    tint={tints.get(date)}
                     colors={prefs.phaseColors}
                     selected={selection.selected === date}
                     onSelect={() => selection.peek(date)}
@@ -140,6 +155,7 @@ function DayCell({
   date,
   info,
   logged,
+  tint,
   colors,
   selected,
   onSelect,
@@ -147,6 +163,8 @@ function DayCell({
   date: IsoDate;
   info?: CalendarDay;
   logged: boolean;
+  /** Soft mood colour for the day, if a mood was logged. */
+  tint?: string;
   colors: Record<PhaseKey, string>;
   selected: boolean;
   onSelect: () => void;
@@ -171,10 +189,18 @@ function DayCell({
         aria-current={info?.isToday ? 'date' : undefined}
         data-phase={info?.phase}
         data-forecast={info?.forecast}
-        className={`relative flex w-full flex-col items-center rounded-2xl py-1.5 transition ${
+        data-mood-tint={tint}
+        className={`relative isolate flex w-full flex-col items-center rounded-2xl py-1.5 transition ${
           selected ? 'bg-white shadow-sm' : 'hover:bg-white/60'
         }`}
       >
+        {tint && (
+          <span
+            className="absolute inset-0 -z-10 rounded-2xl"
+            style={{ background: `color-mix(in srgb, ${tint} var(--mood-tint, 18%), transparent)` }}
+            aria-hidden="true"
+          />
+        )}
         <span
           className={`flex size-7 items-center justify-center rounded-full text-sm font-bold ${
             info?.isToday ? 'ring-2 ring-leaf-deep' : ''

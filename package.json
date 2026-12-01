@@ -1,8 +1,8 @@
 {
   "name": "petalli",
   "private": true,
-  "version": "0.2.9",
-  "releaseName": "arròs",
+  "version": "0.2.10",
+  "releaseName": "",
   "type": "module",
   "description": "Petalli — pretty, private and personal menstrual cycle tracker (local-first PWA)",
   "author": "Enrique Juan Gamboa",

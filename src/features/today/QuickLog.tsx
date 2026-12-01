@@ -34,6 +34,9 @@ export function QuickLog({ today, logs }: { today: IsoDate; logs: readonly Daily
   }, [logs, today, customs]);
   const customLabel = new Map(customs.map((c) => [c.id, c.label]));
   const customCategory = new Map(customs.map((c) => [c.id, c.category]));
+  const customFace = new Map(customs.flatMap((c) => (c.category === 'mood' && c.icon ? [[c.id, c.icon] as const] : [])));
+  const faceOf = (item: QuickItem) =>
+    item.kind === 'mood' ? item.id : item.kind === 'custom' ? customFace.get(item.id) : undefined;
   const flowScope = toneScope('flow');
 
   const label = (item: QuickItem) =>
@@ -68,10 +71,10 @@ export function QuickLog({ today, logs }: { today: IsoDate; logs: readonly Daily
                 key={`${item.kind}:${item.id}`}
                 selected={isOn(item)}
                 tone={toneOf(item, customCategory)}
-                className={item.kind === 'mood' ? 'py-1 pl-1' : 'px-3 py-1.5'}
+                className={faceOf(item) ? 'py-1 pl-1' : 'px-3 py-1.5'}
                 onClick={() => repo.modifyLog(today, (cur) => toggleInList(cur, FIELD[item.kind], item.id))}
               >
-                {item.kind === 'mood' && <MoodIcon mood={item.id} size={22} />}
+                {faceOf(item) && <MoodIcon mood={faceOf(item)!} size={22} />}
                 {label(item)}
               </Chip>
             ))}

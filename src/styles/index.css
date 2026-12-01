@@ -38,6 +38,7 @@
   --color-surface: 255 255 255;
   --color-page: #c6e8c4;  /* overscroll below the lawn */
   --estimate-opacity: 0.45;
+  --mood-tint: 18%;  /* how much a logged mood colours its calendar day */
   /*
    * Diffused garden: pale sky above, soft lawn below with blurry flower
    * splotches. Sizes are % of the screen so it scales on every phone.
@@ -84,6 +85,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
+    --mood-tint: 13%;
     /* Night garden: deep plum surfaces, soft light ink, same balloon accents. */
     --color-white: #2c2438;        /* every "white" surface becomes a plum card */
     --color-ink: #f4ecf7;
@@ -105,6 +107,7 @@
 }
 :root[data-theme='dark'] {
     color-scheme: dark;
+    --mood-tint: 13%;
     /* Night garden: deep plum surfaces, soft light ink, same balloon accents. */
     --color-white: #2c2438;        /* every "white" surface becomes a plum card */
     --color-ink: #f4ecf7;

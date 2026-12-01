@@ -25,6 +25,47 @@ export const LH_RESULTS: readonly LhResult[] = ['negative', 'positive', 'invalid
 export type TempUnit = 'C' | 'F';
 /** Categories that can hold custom symptoms. */
 export type CustomCategory = 'physical' | 'intimate' | 'mood';
+/** Faces a custom mood can wear, each in its own colour (none repeats a built-in mood). */
+export const CUSTOM_MOOD_ICONS = [
+  'loved',
+  'excited',
+  'silly',
+  'confident',
+  'sleepy',
+  'overwhelmed',
+  'teary',
+  'angry',
+  'grateful',
+  'meh',
+  'cozy',
+] as const;
+export type CustomMoodIcon = (typeof CUSTOM_MOOD_ICONS)[number];
+export type MoodFace = Mood | CustomMoodIcon;
+/**
+ * One colour per mood face: the face's fill, and the soft tint a day takes in
+ * the calendar when that mood is logged. All distinct.
+ */
+export const MOOD_COLORS: Record<MoodFace, string> = {
+  happy: '#ffe08a',
+  calm: '#bfe8cf',
+  sad: '#bcd6f5',
+  anxious: '#d9ccf5',
+  irritable: '#ffc7a8',
+  other: '#f7c6d6',
+  loved: '#ff8fb1',
+  excited: '#ffad5c',
+  silly: '#d4ec7e',
+  confident: '#7fd8cf',
+  sleepy: '#cfc8dc',
+  overwhelmed: '#a3aef2',
+  teary: '#97e2f2',
+  angry: '#f07a6e',
+  grateful: '#f1d6a8',
+  meh: '#c5cc93',
+  cozy: '#c99f7b',
+};
+export const isCustomMoodIcon = (v: unknown): v is CustomMoodIcon =>
+  typeof v === 'string' && (CUSTOM_MOOD_ICONS as readonly string[]).includes(v);
 
 /**
  * A day's observations. Every field is optional: an absent field means
@@ -66,9 +107,15 @@ export interface CustomSymptom {
   label: string;
   category: CustomCategory;
   createdAt: number;
-  /** Last change (archive toggles); falls back to createdAt. Used by sync. */
+  /** Last change (delete, face); falls back to createdAt. Used by sync. */
   updatedAt?: number;
+  /**
+   * Deleted from the options (the field keeps its old name). Days that logged
+   * it keep it, with its label.
+   */
   archived?: boolean;
+  /** Custom moods only: the face shown next to it, which also tints the calendar. */
+  icon?: CustomMoodIcon;
 }
 
 export type PhaseKey = 'menstruation' | 'follicular' | 'ovulation' | 'luteal' | 'late';

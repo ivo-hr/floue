@@ -86,14 +86,31 @@ describe('repositories', () => {
     expect(await repo.db.dailyLogs.count()).toBe(0);
   });
 
-  it('custom symptoms dedupe by label and can be archived and revived', async () => {
+  it('custom symptoms dedupe by label and can be deleted and revived', async () => {
     const a = await repo.addCustomSymptom('Back pain ', 'physical');
-    await repo.setCustomArchived(a.id, true);
+    await repo.upsertLog('2026-11-27', { customSymptoms: [a.id] });
+    await repo.deleteCustomSymptom(a.id);
+    // Deleting only removes it from the options: the day keeps it.
+    expect((await repo.getLog('2026-11-27'))?.customSymptoms).toEqual([a.id]);
+    expect(await repo.db.customSymptoms.get(a.id)).toMatchObject({ label: 'Back pain', archived: true });
     const b = await repo.addCustomSymptom('back pain', 'physical');
     expect(b.id).toBe(a.id);
     expect((await repo.db.customSymptoms.get(a.id))?.archived).toBe(false);
     const c = await repo.addCustomSymptom('Back pain', 'mood');
     expect(c.id).not.toBe(a.id);
+  });
+
+  it('custom moods keep a face; other categories never get one', async () => {
+    const m = await repo.addCustomSymptom('Glowy', 'mood', 'loved');
+    expect(m.icon).toBe('loved');
+    await repo.setCustomIcon(m.id, 'cozy');
+    expect((await repo.db.customSymptoms.get(m.id))?.icon).toBe('cozy');
+    // Re-adding with another face revives it with that face.
+    await repo.deleteCustomSymptom(m.id);
+    const again = await repo.addCustomSymptom('glowy', 'mood', 'sleepy');
+    expect(again).toMatchObject({ id: m.id, icon: 'sleepy', archived: false });
+    const p = await repo.addCustomSymptom('Knee', 'physical', 'loved');
+    expect(p.icon).toBeUndefined();
   });
 
   it('clearDay removes the log and period marker for that date only', async () => {

@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://petalli.netlify.app"><strong>Open Petalli</strong></a> ·
-  v0.2.9 “arròs” · English &amp; Español
+  v0.2.10 · English &amp; Español
 </p>
 
 ---
@@ -48,6 +48,11 @@ Optional, encrypted cloud sync lets you use it on more than one device.
   - temperature (BBT) and LH tests;
   - medication, sleep and sexual activity;
   - notes, plus your own custom symptoms.
+- **Custom moods** pick one of 11 extra faces (loved, excited, silly,
+  confident, sleepy, overwhelmed, teary, angry, grateful, meh, cozy), each in
+  its own colour.
+- **Deleting a custom symptom** in Settings removes it from the options; days
+  where you logged it keep it.
 - **Quick log** right from Today.
 - **Colour-coded pills** make categories easy to tell apart: flow is pink,
   mood is yellow, energy is green, and so on.
@@ -64,6 +69,8 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 ### 📅 Calendar and 📊 insights
 - A month view with petal markers, 3 cycles of forecast, and a garden of
   past cycles as mini flowers.
+- Days with a mood logged take a very soft tint of that mood's colour
+  (several moods blend), so the month doubles as a mood record.
 - A cycle summary, cycle-length history, gentle symptom patterns (with
   details on request) and neutral "changes over time".
 
@@ -220,6 +227,7 @@ docs/           architecture, security, cloud setup, milestone log
 | Design refresh, dark theme, garden friend personality | ✅ done (v0.1.1) |
 | Notifications, rename to Petalli, new logo | ✅ done (v0.2.6) |
 | 36 accessories, Sakura and Aforne palettes, favourite lines, bigger friend on the flower | ✅ done (v0.2.9 “arròs”) |
+| Custom mood faces, mood-tinted calendar, deletable custom symptoms, no zoom when adding a pill | ✅ done (v0.2.10) |
 | M7 Production: installable PWA with offline service worker, app lock, performance, accessibility and security audits, cross-browser testing | next |
 
 ## Contact and security

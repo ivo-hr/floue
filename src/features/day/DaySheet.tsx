@@ -9,6 +9,7 @@ import {
   stepValue,
 } from '../../domain/recent';
 import {
+  CUSTOM_MOOD_ICONS,
   DISCHARGE_TYPES,
   ENERGIES,
   FLOWS,
@@ -17,6 +18,7 @@ import {
   MOODS,
   PHYSICAL,
   type CustomCategory,
+  type CustomMoodIcon,
   type CustomSymptom,
   type DailyLog,
   type Flow,
@@ -27,6 +29,7 @@ import { usePrefs } from '../../hooks/data';
 import { useI18n } from '../../i18n/i18n';
 import { toneScope, type Tone, Chip, GhostButton } from '../../components/ui';
 import { MoodIcon } from './MoodIcon';
+import { MoodFacePicker } from './MoodFacePicker';
 
 interface Props {
   date: IsoDate;
@@ -197,7 +200,7 @@ export function DaySheet({ date, dayNumber, onClose }: Props) {
                 </Chip>
               ))}
               <CustomChips category="mood" customs={customs} log={log} onToggle={(id) => toggle('customSymptoms', id)} />
-              <AddCustom category="mood" onAdded={(id) => toggle('customSymptoms', id)} />
+              <AddCustom category="mood" customs={customs} onAdded={(id) => toggle('customSymptoms', id)} />
             </div>
           </Section>
 
@@ -364,12 +367,18 @@ function CustomChips({
   onToggle: (id: string) => void;
 }) {
   const selected = new Set(log?.customSymptoms ?? []);
-  // Archived ones still show on days where they were logged, so history stays editable.
+  // Deleted ones still show on days where they were logged, so history stays editable.
   const visible = customs.filter((c) => c.category === category && (!c.archived || selected.has(c.id)));
   return (
     <>
       {visible.map((c) => (
-        <Chip key={c.id} selected={selected.has(c.id)} onClick={() => onToggle(c.id)}>
+        <Chip
+          key={c.id}
+          selected={selected.has(c.id)}
+          onClick={() => onToggle(c.id)}
+          className={c.category === 'mood' && c.icon ? 'pl-1.5' : undefined}
+        >
+          {c.category === 'mood' && c.icon && <MoodIcon mood={c.icon} size={26} />}
           {c.label}
         </Chip>
       ))}
@@ -377,44 +386,82 @@ function CustomChips({
   );
 }
 
-function AddCustom({ category, onAdded }: { category: CustomCategory; onAdded: (id: string) => void }) {
+/**
+ * The "+ Add" chip, which opens a small form for a custom entry. Custom moods
+ * also pick a face. The field uses a 16px font so phones don't zoom in on it,
+ * and the form has its own close button.
+ */
+function AddCustom({
+  category,
+  customs = [],
+  onAdded,
+}: {
+  category: CustomCategory;
+  customs?: readonly CustomSymptom[];
+  onAdded: (id: string) => void;
+}) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
-  const submit = async () => {
-    if (!value.trim()) return setOpen(false);
-    const s = await repo.addCustomSymptom(value, category);
-    onAdded(s.id);
+  const [icon, setIcon] = useState<CustomMoodIcon>('loved');
+  const openForm = () => {
+    // Start on a face no other mood is using yet.
+    const used = new Set(customs.filter((c) => !c.archived && c.icon).map((c) => c.icon));
+    setIcon(CUSTOM_MOOD_ICONS.find((f) => !used.has(f)) ?? 'loved');
+    setOpen(true);
+  };
+  const isMood = category === 'mood';
+  const close = () => {
+    (document.activeElement as HTMLElement | null)?.blur?.(); // drop the keyboard
     setValue('');
     setOpen(false);
   };
+  const submit = async () => {
+    if (!value.trim()) return close();
+    const s = await repo.addCustomSymptom(value, category, isMood ? icon : undefined);
+    onAdded(s.id);
+    close();
+  };
   if (!open)
     return (
-      <Chip onClick={() => setOpen(true)} className="border-dashed">
+      <Chip onClick={openForm} className="border-dashed">
         + {t('day.addCustom')}
       </Chip>
     );
   return (
     <form
-      className="flex items-center gap-1"
+      className="flex w-full flex-col gap-2 rounded-2xl bg-mint/50 p-2"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
-      <input
-        autoFocus
-        maxLength={40}
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), setOpen(false))}
-        placeholder={t('day.customPlaceholder')}
-        aria-label={t('day.customPlaceholder')}
-        className="w-40 rounded-full border border-leaf-deep bg-white px-3 py-1.5 text-sm"
-      />
-      <button type="submit" className="gloss-button px-3 py-1.5 text-sm">
-        {t('day.add')}
-      </button>
+      <div className="flex items-center gap-1.5">
+        {isMood && <MoodIcon mood={icon} size={32} />}
+        <input
+          autoFocus
+          maxLength={40}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), close())}
+          placeholder={t(isMood ? 'day.customMoodPlaceholder' : 'day.customPlaceholder')}
+          aria-label={t(isMood ? 'day.customMoodPlaceholder' : 'day.customPlaceholder')}
+          enterKeyHint="done"
+          className="min-w-0 flex-1 rounded-full border border-leaf-deep bg-white px-3 py-1.5 text-base"
+        />
+        <button type="submit" className="gloss-button shrink-0 px-3 py-1.5 text-sm">
+          {t('day.add')}
+        </button>
+        <button
+          type="button"
+          onClick={close}
+          aria-label={t('day.cancel')}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-white/70"
+        >
+          ✕
+        </button>
+      </div>
+      {isMood && <MoodFacePicker value={icon} onChange={setIcon} size={28} />}
     </form>
   );
 }
@@ -518,7 +565,7 @@ function Medication({ log, onToggle }: { log?: DailyLog; onToggle: (name: string
           onChange={(e) => setValue(e.target.value)}
           placeholder={t('day.medicationPlaceholder')}
           aria-label={t('day.medicationPlaceholder')}
-          className="min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-4 py-2 text-sm"
+          className="min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-4 py-2 text-base"
         />
         <button type="submit" className="gloss-button px-4 py-2 text-sm">
           {t('day.add')}
@@ -566,7 +613,7 @@ function Notes({ initial, onSave }: { initial: string; onSave: (notes: string | 
       onBlur={flush}
       placeholder={t('day.notesPlaceholder')}
       aria-label={t('day.notes')}
-      className="w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm"
+      className="w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-base"
     />
   );
 }

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addDays, todayIso } from '../domain/dates';
 import { repo } from '../db/repositories';
 import { App } from './App';
@@ -54,6 +54,76 @@ describe('daily tracking', () => {
     const [custom] = await repo.db.customSymptoms.toArray();
     expect(custom).toMatchObject({ label: 'Back pain', category: 'physical' });
     expect((await todayLog())?.customSymptoms).toEqual([custom!.id]);
+  });
+
+  it('a custom mood picks a face, and the form closes without adding', async () => {
+    const { user, sheet } = await openTodaySheet();
+    const mood = within(within(sheet).getByRole('region', { name: 'Mood' }));
+    await user.click(mood.getByRole('button', { name: '+ Add' }));
+    // The field is 16px so phones don't zoom in, and ✕ closes the form.
+    expect(mood.getByLabelText('New mood')).toHaveClass('text-base');
+    await user.click(mood.getByRole('button', { name: 'Cancel' }));
+    expect(mood.queryByLabelText('New mood')).toBeNull();
+
+    await user.click(mood.getByRole('button', { name: '+ Add' }));
+    expect(mood.getByRole('button', { name: 'Loved' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(mood.getByRole('button', { name: 'Cozy' }));
+    await user.type(mood.getByLabelText('New mood'), 'Snuggly{Enter}');
+    const chip = await mood.findByRole('button', { name: 'Snuggly', pressed: true });
+    expect(chip.querySelector('[data-mood="cozy"]')).not.toBeNull();
+    const [custom] = await repo.db.customSymptoms.toArray();
+    expect(custom).toMatchObject({ label: 'Snuggly', category: 'mood', icon: 'cozy' });
+
+    // The next new mood starts on a face nobody uses yet.
+    await user.click(mood.getByRole('button', { name: '+ Add' }));
+    await user.click(mood.getByRole('button', { name: 'Cancel' }));
+    await repo.addCustomSymptom('Sweet', 'mood', 'loved');
+    await user.click(mood.getByRole('button', { name: '+ Add' }));
+    expect(mood.getByRole('button', { name: 'Excited' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('deleting a custom symptom in Settings removes the option but keeps logged days', async () => {
+    const back = await repo.addCustomSymptom('Back pain', 'physical');
+    const glow = await repo.addCustomSymptom('Glowy', 'mood', 'loved');
+    await repo.upsertLog(todayIso(), { customSymptoms: [back.id] });
+    window.history.replaceState(null, '', '/settings');
+    const user = userEvent.setup();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<App />);
+
+    // Moods can change their face from Settings.
+    await user.click(await screen.findByRole('button', { name: 'Change the face of Glowy' }));
+    await user.click(screen.getByRole('button', { name: 'Grateful' }));
+    await waitFor(async () => expect((await repo.db.customSymptoms.get(glow.id))?.icon).toBe('grateful'));
+
+    await user.click(screen.getByRole('button', { name: 'Delete Back pain' }));
+    expect(confirm).toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByText('Back pain')).toBeNull());
+    expect(screen.queryByRole('button', { name: /Show|Hide/ })).toBeNull();
+    expect((await todayLog())?.customSymptoms).toEqual([back.id]);
+
+    // The day that logged it still shows it; a day without it no longer offers it.
+    await user.click(screen.getByRole('link', { name: 'Today' }));
+    await user.click(await screen.findByRole('button', { name: 'Log today' }));
+    const physical = within(within(await screen.findByRole('dialog')).getByRole('region', { name: 'Physical' }));
+    const chip = physical.getByRole('button', { name: 'Back pain', pressed: true });
+    await user.click(chip);
+    await waitFor(() => expect(physical.queryByRole('button', { name: 'Back pain' })).toBeNull());
+    confirm.mockRestore();
+  });
+
+  it('tints calendar days with the colour of the moods logged', async () => {
+    const glow = await repo.addCustomSymptom('Glowy', 'mood', 'teary');
+    await repo.upsertLog(addDays(todayIso(), -1), { mood: ['happy'] });
+    await repo.upsertLog(todayIso(), { mood: ['happy'], customSymptoms: [glow.id] });
+    await repo.upsertLog(addDays(todayIso(), -2), { physical: ['cramps'] });
+    window.history.replaceState(null, '', '/calendar');
+    render(<App />);
+    const todayCell = await screen.findByRole('button', { current: 'date' });
+    // Happy (#ffe08a) and teary (#97e2f2) blend evenly.
+    await waitFor(() => expect(todayCell).toHaveAttribute('data-mood-tint', '#cbe1be'));
+    // Days without a mood stay untinted.
+    expect(document.querySelectorAll('[data-mood-tint]')).toHaveLength(todayIso().endsWith('-01') ? 1 : 2);
   });
 
   it('records temperature, LH, medication, sleep, sex and notes', async () => {

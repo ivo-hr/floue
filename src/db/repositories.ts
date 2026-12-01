@@ -3,6 +3,7 @@ import {
   DEFAULT_PHASE_COLORS,
   type CustomCategory,
   type CustomSymptom,
+  type CustomMoodIcon,
   type CycleEvent,
   type DailyLog,
   type Locale,
@@ -293,17 +294,33 @@ export function createRepositories(db: PetalliDB = defaultDb) {
       });
     },
 
-    async addCustomSymptom(label: string, category: CustomCategory): Promise<CustomSymptom> {
+    /**
+     * Adds a custom symptom. Re-adding one with the same name brings back the
+     * old entry (deleted or not), so its past days line up with the new ones.
+     * Custom moods can carry a face.
+     */
+    async addCustomSymptom(label: string, category: CustomCategory, icon?: CustomMoodIcon): Promise<CustomSymptom> {
       const clean = label.trim().slice(0, 40);
+      const face = category === 'mood' ? icon : undefined;
       const existing = (await db.customSymptoms.where('category').equals(category).toArray()).find(
         (c) => c.label.toLowerCase() === clean.toLowerCase(),
       );
       if (existing) {
-        if (existing.archived) await this.setCustomArchived(existing.id, false);
-        return { ...existing, archived: false };
+        const changes: Partial<CustomSymptom> = {};
+        if (existing.archived) changes.archived = false;
+        if (face && existing.icon !== face) changes.icon = face;
+        if (Object.keys(changes).length) await this.updateCustom(existing.id, changes);
+        return { ...existing, ...changes };
       }
       const now = Date.now();
-      const symptom: CustomSymptom = { id: newId(), label: clean, category, createdAt: now, updatedAt: now };
+      const symptom: CustomSymptom = {
+        id: newId(),
+        label: clean,
+        category,
+        createdAt: now,
+        updatedAt: now,
+        ...(face ? { icon: face } : {}),
+      };
       await db.transaction('rw', db.customSymptoms, db.pending, async () => {
         await db.customSymptoms.put(symptom);
         await markPending(db, 'custom_symptom', symptom.id);
@@ -311,10 +328,22 @@ export function createRepositories(db: PetalliDB = defaultDb) {
       return symptom;
     },
 
-    /** Archived symptoms stay in past logs but are no longer offered for new days. */
-    async setCustomArchived(id: string, archived: boolean): Promise<void> {
+    /**
+     * Deletes a custom symptom from the options. Days that logged it keep it
+     * (with its name and face), so the record stays intact.
+     */
+    async deleteCustomSymptom(id: string): Promise<void> {
+      await this.updateCustom(id, { archived: true });
+    },
+
+    /** Changes the face of a custom mood. */
+    async setCustomIcon(id: string, icon: CustomMoodIcon | undefined): Promise<void> {
+      await this.updateCustom(id, { icon });
+    },
+
+    async updateCustom(id: string, changes: Partial<Pick<CustomSymptom, 'archived' | 'icon'>>): Promise<void> {
       await db.transaction('rw', db.customSymptoms, db.pending, async () => {
-        await db.customSymptoms.update(id, { archived, updatedAt: Date.now() });
+        await db.customSymptoms.update(id, { ...changes, updatedAt: Date.now() });
         await markPending(db, 'custom_symptom', id);
       });
     },
