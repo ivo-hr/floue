@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://petalli.netlify.app"><strong>Open Petalli</strong></a> ·
-  v0.2.10 · English &amp; Español
+  v0.3.0 “buñuelo” · English &amp; Español
 </p>
 
 ---
@@ -53,7 +53,14 @@ Optional, encrypted cloud sync lets you use it on more than one device.
   its own colour.
 - **Deleting a custom symptom** in Settings removes it from the options; days
   where you logged it keep it.
-- **Quick log** right from Today.
+- **Quick log** right from Today. Hold any pill (there or in the log sheet)
+  to pin it; pinned pills always come first.
+- **Swipe between days** in the log sheet and the day card.
+- **Several days at once:** in the Calendar, hold a day and drag to select a
+  range, then log them together. A pill only some days have shows half
+  filled; tapping it adds it to all.
+- **Undo instead of "are you sure?"** for clearing days, removing a period
+  start, deleting a custom symptom and multi-day edits.
 - **Colour-coded pills** make categories easy to tell apart: flow is pink,
   mood is yellow, energy is green, and so on.
 
@@ -68,7 +75,10 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 
 ### 📅 Calendar and 📊 insights
 - A month view with petal markers, 3 cycles of forecast, and a garden of
-  past cycles as mini flowers.
+  past cycles as mini flowers. Swipe up or down on the month for the next or
+  previous one.
+- Today's "Next period" card counts down: "in ~5 days", "tomorrow", or how
+  late it is.
 - Days with a mood logged take a very soft tint of that mood's colour
   (several moods blend), so the month doubles as a mood record.
 - A cycle summary, cycle-length history, gentle symptom patterns (with
@@ -104,6 +114,14 @@ Optional, encrypted cloud sync lets you use it on more than one device.
 - **Palettes:** Petalli (from the logo), Garden, Sunset, Ocean, Meadow,
   Sakura (all pinks), Aforne (the colours of paella) and High contrast.
 - **Languages:** English and Spanish. The Spanish copy uses feminine forms.
+- **Swipe gestures:** swipe sideways to move between Today, Calendar,
+  Insights and Settings (the bottom bar's order), and drag the day sheet or
+  day card down to close it. The phone's back button closes them too.
+- **Installed app:** opens offline, offers new versions with a small "ready ·
+  Update" toast, and its icon has shortcuts (log today or yesterday,
+  Calendar, Insights) in the phone's language.
+- **Settings** in four groups (your friend & look, tracking, sync & data,
+  about), each with a one-line summary.
 - **Accessible:** keyboard-navigable flower, screen-reader labels, a table
   view for charts, and reduced-motion support.
 
@@ -181,7 +199,7 @@ full beginner-friendly guide.
 
 Petalli is a static single-page app. Its version and release name
 (`version` and `releaseName` in `package.json`) are shown in Settings → About,
-for example “0.2.9 - arròs”.
+for example “0.3.0 - buñuelo”.
 
 ```bash
 npm run build
@@ -228,7 +246,8 @@ docs/           architecture, security, cloud setup, milestone log
 | Notifications, rename to Petalli, new logo | ✅ done (v0.2.6) |
 | 36 accessories, Sakura and Aforne palettes, favourite lines, bigger friend on the flower | ✅ done (v0.2.9 “arròs”) |
 | Custom mood faces, mood-tinted calendar, deletable custom symptoms, no zoom when adding a pill | ✅ done (v0.2.10) |
-| M7 Production: installable PWA with offline service worker, app lock, performance, accessibility and security audits, cross-browser testing | next |
+| Swipe gestures, multi-day editing, pinned pills, undo, offline app, update toast, shortcuts, grouped Settings | ✅ done (v0.3.0 “buñuelo”) |
+| M7 Production: app lock, persistent storage, performance, accessibility and security audits, cross-browser testing | next |
 
 ## Contact and security
 

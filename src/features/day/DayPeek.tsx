@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useSwipeSideways, useSwipeToClose } from '../../components/gestures';
 import { repo } from '../../db/repositories';
 import { summarizeLog } from './summary';
 import type { OvulationEvidence } from '../../domain/engine';
@@ -16,17 +17,24 @@ interface Props {
   log?: DailyLog;
   events: readonly CycleEvent[];
   colors: Record<PhaseKey, string>;
+  /** Swipe sideways to the previous (−1) or next (+1) day, forecast days included. */
+  onStep?: (direction: 1 | -1) => void;
+  /** Which way the last step went, so the new day slides in from that side. */
+  stepDir?: 1 | -1;
   onEdit: () => void;
   onClose: () => void;
 }
 
 /** Small, non-modal summary of a day, with a way into the full day sheet. */
-export function DayPeek({ date, today, info, log, events, colors, onEdit, onClose }: Props) {
+export function DayPeek({ date, today, info, log, events, colors, onStep, stepDir, onEdit, onClose }: Props) {
   const { t, intlLocale } = useI18n();
   const canEdit = compareIso(date, today) <= 0;
   const isStart = events.some((e) => e.type === 'period_start' && e.date === date);
   const customs = useLiveQuery(() => repo.db.customSymptoms.toArray(), []) ?? [];
   const summary = summarizeLog(log, customs, t);
+  const cardRef = useRef<HTMLElement>(null);
+  useSwipeToClose(cardRef, onClose); // drag down to close
+  useSwipeSideways(cardRef, (dir) => onStep?.(dir), () => !!onStep);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -43,11 +51,13 @@ export function DayPeek({ date, today, info, log, events, colors, onEdit, onClos
 
   return (
     <section
+      ref={cardRef}
       role="dialog"
       aria-modal="false"
       aria-labelledby="peek-title"
       className="glass glass-strong anim-peek fixed inset-x-0 bottom-24 z-30 mx-auto w-[calc(100%-2rem)] max-w-md p-4"
     >
+      <div key={date} className={stepDir === 1 ? 'anim-slide-from-right' : stepDir === -1 ? 'anim-slide-from-left' : ''}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="peek-title" className="font-extrabold first-letter:uppercase">
@@ -97,6 +107,7 @@ export function DayPeek({ date, today, info, log, events, colors, onEdit, onClos
           {t('peek.edit')}
         </PrimaryButton>
       )}
+      </div>
     </section>
   );
 }

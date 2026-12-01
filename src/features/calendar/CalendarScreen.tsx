@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDate, toLocalDate, type IsoDate } from '../../domain/dates';
 import { pastCycleDays, type CalendarDay } from '../../domain/engine';
 import { moodTint } from '../../domain/moodTint';
@@ -13,6 +13,7 @@ import { GhostButton, GlassCard } from '../../components/ui';
 import { DayOverlays, useDaySelection } from '../day/DayOverlays';
 import { Flower, petalPaint } from '../flower/Flower';
 import { monthGrid, shiftMonth, weekdayOrder, yearMonthOf, type YearMonth } from './month';
+import { rangeDates, useGridGestures } from './useGridGestures';
 
 interface Props {
   data: CycleData;
@@ -24,6 +25,27 @@ export function CalendarScreen({ data, prefs, today }: Props) {
   const { t, intlLocale, locale } = useI18n();
   const selection = useDaySelection();
   const [ym, setYm] = useState<YearMonth>(() => yearMonthOf(today));
+  // Which way the last month swipe went, for the slide-in (none for the arrows).
+  const [monthDir, setMonthDir] = useState<{ ym: YearMonth; dir: 1 | -1 } | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const range = useGridGestures(gridRef, {
+    today,
+    onMonth: (dir) =>
+      setYm((m) => {
+        const next = shiftMonth(m, dir);
+        setMonthDir({ ym: next, dir });
+        return next;
+      }),
+    onSelect: (dates) => (dates.length === 1 ? selection.edit(dates[0]!) : selection.editMany(dates)),
+  });
+  const inRange = useMemo(() => new Set(range ? rangeDates(range, today) : []), [range, today]);
+  // Swiping through days in the day card can cross into another month: follow it.
+  useEffect(() => {
+    if (selection.selected) setYm((m) => {
+      const target = yearMonthOf(selection.selected!);
+      return target.year === m.year && target.month === m.month ? m : target;
+    });
+  }, [selection.selected]);
   const weekStart = resolveWeekStart(prefs.weekStart, locale);
   const cells = useMemo(() => monthGrid(ym, weekStart), [ym, weekStart]);
   const loggedDates = useMemo(() => new Set(data.input.logs.map((l) => l.date)), [data.input.logs]);
@@ -64,34 +86,60 @@ export function CalendarScreen({ data, prefs, today }: Props) {
           </GhostButton>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-center">
-          <div className="contents" aria-hidden="true">
-            {weekdayNames.map((n, i) => (
-              <div key={i} className="pb-1 text-xs font-bold uppercase text-ink-soft">
-                {n}
+        <div className="grid grid-cols-7 gap-1 text-center" aria-hidden="true">
+          {weekdayNames.map((n, i) => (
+            <div key={i} className="pb-1 text-xs font-bold uppercase text-ink-soft">
+              {n}
+            </div>
+          ))}
+        </div>
+        <div
+          ref={gridRef}
+          aria-describedby="grid-hint"
+          data-testid="month-grid"
+          className="touch-none select-none [-webkit-touch-callout:none]"
+        >
+          <p id="grid-hint" className="sr-only">
+            {t('calendar.gridHint')}
+          </p>
+          <div
+            key={`${ym.year}-${ym.month}`}
+            className={`isolate grid grid-cols-7 gap-1 text-center ${
+              monthDir && monthDir.ym.year === ym.year && monthDir.ym.month === ym.month
+                ? monthDir.dir === 1
+                  ? 'anim-slide-from-below'
+                  : 'anim-slide-from-above'
+                : ''
+            }`}
+          >
+            {Array.from({ length: cells.length / 7 }, (_, w) => (
+              <div className="contents" key={w}>
+                {cells.slice(w * 7, w * 7 + 7).map((date, i) => {
+                  if (!date) return <div key={`e${w}-${i}`} />;
+                  const banded = inRange.has(date);
+                  const prev = i > 0 ? cells[w * 7 + i - 1] : undefined;
+                  const next = i < 6 ? cells[w * 7 + i + 1] : undefined;
+                  return (
+                    <DayCell
+                      key={date}
+                      date={date}
+                      info={data.calendar.get(date)}
+                      logged={loggedDates.has(date)}
+                      tint={tints.get(date)}
+                      colors={prefs.phaseColors}
+                      selected={selection.selected === date}
+                      band={
+                        banded
+                          ? { start: !prev || !inRange.has(prev), end: !next || !inRange.has(next) }
+                          : undefined
+                      }
+                      onSelect={() => selection.peek(date)}
+                    />
+                  );
+                })}
               </div>
             ))}
           </div>
-          {Array.from({ length: cells.length / 7 }, (_, w) => (
-            <div className="contents" key={w}>
-              {cells.slice(w * 7, w * 7 + 7).map((date, i) =>
-                date ? (
-                  <DayCell
-                    key={date}
-                    date={date}
-                    info={data.calendar.get(date)}
-                    logged={loggedDates.has(date)}
-                    tint={tints.get(date)}
-                    colors={prefs.phaseColors}
-                    selected={selection.selected === date}
-                    onSelect={() => selection.peek(date)}
-                  />
-                ) : (
-                  <div key={`e${w}-${i}`} />
-                ),
-              )}
-            </div>
-          ))}
         </div>
 
         {!isCurrentMonth && (
@@ -158,6 +206,7 @@ function DayCell({
   tint,
   colors,
   selected,
+  band,
   onSelect,
 }: {
   date: IsoDate;
@@ -167,6 +216,8 @@ function DayCell({
   tint?: string;
   colors: Record<PhaseKey, string>;
   selected: boolean;
+  /** Part of a multi-day selection: a highlighter band, rounded where it starts and ends in each row. */
+  band?: { start: boolean; end: boolean };
   onSelect: () => void;
 }) {
   const { t, intlLocale } = useI18n();
@@ -180,7 +231,16 @@ function DayCell({
     .join(', ');
 
   return (
-    <div>
+    <div className="relative" data-date={date} data-in-range={band ? true : undefined}>
+      {band && (
+        <span
+          aria-hidden="true"
+          data-testid="range-band"
+          className={`absolute inset-y-1 -z-10 bg-leaf/30 ${band.start ? 'left-0 rounded-l-full' : '-left-0.5'} ${
+            band.end ? 'right-0 rounded-r-full' : '-right-0.5'
+          }`}
+        />
+      )}
       <button
         type="button"
         onClick={onSelect}

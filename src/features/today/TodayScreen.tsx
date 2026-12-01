@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { compareIso, formatDate, todayIso, type IsoDate } from '../../domain/dates';
+import { useEffect, useMemo, useState } from 'react';
+import { addDays, compareIso, diffDays, formatDate, todayIso, type IsoDate } from '../../domain/dates';
 import type { Preferences } from '../../domain/types';
 import { repo } from '../../db/repositories';
 import { useNow, type CycleData } from '../../hooks/data';
@@ -32,6 +32,27 @@ export function TodayScreen({ data, prefs, today }: Props) {
   const cheer = useCheer(todayLog?.updatedAt ?? 0);
   const sleepy = isSleepyHour(now);
 
+  // Home-screen shortcuts open straight into a day's log: /?log=today or /?log=yesterday.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const which = params.get('log');
+    if (which !== 'today' && which !== 'yesterday') return;
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+    selection.edit(which === 'today' ? today : addDays(today, -1));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** "in ~5 days", "tomorrow", "today", or how late it is. */
+  const countdown = (() => {
+    if (!predictions || !current) return undefined;
+    if (current.isLate)
+      return current.daysLate === 1 ? t('today.countdown.late1') : t('today.countdown.late', { days: current.daysLate });
+    const days = diffDays(today, predictions.nextStart.date);
+    if (days <= 0) return t('today.countdown.today');
+    if (days === 1) return t('today.countdown.tomorrow');
+    return t('today.countdown.days', { days });
+  })();
+
   return (
     <div className="flex flex-col items-center gap-5">
       {hasFlower ? (
@@ -52,7 +73,7 @@ export function TodayScreen({ data, prefs, today }: Props) {
 
           <PrimaryButton onClick={() => selection.edit(today)}>{t('today.logToday')}</PrimaryButton>
 
-          <QuickLog today={today} logs={data.input.logs} />
+          <QuickLog today={today} logs={data.input.logs} pins={prefs.pinnedQuick} />
 
           {current.isLate && (
             <GlassCard className="w-full text-sm" role="status">
@@ -65,7 +86,15 @@ export function TodayScreen({ data, prefs, today }: Props) {
           {predictions && (
             <GlassCard className="w-full">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-bold">{t('today.nextPeriod')}</h2>
+                <h2 className="font-bold">
+                  {t('today.nextPeriod')}
+                  {countdown && (
+                    <span className="font-semibold text-ink-soft" data-testid="countdown">
+                      {' '}
+                      · {countdown}
+                    </span>
+                  )}
+                </h2>
                 <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-ink-soft">
                   {t(`confidence.${predictions.confidence}`)}
                 </span>

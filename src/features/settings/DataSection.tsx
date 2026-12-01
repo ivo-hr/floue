@@ -8,6 +8,7 @@ import { repo } from '../../db/repositories';
 import { useI18n } from '../../i18n/i18n';
 import { Chip, GlassCard } from '../../components/ui';
 import { MoodIcon } from '../day/MoodIcon';
+import { showUndo } from '../../components/Toast';
 import { MoodFacePicker } from '../day/MoodFacePicker';
 
 /** Saves a file locally via an object URL; nothing leaves the device. */
@@ -62,8 +63,9 @@ function CustomRow({ custom: c, category }: { custom: CustomSymptom; category: s
   const { t } = useI18n();
   const [picking, setPicking] = useState(false);
   const isMood = c.category === 'mood';
-  const remove = () => {
-    if (window.confirm(t('settings.deleteCustomConfirm', { name: c.label }))) void repo.deleteCustomSymptom(c.id);
+  const remove = async () => {
+    await repo.deleteCustomSymptom(c.id);
+    showUndo(t('toast.customDeleted', { name: c.label }), () => repo.updateCustom(c.id, { archived: false }));
   };
   return (
     <li className="rounded-2xl bg-white/60 px-3 py-2">
@@ -88,7 +90,7 @@ function CustomRow({ custom: c, category }: { custom: CustomSymptom; category: s
         <button
           type="button"
           className="shrink-0 rounded-full px-3 py-1 text-sm font-semibold text-danger hover:bg-white"
-          onClick={remove}
+          onClick={() => void remove()}
           aria-label={`${t('settings.delete')} ${c.label}`}
         >
           {t('settings.delete')}

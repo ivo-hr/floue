@@ -1,5 +1,26 @@
 # Milestone log
 
+## 0.3.0 “buñuelo”: gestures and quality of life (2026-12-01) ✅
+
+* **Decisions (asked):** swipe sideways between sections in the bottom bar's
+  order; swipe down closes the log sheet and day card; the back button closes
+  pop-ups (all at once); offline caching with a "Petalli x.y · name is ready ·
+  Update" toast; Undo toasts above the bottom menu for clearing days, removing
+  a period start, deleting custom symptoms and multi-day edits; pins by
+  holding a pill in Quick log or the log sheet; countdown in the Next period
+  card; home-screen shortcuts (log today/yesterday, Calendar, Insights) in the
+  phone's language; Settings in four groups with the first open; swipe
+  between days in the sheet (up to today) and the day card (forecast too);
+  vertical month swipe on the calendar grid; hold-and-drag range selection
+  (highlighter band, future days left out) opening a bulk log sheet right away.
+* **Delivered:** `components/gestures.ts`, `useBackToClose`, `useLongPress`,
+  `Toast`, `features/calendar/useGridGestures.ts`, bulk mode in `DaySheet`,
+  `repo.snapshotDays/restoreDays/togglePin`, offline service worker with a
+  build-time precache list and `version.json` (vite.config.ts), Spanish
+  manifest.
+* **Tests:** gesture, bulk edit, undo, pins, back button, shortcut and
+  countdown tests; offline and update flow checked in Chromium.
+
 ## Notifications (2026-11-27) ✅ (server setup by the owner: CLOUD_SETUP Part 7)
 
 * **Decisions (asked):**

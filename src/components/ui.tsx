@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import { useLongPress } from './useLongPress';
 
 /**
  * Soft colour coding for logging pills, so each kind of entry is easy to spot.
@@ -62,18 +63,43 @@ export function Chip({
   swatch,
   tone,
   style,
+  pinned,
+  partial,
+  onLongPress,
+  onClick,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; swatch?: string; tone?: Tone; children: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  selected?: boolean;
+  /** Some of several edited days have it: drawn half-filled, read as "mixed". */
+  partial?: boolean;
+  swatch?: string;
+  tone?: Tone;
+  /** Shows a tiny pin (pinned to Quick log). */
+  pinned?: boolean;
+  /** Press and hold; the click after a hold is ignored. */
+  onLongPress?: () => void;
+  children: ReactNode;
+}) {
+  const { swallowClick, ...hold } = useLongPress(onLongPress);
   return (
     <button
       type="button"
-      aria-pressed={selected}
+      aria-pressed={partial && !selected ? 'mixed' : selected}
+      data-pinned={pinned || undefined}
+      onClick={(e) => {
+        if (swallowClick?.()) return;
+        onClick?.(e);
+      }}
+      {...hold}
       className={cx(
-        'chip puffy inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-[0.97]',
+        'chip puffy relative inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-[0.97]',
+        onLongPress && 'touch-manipulation select-none [-webkit-touch-callout:none]',
         tone && 'toned',
         selected
           ? 'border-leaf-deep bg-white text-ink shadow-[var(--shadow-glow)]'
-          : 'border-ink/10 bg-mint/70 text-ink-soft hover:bg-white',
+          : partial
+            ? 'chip-partial border-dashed border-leaf-deep text-ink'
+            : 'border-ink/10 bg-mint/70 text-ink-soft hover:bg-white',
         className,
       )}
       style={tone ? ({ '--tone': TONES[tone], ...style } as CSSProperties) : style}
@@ -83,7 +109,18 @@ export function Chip({
         <span className="size-3 rounded-full border border-white" style={{ background: swatch }} />
       )}
       {children}
+      {pinned && <PinBadge />}
     </button>
+  );
+}
+
+/** A tiny pin in a pill's corner: this pill is pinned to Quick log. */
+export function PinBadge() {
+  return (
+    <svg viewBox="-12 -12 24 24" className="absolute -right-1 -top-1 size-4 drop-shadow-sm" aria-hidden="true" data-testid="pin">
+      <circle r={10.5} fill="#4f9e6e" stroke="white" strokeWidth={2.5} />
+      <path d="M -2.6 -5.2 h 5.2 l -0.8 3.6 l 2.4 2 h -8.4 l 2.4 -2 z M 0 0.4 v 5" fill="white" stroke="white" strokeWidth={1.4} strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
   );
 }
 

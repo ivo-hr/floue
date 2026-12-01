@@ -1,5 +1,5 @@
 import { diffDays, type IsoDate } from './dates';
-import type { DailyLog, IntimateObservation, Mood, PhysicalSymptom, TempUnit } from './types';
+import { INTIMATE, MOODS, PHYSICAL, type DailyLog, type IntimateObservation, type Mood, type PhysicalSymptom, type TempUnit } from './types';
 
 export type QuickItem =
   | { kind: 'physical'; id: PhysicalSymptom }
@@ -39,6 +39,42 @@ export function recentSymptoms(
     .sort((a, b) => b.n - a.n || b.last.localeCompare(a.last))
     .slice(0, limit)
     .map((c) => c.item);
+}
+
+/** Reads a pin key ("mood:calm", "custom:<id>") back into a Quick log item. */
+export function parsePin(key: string): QuickItem | undefined {
+  const i = key.indexOf(':');
+  const kind = key.slice(0, i);
+  const id = key.slice(i + 1);
+  if (i < 0 || !id) return undefined;
+  if (kind === 'physical' && (PHYSICAL as readonly string[]).includes(id)) return { kind, id: id as PhysicalSymptom };
+  if (kind === 'intimate' && (INTIMATE as readonly string[]).includes(id)) return { kind, id: id as IntimateObservation };
+  if (kind === 'mood' && (MOODS as readonly string[]).includes(id)) return { kind, id: id as Mood };
+  if (kind === 'custom') return { kind, id };
+  return undefined;
+}
+
+/**
+ * What Quick log offers: pinned pills first (in the order they were pinned),
+ * then the most used ones, `limit` in total (more only if more are pinned).
+ * Deleted custom symptoms never show.
+ */
+export function quickLogItems(
+  logs: readonly DailyLog[],
+  today: IsoDate,
+  pins: readonly string[],
+  activeCustomIds: ReadonlySet<string>,
+  limit = 6,
+): { item: QuickItem; pinned: boolean }[] {
+  const pinned = pins
+    .map(parsePin)
+    .filter((p): p is QuickItem => !!p && (p.kind !== 'custom' || activeCustomIds.has(p.id)));
+  const keys = new Set(pinned.map((p) => `${p.kind}:${p.id}`));
+  const rest = recentSymptoms(logs, today, limit + keys.size, activeCustomIds).filter((r) => !keys.has(`${r.kind}:${r.id}`));
+  return [
+    ...pinned.map((item) => ({ item, pinned: true })),
+    ...rest.slice(0, Math.max(0, limit - pinned.length)).map((item) => ({ item, pinned: false })),
+  ];
 }
 
 /** Distinct medication names, most recently used first. */

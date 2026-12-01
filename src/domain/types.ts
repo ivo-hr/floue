@@ -238,6 +238,8 @@ export interface Preferences {
    * greeting bank with {name}. Each is twice as likely when it fits.
    */
   favouriteGreetings?: string[];
+  /** Pills always shown first in Quick log, as "kind:id" ("mood:calm", "custom:<id>"). */
+  pinnedQuick?: string[];
   /** Rough range given during onboarding. Used only as a weak prior. */
   typicalCycleLength?: { min: number; max: number };
   updatedAt: number;

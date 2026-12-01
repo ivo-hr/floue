@@ -183,8 +183,9 @@ passphrase).** The owner chose this knowingly. Consequences:
    *Planned (M7):* `navigator.storage.persist()` and backup reminders. Cloud
    sync also acts as a backup.
 6. **Availability.** The Netlify free plan has a monthly usage cap. If it's
-   reached, the site pauses until the next cycle. *Planned (M7):* a service
-   worker so the installed app keeps opening offline.
+   reached, the site pauses until the next cycle. Since 0.3.0 a service worker
+   keeps the app's own files (never your data) in the browser cache, so the
+   installed app keeps opening offline and while the site is paused.
 7. **Hosting provider.** Netlify serves the code. A compromised account or
    build machine could ship malicious JavaScript. Keep 2-step verification on
    the Netlify, GitHub, Google and Supabase accounts.

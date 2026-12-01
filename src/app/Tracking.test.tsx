@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { addDays, todayIso } from '../domain/dates';
 import { repo } from '../db/repositories';
 import { App } from './App';
@@ -88,16 +88,20 @@ describe('daily tracking', () => {
     await repo.upsertLog(todayIso(), { customSymptoms: [back.id] });
     window.history.replaceState(null, '', '/settings');
     const user = userEvent.setup();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<App />);
+    await user.click(await screen.findByRole('button', { name: /^Tracking/ }));
 
     // Moods can change their face from Settings.
     await user.click(await screen.findByRole('button', { name: 'Change the face of Glowy' }));
     await user.click(screen.getByRole('button', { name: 'Grateful' }));
     await waitFor(async () => expect((await repo.db.customSymptoms.get(glow.id))?.icon).toBe('grateful'));
 
+    // Deleting asks nothing, but offers Undo for a few seconds.
     await user.click(screen.getByRole('button', { name: 'Delete Back pain' }));
-    expect(confirm).toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByText('Back pain')).toBeNull());
+    await user.click(within(screen.getByTestId('toast')).getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Back pain')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delete Back pain' }));
     await waitFor(() => expect(screen.queryByText('Back pain')).toBeNull());
     expect(screen.queryByRole('button', { name: /Show|Hide/ })).toBeNull();
     expect((await todayLog())?.customSymptoms).toEqual([back.id]);
@@ -109,7 +113,6 @@ describe('daily tracking', () => {
     const chip = physical.getByRole('button', { name: 'Back pain', pressed: true });
     await user.click(chip);
     await waitFor(() => expect(physical.queryByRole('button', { name: 'Back pain' })).toBeNull());
-    confirm.mockRestore();
   });
 
   it('tints calendar days with the colour of the moods logged', async () => {
@@ -162,14 +165,50 @@ describe('daily tracking', () => {
     );
   });
 
-  it('clears a whole day', async () => {
+  it('clears a whole day, with Undo instead of a confirmation', async () => {
     await repo.upsertLog(todayIso(), { flow: 'light', mood: ['sad'] });
+    await repo.addPeriodStart(todayIso(), 'user');
     const { user, sheet } = await openTodaySheet();
-    const confirm = window.confirm;
-    window.confirm = () => true;
     await user.click(within(sheet).getByRole('button', { name: 'Clear this day' }));
-    window.confirm = confirm;
     await waitFor(async () => expect(await todayLog()).toBeUndefined());
+    expect(await repo.db.cycleEvents.where('date').equals(todayIso()).count()).toBe(0);
+    const toast = await screen.findByTestId('toast');
+    expect(toast).toHaveTextContent('Day cleared');
+    await user.click(within(toast).getByRole('button', { name: 'Undo' }));
+    await waitFor(async () => expect(await todayLog()).toMatchObject({ flow: 'light', mood: ['sad'] }));
+    expect(await repo.db.cycleEvents.where('date').equals(todayIso()).count()).toBe(1);
+  });
+
+  it('removing a period start can be undone', async () => {
+    const { user, sheet } = await openTodaySheet();
+    await user.click(within(sheet).getByRole('checkbox', { name: /My period started this day/ }));
+    await waitFor(async () => expect(await repo.db.cycleEvents.where('date').equals(todayIso()).count()).toBe(1));
+    await user.click(within(sheet).getByRole('checkbox', { name: /My period started this day/ }));
+    await waitFor(async () => expect(await repo.db.cycleEvents.where('date').equals(todayIso()).count()).toBe(0));
+    await user.click(within(await screen.findByTestId('toast')).getByRole('button', { name: 'Undo' }));
+    await waitFor(async () => expect(await repo.db.cycleEvents.where('date').equals(todayIso()).count()).toBe(1));
+  });
+
+  it('holding a pill pins it to Quick log', async () => {
+    const { user, sheet } = await openTodaySheet();
+    const acne = within(sheet).getByRole('button', { name: 'Acne' });
+    fireEvent.pointerDown(acne, { pointerType: 'touch', clientX: 10, clientY: 10 });
+    await new Promise((r) => setTimeout(r, 600));
+    fireEvent.pointerUp(acne);
+    fireEvent.click(acne); // the click after a hold doesn't log it
+    await waitFor(async () => expect((await repo.getPrefs())?.pinnedQuick).toEqual(['physical:acne']));
+    expect(await screen.findByTestId('toast')).toHaveTextContent('Pinned to Quick log');
+    expect(acne).toHaveAttribute('data-pinned', 'true');
+    expect((await todayLog())?.physical).toBeUndefined();
+    await user.keyboard('{Escape}');
+    // Pinned pills come first in Quick log even if never used, and can be unpinned there.
+    const quick = within(await screen.findByTestId('quick-log'));
+    const pinned = await quick.findByRole('button', { name: 'Acne' });
+    expect(pinned).toHaveAttribute('data-pinned', 'true');
+    fireEvent.pointerDown(pinned, { pointerType: 'touch', clientX: 10, clientY: 10 });
+    await new Promise((r) => setTimeout(r, 600));
+    fireEvent.pointerUp(pinned);
+    await waitFor(async () => expect((await repo.getPrefs())?.pinnedQuick).toEqual([]));
   });
 
   it('quick log offers flow and frequently used symptoms on Today', async () => {
@@ -206,6 +245,7 @@ describe('export and restore', () => {
     await repo.savePrefs({ onboarded: true, locale: 'en' });
     window.history.replaceState(null, '', '/settings');
     render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Sync, reminders & data/ }));
     const input = (await screen.findByTestId('restore-input')) as HTMLInputElement;
 
     fireEvent.change(input, { target: { files: [new File(['nope'], 'x.json')] } });

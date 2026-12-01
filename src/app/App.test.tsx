@@ -173,7 +173,13 @@ describe('App', () => {
   it('shows About with version, GitHub link and the dedication', async () => {
     await repo.savePrefs({ onboarded: true, locale: 'es' });
     window.history.replaceState(null, '', '/settings');
+    const user = userEvent.setup();
     render(<App />);
+    // Settings groups start closed (except the first); About shows the version even closed.
+    const about = await screen.findByRole('button', { name: /^Acerca de/ });
+    expect(about).toHaveAttribute('aria-expanded', 'false');
+    expect(about).toHaveTextContent(/Versión \d+\.\d+\.\d+/);
+    await user.click(about);
     expect(await screen.findByRole('heading', { name: 'Acerca de Petalli' })).toBeInTheDocument();
     expect(screen.getByTestId('app-version')).toHaveTextContent(/^Versión \d+\.\d+\.\d+( - \S.*)?$/);
     const link = screen.getByRole('link', { name: 'Petalli en GitHub' });

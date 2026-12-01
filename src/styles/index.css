@@ -316,6 +316,28 @@ body::before {
 .anim-peek { animation: peek-in 0.25s cubic-bezier(.2,.8,.3,1) both; }
 
 /*
+ * A section swiped in from the side. "backwards" (not "both"): once done, no
+ * transform is left on the screen, so fixed sheets inside it stay put.
+ */
+@keyframes slide-from-right {
+  from { opacity: 0.4; transform: translateX(48px); }
+}
+@keyframes slide-from-left {
+  from { opacity: 0.4; transform: translateX(-48px); }
+}
+.anim-slide-from-right { animation: slide-from-right 0.22s cubic-bezier(.2,.8,.3,1) backwards; }
+.anim-slide-from-left { animation: slide-from-left 0.22s cubic-bezier(.2,.8,.3,1) backwards; }
+/* A month swiped in from below (next) or above (previous). */
+@keyframes slide-from-below {
+  from { opacity: 0.3; transform: translateY(36px); }
+}
+@keyframes slide-from-above {
+  from { opacity: 0.3; transform: translateY(-36px); }
+}
+.anim-slide-from-below { animation: slide-from-below 0.22s cubic-bezier(.2,.8,.3,1) backwards; }
+.anim-slide-from-above { animation: slide-from-above 0.22s cubic-bezier(.2,.8,.3,1) backwards; }
+
+/*
  * Garden friend arriving on / leaving the flower. In the mascot's own frame
  * −y points away from the flower's centre, so "outside" is negative y.
  * Durations must match ENTER_MS / LEAVE_MS in features/mascot/hop.ts.
@@ -374,4 +396,15 @@ body::before {
 /* Floating surfaces (nav, peek, sheets) sit over content: keep text crisp. */
 @utility glass-strong {
   background: linear-gradient(180deg, rgb(var(--color-surface) / 0.99), rgb(var(--color-surface) / 0.985));
+}
+
+/*
+ * A pill that only some of the edited days have: half "on", half "off".
+ * In colour-coded sections the halves use the section's tone.
+ */
+.chip.chip-partial,
+.toned .chip.chip-partial {
+  background: linear-gradient(100deg, color-mix(in oklab, var(--tone, var(--color-leaf)) 38%, var(--color-white)) 50%, color-mix(in oklab, var(--tone, var(--color-leaf)) 8%, var(--color-white)) 50%);
+  border-color: color-mix(in oklab, var(--tone, var(--color-leaf)) 70%, var(--color-ink));
+  border-style: dashed;
 }

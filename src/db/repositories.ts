@@ -22,6 +22,13 @@ import { db as defaultDb, type PetalliDB, type SyncKind } from './db';
 
 export type LogPatch = Partial<Omit<DailyLog, 'date' | 'updatedAt' | 'rev'>>;
 
+/** A day's log and period-start markers at one moment, for undo. */
+export interface DaySnapshot {
+  date: IsoDate;
+  log?: DailyLog;
+  events: CycleEvent[];
+}
+
 /** Array fields of a log that hold toggleable values. */
 export type LogListField = 'physical' | 'intimate' | 'mood' | 'customSymptoms' | 'medication';
 
@@ -171,6 +178,25 @@ export function createRepositories(db: PetalliDB = defaultDb) {
           updatedAt: Date.now(),
         };
         await db.prefs.put(next);
+        await markPending(db, 'prefs', 'prefs');
+        return on;
+      });
+    },
+
+    /**
+     * Pins or unpins a pill in Quick log ("physical:cramps", "custom:<id>").
+     * Returns whether it is now pinned.
+     */
+    async togglePin(key: string): Promise<boolean> {
+      return db.transaction('rw', db.prefs, db.pending, async () => {
+        const current = (await db.prefs.get('prefs')) ?? defaultPreferences(detectLocale());
+        const list = current.pinnedQuick ?? [];
+        const on = !list.includes(key);
+        await db.prefs.put({
+          ...current,
+          pinnedQuick: on ? [...list, key] : list.filter((k) => k !== key),
+          updatedAt: Date.now(),
+        });
         await markPending(db, 'prefs', 'prefs');
         return on;
       });
@@ -346,6 +372,36 @@ export function createRepositories(db: PetalliDB = defaultDb) {
         await db.customSymptoms.update(id, { ...changes, updatedAt: Date.now() });
         await markPending(db, 'custom_symptom', id);
       });
+    },
+
+    /** What some days hold right now, so a change to them can be undone. */
+    async snapshotDays(dates: readonly IsoDate[]): Promise<DaySnapshot[]> {
+      return Promise.all(
+        dates.map(async (date) => ({
+          date,
+          log: await db.dailyLogs.get(date),
+          events: await db.cycleEvents.where('date').equals(date).toArray(),
+        })),
+      );
+    },
+
+    /**
+     * Puts days back as they were in a snapshot (undo). Goes through the
+     * normal edit path, so sync sees the restored fields as fresh edits.
+     */
+    async restoreDays(snapshots: readonly DaySnapshot[]): Promise<void> {
+      for (const snap of snapshots) {
+        await this.modifyLog(snap.date, (current) => {
+          const patch: LogPatch = {};
+          for (const f of new Set([...logFields(current), ...logFields(snap.log)])) {
+            (patch as Record<string, unknown>)[f] = snap.log?.[f as keyof DailyLog];
+          }
+          return patch;
+        });
+        const now = await db.cycleEvents.where('date').equals(snap.date).count();
+        if (snap.events.length > 0 && now === 0) await this.addPeriodStart(snap.date, snap.events[0]!.source);
+        if (snap.events.length === 0 && now > 0) await this.removePeriodStart(snap.date);
+      }
     },
 
     /** Removes everything recorded for a date: its log and any period-start marker. */

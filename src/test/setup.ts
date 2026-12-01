@@ -2,8 +2,12 @@ import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { hideToast } from '../components/Toast';
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  hideToast(); // toasts live outside React; don't carry one into the next test
+});
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};

@@ -58,3 +58,14 @@
   for = "/manifest.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json"
+
+[[headers]]
+  for = "/manifest.es.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
+# Read by the "update ready" toast; must never be stale.
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-cache"
