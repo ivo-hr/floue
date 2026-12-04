@@ -17,11 +17,18 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          # RLS returns an empty list for anonymous callers, but the query
-          # still hits Postgres, which counts as project activity.
-          status=$(curl -sS -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 10 \
+          # anon has no privileges on sync_metadata (see 0001_init.sql), so
+          # Postgres answers "permission denied" (SQLSTATE 42501, HTTP 401).
+          # That error comes from the database itself, which proves the query
+          # reached Postgres and counts as project activity. Any other error
+          # (bad key, project paused, outage) fails the job.
+          body=$(curl -sS -w "\n%{http_code}" --retry 3 --retry-delay 10 \
             "$SUPABASE_URL/rest/v1/sync_metadata?select=user_id&limit=1" \
-            -H "apikey: $SUPABASE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_KEY")
-          echo "Supabase responded with HTTP $status"
-          test "$status" -lt 400
+            -H "apikey: $SUPABASE_KEY")
+          status=$(tail -n1 <<< "$body")
+          echo "Supabase responded with HTTP $status: $(head -n -1 <<< "$body")"
+          if [ "$status" -lt 400 ] || grep -q '"42501"' <<< "$body"; then
+            echo "Database reached."
+          else
+            exit 1
+          fi
